@@ -266,12 +266,11 @@ chýba alebo sa má zmeniť ich vzhľad, otvor `tools/build_wall_markers.gd` a d
 | Čo | Rozmery | Pravidlá |
 |---|---|---|
 | **Dlaždice podlahy** | 64 × 32 px | kosoštvorec presne na hranu, vzor musí nadväzovať na susedné dlaždice |
-| **Steny** | 64 × 44 px | nízka kocka: vrch je kosoštvorec 64 × 32, boky vysoké 12 px; spodok sedí na políčku |
+| **Steny, dvere, mreža** | pozri nižšie | stoja na **hrane** medzi políčkami – [vlastné zadanie](#steny-dvere-a-mreža-na-hranách) |
 | **Priepasť** | 64 × 32 px | musí byť jasne odlíšená od podlahy (hráč na ňu nemôže vstúpiť) |
 | **Bedne** | šírka do 64 px, výška [DOPLNIŤ] | stoja na jednom políčku, spodok sedí na kosoštvorci 64 × 32 |
 | **Kubo** | šírka do 64 px, výška [DOPLNIŤ] | 4 diagonálne smery (pozri nižšie) |
 | **Kľúč a malé predmety** | 32 × 32 px | ten istý obrázok sa použije na zemi aj v inventári |
-| **Dvere** | šírka 64 px, výška [DOPLNIŤ] | 2 stavy: zatvorené (so zámkou) a otvorené |
 | **Portréty Magnetóna** | 128 × 128 px | 3 výrazy: neutral, happy, surprised |
 | **Ikony HUD / inventára** | 32 × 32 px (slot má 48 × 48) | čitateľné aj v malej veľkosti |
 | **Stavy rukavice** | [DOPLNIŤ] | vypnutá, zapnutá S, zapnutá J |
@@ -287,21 +286,70 @@ vyzerajú šikmo: hore-vpravo, dole-vpravo, dole-vľavo, hore-vľavo. Každý sm
 (neskôr prípadne animácia chôdze – [DOPLNIŤ počet snímok]).
 
 **Malé predmety, ktoré už sú v hre:** železný kľúč, drevená kocka, plastová fľaša.
-Pripravujú sa aj oceľové mince (1, 2, 5 centov).
+
+### Steny, dvere a mreža (na hranách)
+Stena nie je dlaždica, ale stojí na **hrane** medzi dvoma políčkami (ako v hre The Sims).
+Jedna hrana políčka je na obrazovke šikmá čiara **32 px na šírku a 16 px na výšku**.
+Hrany majú dve orientácie: **„/“** (ľavá zadná stena miestnosti) a **„\“** (pravá zadná stena).
+Zatiaľ sa všetko kreslí dočasnými tvarmi v kóde; keď dodáte obrázky, programátor ich zapojí.
+
+**Kotva** je bod, ktorý hra položí na stred hrany na podlahe (pri stĺpiku na roh políčok).
+Podľa neho hra aj rozhoduje, čo sa kreslí pred a čo za (Kubo pred stenou ju prekryje).
+Súradnice kotvy sú v obrázku od ľavého horného rohu a platia pre orientáciu „\“;
+pri „/“ je obrázok zrkadlový, kotva teda vyjde na x = šírka − x.
+
+**Výšky stien sú návrh** – dočasne 64 / 8 / 24 px, môžete ich zmeniť (programátor upraví
+konštanty na začiatku `scenes/objects/room_walls.gd`). Rozmery nižšie sú pre tieto výšky;
+pri inej výške sa zmení len výška obrázka a y kotvy.
+Stena má hrúbku 4 px do šírky a 2 px do výšky (vidno ju na vrchu steny).
+
+| Kúsok | Rozmer obrázka | Kotva („\“) | Orientácie |
+|---|---|---|---|
+| **Vysoká zadná stena** – zadný okraj miestnosti, výška 64 px | 36 × 82 px | (16, 74) | **obe** – „/“ aj „\“ (svetlo dopadá na každú inak a ozdoby, napr. nápisy, sa nesmú zrkadliť) |
+| **Lem** – nízka predná stena, výška 8 px (nič nezakrýva) | 36 × 26 px | (20, 16) | stačí **jedna**, druhá sa zrkadlí |
+| **Priečka** – stena vo vnútri miestnosti, výška 24 px | 36 × 42 px | (18, 33) | **obe** (je výrazná, svetlo dopadá inak) |
+| **Stĺpik** – tam, kde stena končí alebo mení smer | 16 × (8 + výška) px: vysoký 16 × 74, nízky 16 × 18, k priečke 16 × 34 | stred kosoštvorca 16 × 8 na spodku: (8, výška + 4) | **jedna** (je súmerný); tri výšky: o 2 px vyšší ako stena (66 / 10 / 26) |
+| **Dvere zatvorené** – len v zadnej stene, otvor vysoký 48 px | 32 × 64 px | (16, 56) | stačí **jedna** („\“), druhá sa zrkadlí – bez nápisov na krídle |
+| **Dvere otvorené** | 32 × 64 px | (16, 56) | ako zatvorené |
+| **Mreža zatvorená** – na ľubovoľnej hrane, výška 48 px | 32 × 64 px | (16, 56) | stačí **jedna**, druhá sa zrkadlí |
+| **Mreža otvorená** (mreža vytiahnutá hore alebo zasunutá) | 32 × 64 px | (16, 56) | ako zatvorená |
+
+- Stenu nad dverami (nadpražie, od 48 po 64 px) dokreslí hra z obrázka zadnej steny –
+  dvere sa kreslia len do výšky otvoru.
+- **Šablóny:** v `art/placeholders/steny/` sú dočasné tvary z hry presne v rozmeroch
+  z tabuľky, s rovnakými názvami ako finálne súbory (napr. `wall_back_slash.png`). Šablónu
+  stačí otvoriť a prekresliť – **rozmer obrázka a poloha kotvy sa nesmú zmeniť**. Kotva je
+  vyznačená jedným purpurovým pixelom; pred odovzdaním ho premaľujte farbou okolia
+  (alebo zmažte, ak je mimo tvaru).
+- Hotové obrázky stien, stĺpikov, dverí a mreže ukladajte do `art/objects/` (názvy pozri nižšie).
+
+**Otvorené body pre grafičky:**
+1. **Výška priečky.** Pri 24 px priečka v A2 prekrýva spodný roh jám, ktoré sú hneď za
+   ňou (vidno to po spustení A2). Nižšia priečka jamy odkryje, ale bude menej viditeľná – rozhodnite.
+2. **Výrazný prvok nad dverami** (napr. nápis VÝCHOD alebo svetlo), aby boli dvere vidieť
+   aj spoza bedne – v A1 stojí pred dverami železná bedňa a zakryje ich takmer celé.
+   Nápis patrí na zadnú stenu nad dvere, nie na krídlo dverí (to sa zrkadlí).
 
 ### Kam ukladať a ako pomenovať
 Názvy súborov: **malé písmená, bez diakritiky a medzier, slová oddelené podčiarkovníkom** (`snake_case`).
 
 ```
 art/
-  tiles/        floor.png, wall.png, abyss.png
+  tiles/        floor.png, abyss.png
+                (wall.png a wall_low.png sa v leveloch už nepoužívajú – steny stoja na hranách;
+                netreba ich ďalej kresliť, ostávajú len kvôli atlasu)
   objects/      box_wood.png, box_iron.png, box_magnet_s.png, box_magnet_j.png,
-                box_aluminium.png, box_copper.png, door_closed.png, door_open.png
+                box_aluminium.png, box_copper.png, door_closed.png, door_open.png,
+                gate_closed.png, gate_open.png,
+                wall_back_slash.png, wall_back_backslash.png (zadná stena „/“ a „\“),
+                wall_trim.png (lem), wall_partition_slash.png, wall_partition_backslash.png,
+                post_high.png, post_low.png, post_partition.png
   characters/   kubo_up_right.png, kubo_down_right.png, kubo_down_left.png, kubo_up_left.png
-  items/        item_key.png, item_wood_cube.png, item_bottle.png, item_coin_1.png ...
+  items/        item_key.png, item_wood_cube.png, item_bottle.png ...
   portraits/    magneton_neutral.png, magneton_happy.png, magneton_surprised.png
   ui/           glove_off.png, glove_s.png, glove_j.png, inventory_slot.png, grafika menu (pozri nižšie) ...
   placeholders/ dočasné obrázky – postupne ich nahradíte, potom sa zmažú
+    steny/      šablóny stien, stĺpikov, dverí a mreže na prekreslenie (pozri vyššie)
 ```
 Ak nevieš, kam niečo patrí, opýtaj sa v chate. Obrázky do hry zapojí programátor
 (alebo stačí povedať, ktorý placeholder má nový obrázok nahradiť).

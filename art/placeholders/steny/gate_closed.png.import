@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ed85avlf83yi"
-path="res://.godot/imported/item_wood_cube.svg-b7770f635a45f005208110159b35719c.ctex"
+uid="uid://k68np2u8ldhi"
+path="res://.godot/imported/gate_closed.png-a1266d555aeaf68e047bfbce1029345f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/placeholders/item_wood_cube.svg"
-dest_files=["res://.godot/imported/item_wood_cube.svg-b7770f635a45f005208110159b35719c.ctex"]
+source_file="res://art/placeholders/steny/gate_closed.png"
+dest_files=["res://.godot/imported/gate_closed.png-a1266d555aeaf68e047bfbce1029345f.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
