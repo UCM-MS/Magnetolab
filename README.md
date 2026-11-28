@@ -309,7 +309,7 @@ Sivý obrys aj purpurový pixel slúžia len na orientáciu – pred odovzdaním
 Rozmer obrázka sa nesmie zmeniť.
 Hotové obrázky sú na konci zoznamu.
 
-#### 1. Teraz – vidno v A1 a A2 (milestone 3. 12.)
+#### 1. Teraz – vidno v A1, A2 a A3 (milestone 3. 12.)
 
 | Čo | Súbory | Rozmer, kotva | Kam | Šablóna | Miestnosť |
 |---|---|---|---|---|---|
@@ -317,15 +317,16 @@ Hotové obrázky sú na konci zoznamu.
 | **Medená bedňa** | `box_copper.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` (tvar ako `box_iron.png`) | A2 |
 | **Hliníková bedňa** – nesmie sa pliesť so železnou | `box_aluminium.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` (tvar ako `box_iron.png`) | A2 |
 | **Malé kocky** – medená, zlatá, železná (zlatá jasne žltá, nie ako meď) | `cube_copper.png`, `cube_gold.png`, `cube_iron.png` | 64 × 64, kocka polovičná (asi 32 px široká), kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A2 |
-| **Tlačidlo na podlahe** – nestlačené a stlačené | `pressure_plate.png`, `pressure_plate_pressed.png` | 64 × 32, kotva (32, 16); leží na podlahe, nesmie prečnievať z kosoštvorca | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A2 |
-| **Tabuľa** (E ukáže text) | `info_sign.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A1, A2 |
-| **Oprava priepasti** – medzi susednými políčkami priepasti sú biele okraje (vidno v A1 aj pri jamách v A2) | `abyss.png` | 64 × 32, kotva (32, 16); okraj kosoštvorca bez bieleho lemu, aby susedné políčka splynuli | `art/tiles/` | áno, `sablony/dlazdica_64x32.png` (alebo prekresliť existujúci) | A1, A2 |
-| **Dvere** zatvorené / otvorené | `door_closed.png`, `door_open.png` | 32 × 64, kotva (16, 56) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2 |
-| **Mreža** zatvorená / otvorená | `gate_closed.png`, `gate_open.png` | 32 × 64, kotva (16, 56) | `art/objects/` | áno, `art/placeholders/steny/` | A2 |
-| **Zadná stena** „/“ a „\“ | `wall_back_slash.png`, `wall_back_backslash.png` | 36 × 82, kotva (16, 74) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2 |
-| **Lem** (nízka predná stena) | `wall_trim.png` | 36 × 26, kotva (20, 16) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2 |
-| **Priečka** „/“ a „\“ | `wall_partition_slash.png`, `wall_partition_backslash.png` | 36 × 42, kotva (18, 33) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2 |
-| **Stĺpiky** vysoký, nízky, k priečke | `post_high.png`, `post_low.png`, `post_partition.png` | 16 × 74 / 16 × 18 / 16 × 34 | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2 |
+| **Tlačidlo na podlahe** – nestlačené a stlačené | `pressure_plate.png`, `pressure_plate_pressed.png` | 64 × 32, kotva (32, 16); leží na podlahe, nesmie prečnievať z kosoštvorca | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A2, A3 |
+| **Tabuľa** (E ukáže text) | `info_sign.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A1, A2, A3 |
+| **Oprava priepasti** – medzi susednými políčkami priepasti sú biele okraje (vidno v A1 aj pri jamách v A2) | `abyss.png` | 64 × 32, kotva (32, 16); okraj kosoštvorca bez bieleho lemu, aby susedné políčka splynuli | `art/tiles/` | áno, `sablony/dlazdica_64x32.png` (alebo prekresliť existujúci) | A1, A2, A3 |
+| **Dvere** zatvorené / otvorené | `door_closed.png`, `door_open.png` | 32 × 64, kotva (16, 56) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
+| **Mreža** zatvorená / otvorená | `gate_closed.png`, `gate_open.png` | 32 × 64, kotva (16, 56) | `art/objects/` | áno, `art/placeholders/steny/` | A2, A3 |
+| **Zadná stena** „/“ a „\“ | `wall_back_slash.png`, `wall_back_backslash.png` | 36 × 82, kotva (16, 74) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
+| **Lem** (nízka predná stena) | `wall_trim.png` | 36 × 26, kotva (20, 16) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
+| **Priečka** „/“ a „\“ | `wall_partition_slash.png`, `wall_partition_backslash.png` | 36 × 42, kotva (18, 33) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
+| **Stĺpiky** vysoký, nízky, k priečke | `post_high.png`, `post_low.png`, `post_partition.png` | 16 × 74 / 16 × 18 / 16 × 34 | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
+| **Bedňa-magnet** – tyčový magnet: polovica S červená, polovica J modrá + písmená; 4 natočenia podľa strany s pólom S (písmená sa nesmú zrkadliť) | `box_magnet_s_up.png`, `box_magnet_s_right.png`, `box_magnet_s_down.png`, `box_magnet_s_left.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A3 |
 | *Voliteľné:* **nápis VÝCHOD alebo svetlo nad dverami**, aby boli dvere vidieť aj spoza bedne | `exit_sign.png` | upresní sa (patrí na zadnú stenu nad dvere, nie na krídlo – nezrkadlí sa) | `art/objects/` | nie | A1, A2 |
 
 Podrobnosti k stenám, dverám a mreži sú v časti [Steny, dvere a mreža](#steny-dvere-a-mreža-na-hranách).
@@ -334,14 +335,13 @@ Podrobnosti k stenám, dverám a mreži sú v časti [Steny, dvere a mreža](#st
 hra vyrobí zrkadlením. Zrkadlenie ale presunie rukavicu na druhú ruku (pri pohybe doľava bude
 na ľavej ruke). Rozhodnite, či vám to vadí – ak áno, nakreslite všetky 4 smery.
 
-#### 2. Neskôr – A3 až A6
-Tieto miestnosti sa ešte navrhujú. Kde je rozmer „upresní sa“, dohodnite ho s programátorom,
+#### 2. Neskôr – A4 až A6 a doplnky
+Tieto miestnosti a prvky sa ešte navrhujú. Kde je rozmer „upresní sa“, dohodnite ho s programátorom,
 až bude jasná mechanika.
 
 | Čo | Súbory | Rozmer, kotva | Kam | Šablóna | Miestnosť |
 |---|---|---|---|---|---|
 | **Obrazovka na stene s Magnetónom** – podľa príbehu hovorí z obrazoviek na stenách | `wall_screen.png` | upresní sa (bude v zadnej stene podobne ako dvere) | `art/objects/` | nie | všetky |
-| **Bedňa-magnet** – tyčový magnet: polovica S červená, polovica J modrá + písmená; 4 natočenia podľa strany s pólom S (písmená sa nesmú zrkadliť) | `box_magnet_s_up.png`, `box_magnet_s_right.png`, `box_magnet_s_down.png`, `box_magnet_s_left.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A3 |
 | **Magnetický kotúč** | `magnet_disc.png` | upresní sa (asi 32 × 32) | `art/objects/` | nie | A3 |
 | **Železné piliny** – ukazujú magnetické pole na podlahe | `iron_filings.png` (prípadne viac hustôt) | 64 × 32, kotva (32, 16) | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A4 |
 | **Magnet na podlahe** (pevne pripevnený, nehýbe sa) – dnes polygóny | `magnet.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A5 |
