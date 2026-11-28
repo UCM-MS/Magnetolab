@@ -2,6 +2,20 @@ class_name Box
 extends GridObject
 ## Bedňa. Rukou sa dá tlačiť len drevená (o 1 políčko). Kovové sú príliš ťažké:
 ## železné a magnetické hýbe len rukavica, hliníkové, medené a zlaté sa nepohnú vôbec.
+## Bedňa-magnet je ako školský tyčový magnet: na jednej strane pól S, na opačnej J.
+
+## Strana bedne-magnetu, kde je severný pól S (opačná strana je J) – určuje aj os magnetu.
+## NONE = obyčajná bedňa. Smery ako pri pohybe hráča: UP = W, RIGHT = D, DOWN = S, LEFT = A.
+## Nové hodnoty len na koniec (scéna si pamätá číslo).
+enum PoleSide { NONE, UP, RIGHT, DOWN, LEFT }
+## Smer na mriežke pre každú stranu (NONE nemá smer).
+const POLE_SIDE_DIRECTIONS: Dictionary[PoleSide, Vector2i] = {
+	PoleSide.NONE: Vector2i.ZERO,
+	PoleSide.UP: Vector2i(0, -1),
+	PoleSide.RIGHT: Vector2i(1, 0),
+	PoleSide.DOWN: Vector2i(0, 1),
+	PoleSide.LEFT: Vector2i(-1, 0),
+}
 
 ## Dočasné farby podľa materiálu (kým grafici nedodajú sprity).
 const MATERIAL_COLORS: Dictionary[Magnetism.MaterialType, Color] = {
@@ -20,6 +34,14 @@ const MATERIAL_TEXTURES: Dictionary[Magnetism.MaterialType, Texture2D] = {
 }
 ## O koľko svetlejšie/tmavšie sú steny kocky oproti základnej farbe.
 const SHADE_AMOUNT: float = 0.2
+## Vrch kocky (polygón Top v box.tscn): stred a polovičné rozmery v smere osí mriežky.
+## Bod (u, v) na vrchu (u, v od -0,5 po 0,5 v smere +x a +y mriežky) je na obrazovke
+## TOP_CENTER + u * TOP_AXIS_X + v * TOP_AXIS_Y. Podľa toho delíme vrch magnetu na polovice S a J.
+const TOP_CENTER: Vector2 = Vector2(0, -24)
+const TOP_AXIS_X: Vector2 = Vector2(24, 12)
+const TOP_AXIS_Y: Vector2 = Vector2(-24, 12)
+## Veľkosť políčka s písmenom pólu (Label) – na vycentrovanie.
+const POLE_LETTER_SIZE: Vector2 = Vector2(16, 14)
 ## Výška vrchu kocky nad stredom políčka (px) = o koľko bedňa v jame klesne, aby bol
 ## jej vrch zarovno s podlahou. Obrázok od grafikov má kocku vyššiu než dočasné polygóny
 ## (polygón Top v box.tscn má stred na y = -24).
@@ -30,8 +52,8 @@ const POLYGON_TOP_HEIGHT: float = 24.0
 const SMALL_SCALE: float = 0.5
 
 @export var material_type: Magnetism.MaterialType = Magnetism.MaterialType.IRON
-## Pól, ktorý bedňa ukazuje k hráčovi. NONE = obyčajná bedňa, S/J = permanentný magnet.
-@export var pole: Magnetism.Pole = Magnetism.Pole.NONE
+## Kde má bedňa-magnet pól S (opačná strana je J). NONE = obyčajná bedňa.
+@export var s_side: PoleSide = PoleSide.NONE
 ## Malá kocka: menší vzhľad, inak sa správa ako bedňa (padá do jamy, stláča tlačidlo,
 ## kovová sa rukou nedá tlačiť).
 @export var is_small: bool = false
@@ -39,10 +61,28 @@ const SMALL_SCALE: float = 0.5
 
 func _ready() -> void:
 	super._ready()
-	if pole != Magnetism.Pole.NONE and not Magnetism.is_magnetic(material_type):
-		push_warning("%s: permanentný magnet musí byť zo železa, pól sa ignoruje." % name)
-		pole = Magnetism.Pole.NONE
+	if is_bar_magnet() and not Magnetism.is_magnetic(material_type):
+		push_warning("%s: permanentný magnet musí byť zo železa, póly sa ignorujú." % name)
+		s_side = PoleSide.NONE
 	_update_look()
+
+
+## Je bedňa permanentný magnet (má póly S a J)?
+func is_bar_magnet() -> bool:
+	return s_side != PoleSide.NONE
+
+
+## Ktorým pólom je bedňa-magnet otočená k magnetu, ktorý je od nej smerom `toward_magnet`
+## (smer na mriežke od bedne k rukavici). Zboku (kolmo na os) alebo bez smeru vráti NONE.
+func get_pole_toward(toward_magnet: Vector2i) -> Magnetism.Pole:
+	var s_direction: Vector2i = POLE_SIDE_DIRECTIONS[s_side]
+	if s_direction == Vector2i.ZERO:
+		return Magnetism.Pole.NONE
+	if toward_magnet == s_direction:
+		return Magnetism.Pole.S
+	if toward_magnet == -s_direction:
+		return Magnetism.Pole.J
+	return Magnetism.Pole.NONE
 
 
 ## Rukou sa dá tlačiť len drevená bedňa – kovové sú príliš ťažké.
@@ -74,21 +114,30 @@ func is_magnetic() -> bool:
 	return Magnetism.is_magnetic(material_type)
 
 
-## Ako na bedňu pôsobí magnet s daným pólom (rozhoduje Magnetism).
-func get_magnetic_force(magnet_pole: Magnetism.Pole) -> Magnetism.Force:
-	return Magnetism.force(magnet_pole, material_type, pole)
+## Ako na bedňu pôsobí magnet s daným pólom, ktorý je od bedne smerom `toward_magnet`
+## (rozhoduje Magnetism). Obyčajné železo priťahujú oba póly z ktorejkoľvek strany.
+## Bedňa-magnet: rozhoduje pól otočený k magnetu (opačný priťahuje, rovnaký odpudzuje);
+## zboku – pri strede magnetu, kde je najslabší – nepôsobí. Bez smeru (ZERO) tiež nie:
+## tak ju Magnet na podlahe nepovažuje za obyčajné železo.
+func get_magnetic_force(magnet_pole: Magnetism.Pole, toward_magnet: Vector2i = Vector2i.ZERO) -> Magnetism.Force:
+	if not is_bar_magnet():
+		return Magnetism.force(magnet_pole, material_type, Magnetism.Pole.NONE)
+	var facing: Magnetism.Pole = get_pole_toward(toward_magnet)
+	if facing == Magnetism.Pole.NONE:
+		return Magnetism.Force.NONE
+	return Magnetism.force(magnet_pole, material_type, facing)
 
 
-## Nastaví vzhľad bedne: obrázok, ak ho materiál má a bedňa nemá pól ani nie je malá,
-## inak prefarbené polygóny (malá kocka zmenšené). Zobrazí aj značku pólu.
+## Nastaví vzhľad bedne: obrázok, ak ho materiál má a bedňa nie je magnet ani malá,
+## inak prefarbené polygóny (malá kocka zmenšené). Magnetu vyfarbí vrch na polovice S a J.
 func _update_look() -> void:
 	var texture: Texture2D = MATERIAL_TEXTURES.get(material_type)
-	# Obrázok malej kocky zatiaľ nie je – kreslí sa polygónmi.
-	var use_sprite: bool = texture != null and pole == Magnetism.Pole.NONE and not is_small
+	# Obrázok malej kocky ani magnetu zatiaľ nie je – kreslí sa polygónmi.
+	var use_sprite: bool = texture != null and not is_bar_magnet() and not is_small
 	$Sprite2D.texture = texture
 	$Sprite2D.visible = use_sprite
 	var look_scale: Vector2 = Vector2.ONE * _get_look_scale()
-	for face: Polygon2D in [$Left, $Right, $Top, $PoleMark]:
+	for face: Node2D in [$Left, $Right, $Top, $MagnetTop]:
 		face.scale = look_scale
 	for face: Polygon2D in [$Left, $Right, $Top]:
 		face.visible = not use_sprite
@@ -97,6 +146,29 @@ func _update_look() -> void:
 	$Top.color = base.lightened(SHADE_AMOUNT)
 	$Left.color = base
 	$Right.color = base.darkened(SHADE_AMOUNT)
-	$PoleMark.visible = pole != Magnetism.Pole.NONE
-	$PoleMark.color = Magnetism.POLE_COLORS[pole]
-	$PoleMark/Letter.text = "S" if pole == Magnetism.Pole.S else "J"
+	$MagnetTop.visible = is_bar_magnet()
+	if is_bar_magnet():
+		var s_direction: Vector2i = POLE_SIDE_DIRECTIONS[s_side]
+		_paint_pole_half($MagnetTop/SHalf, $MagnetTop/SLetter, s_direction, Magnetism.Pole.S)
+		_paint_pole_half($MagnetTop/JHalf, $MagnetTop/JLetter, -s_direction, Magnetism.Pole.J)
+
+
+## Vyfarbí polovicu vrchu bedne-magnetu, ktorá je na strane `direction` (smer na mriežke),
+## a doprostred nej dá písmeno pólu. Delí sa kolmo na os magnetu.
+func _paint_pole_half(half: Polygon2D, letter: Label, direction: Vector2i, half_pole: Magnetism.Pole) -> void:
+	var along := Vector2(direction)
+	var across := Vector2(-direction.y, direction.x)
+	half.polygon = PackedVector2Array([
+		_top_point(-0.5 * across),
+		_top_point(0.5 * along - 0.5 * across),
+		_top_point(0.5 * along + 0.5 * across),
+		_top_point(0.5 * across),
+	])
+	half.color = Magnetism.POLE_COLORS[half_pole]
+	letter.text = "S" if half_pole == Magnetism.Pole.S else "J"
+	letter.position = _top_point(0.25 * along) - POLE_LETTER_SIZE * 0.5
+
+
+## Bod na vrchu kocky: (u, v) v jednotkách mriežky od stredu vrchu -> poloha na obrazovke.
+func _top_point(uv: Vector2) -> Vector2:
+	return TOP_CENTER + uv.x * TOP_AXIS_X + uv.y * TOP_AXIS_Y

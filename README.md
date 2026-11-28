@@ -44,7 +44,9 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
   Rukou sa dá tlačiť len drevená bedňa, pri kovovej Magnetón povie, že je príliš ťažká.
 - **Magnetická rukavica** – vypnutá / S / J (medzerník, Q). Pôsobí na prvý magnetický objekt v smere pohľadu
   (cez drevo, plast, meď, hliník a zlato pole prejde, steny a zatvorená mreža ho zastavia),
-  priťahuje železo oboma pólmi, magnety priťahuje alebo odpudzuje podľa pólov. Dosah 4 políčka,
+  priťahuje železo oboma pólmi. Bedňa-magnet má ako tyčový magnet pól S na jednej strane
+  a J na opačnej: rozhoduje pól otočený ku Kubovi (opačný priťahuje, rovnaký odpudzuje),
+  zboku nepôsobí. Dosah 4 políčka,
   políčka v dosahu sa po zapnutí jemne zvýraznia.
 - **Magnet na podlahe** s nastaviteľným dosahom (pripravený pre A5).
 - **Malé predmety** (kľúč, drevená kocka, plastová fľaša) – železné preletia k hráčovi do **inventára (6 slotov)**.
@@ -278,7 +280,7 @@ chýba alebo sa má zmeniť ich vzhľad, otvor `tools/build_wall_markers.gd` a d
 | **Stavy rukavice** | [DOPLNIŤ] | vypnutá, zapnutá S, zapnutá J |
 
 **Bedne podľa materiálu** – musia sa dať na prvý pohľad rozlíšiť (hráč podľa toho rieši hádanky):
-- drevo (dá sa tlačiť rukou), železo, **magnet S**, **magnet J**, hliník, meď,
+- drevo (dá sa tlačiť rukou), železo, **magnet** (S na jednej strane, J na opačnej), hliník, meď,
   prípadne plast (v kóde existuje).
 - Póly: dohodnutá farba **S = červená, J = modrá** (tak sú aj v kóde) + písmeno S / J na bedni.
 - Hliník (svetlosivý) a železo (tmavosivé) sa nesmú pliesť – [DOPLNIŤ, čím ich odlíšime].
@@ -337,7 +339,7 @@ až bude jasná mechanika.
 | Čo | Súbory | Rozmer, kotva | Kam | Šablóna | Miestnosť |
 |---|---|---|---|---|---|
 | **Obrazovka na stene s Magnetónom** – podľa príbehu hovorí z obrazoviek na stenách | `wall_screen.png` | upresní sa (bude v zadnej stene podobne ako dvere) | `art/objects/` | nie | všetky |
-| **Bedne-magnety** S a J (S červená, J modrá + písmeno) | `box_magnet_s.png`, `box_magnet_j.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A3 |
+| **Bedňa-magnet** – tyčový magnet: polovica S červená, polovica J modrá + písmená; 4 natočenia podľa strany s pólom S (písmená sa nesmú zrkadliť) | `box_magnet_s_up.png`, `box_magnet_s_right.png`, `box_magnet_s_down.png`, `box_magnet_s_left.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A3 |
 | **Magnetický kotúč** | `magnet_disc.png` | upresní sa (asi 32 × 32) | `art/objects/` | nie | A3 |
 | **Železné piliny** – ukazujú magnetické pole na podlahe | `iron_filings.png` (prípadne viac hustôt) | 64 × 32, kotva (32, 16) | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A4 |
 | **Magnet na podlahe** (pevne pripevnený, nehýbe sa) – dnes polygóny | `magnet.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A5 |
@@ -435,7 +437,7 @@ art/
   tiles/        floor.png, abyss.png
                 (wall.png a wall_low.png sa v leveloch už nepoužívajú – steny stoja na hranách;
                 netreba ich ďalej kresliť, ostávajú len kvôli atlasu)
-  objects/      box_wood.png, box_iron.png, box_magnet_s.png, box_magnet_j.png,
+  objects/      box_wood.png, box_iron.png, box_magnet_s_up.png ... box_magnet_s_left.png,
                 box_aluminium.png, box_copper.png, door_closed.png, door_open.png,
                 gate_closed.png, gate_open.png,
                 wall_back_slash.png, wall_back_backslash.png (zadná stena „/“ a „\“),

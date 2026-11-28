@@ -34,6 +34,8 @@ var _guess_checked: bool = false
 var _shown_material_reactions: Array[Magnetism.MaterialType] = []
 ## Dialóg k prvému zatvoreniu mreže sa ukáže len raz.
 var _gate_closed_seen: bool = false
+## Ukázal sa už dialóg o zásahu bedne-magnetu zboku?
+var _magnet_side_seen: bool = false
 
 
 func _ready() -> void:
@@ -77,6 +79,7 @@ func _connect_signals() -> void:
 	player.inventory.item_added.connect(_on_item_added)
 	player.push_blocked.connect(_on_push_blocked)
 	player.glove.no_effect.connect(_on_glove_no_effect)
+	player.glove.magnet_side_hit.connect(_on_magnet_side_hit)
 	hud.menu_requested.connect(_return_to_menu)
 	hud.dialog_box.question_answered.connect(_on_question_answered)
 	for source: Node in get_tree().get_nodes_in_group(DIALOG_SOURCES_GROUP):
@@ -122,6 +125,15 @@ func _on_glove_no_effect(target: GridObject) -> void:
 		return
 	_shown_material_reactions.append(material)
 	hud.show_dialog(level_data.material_reactions[material])
+
+
+## Rukavica zasiahla bedňu-magnet zboku: ak má level k tomu text, Magnetón ho povie
+## (len prvýkrát – rukavica pôsobí po každom kroku).
+func _on_magnet_side_hit(_box: Box) -> void:
+	if _magnet_side_seen or level_data == null or level_data.magnet_side_dialog == null:
+		return
+	_magnet_side_seen = true
+	hud.show_dialog(level_data.magnet_side_dialog)
 
 
 ## Odhad z bádateľského postupu: zapamätáme si, čo hráč tipoval.

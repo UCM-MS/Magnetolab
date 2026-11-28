@@ -24,5 +24,7 @@ enum GuessCheck {
 ## Dialóg pri prvom zatvorení mreže (v A2 vysvetlenie, že na tlačidle musí niečo ostať).
 ## Prázdne = bez dialógu.
 @export var gate_closed_dialog: DialogData
+## Dialóg pri prvom zásahu bedne-magnetu zboku (stred magnetu nepôsobí). Prázdne = bez dialógu.
+@export var magnet_side_dialog: DialogData
 ## Kartička „Čo si zistil“ po otvorení dverí – len zhrnutie, bez hodnotenia tipu.
 @export var info_card: DialogPage

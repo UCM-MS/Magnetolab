@@ -8,6 +8,9 @@ signal item_pulled(item: Item)
 ## Lúč prešiel cez bedňu alebo predmet, na ktorý magnet nepôsobí (meď, hliník, drevo...).
 ## Rukavica o dialógoch nevie – či a čo Magnetón povie (a že len raz), rozhodne level.
 signal no_effect(target: GridObject)
+## Lúč zasiahol bedňu-magnet zboku (kolmo na jej os) – pri strede magnetu, kde je
+## najslabší, nepôsobí. Či Magnetón niečo povie, rozhodne level.
+signal magnet_side_hit(box: Box)
 ## Zmenil sa dosah rukavice (prázdne pole = rukavica je vypnutá). Počúva ho zvýraznenie dosahu.
 signal beam_changed(cells: Array[Vector2i], pole: Magnetism.Pole)
 
@@ -79,7 +82,8 @@ func _act_on_box(box: Box, origin: Vector2i, direction: Vector2i) -> void:
 	var distance: int = GridManager.cell_distance(origin, box.cell)
 	var move_direction: Vector2i
 	var max_steps: int
-	match box.get_magnetic_force(pole):
+	# Bedni-magnetu záleží, ktorou stranou je otočená k rukavici (smer od bedne k hráčovi).
+	match box.get_magnetic_force(pole, -direction):
 		Magnetism.Force.ATTRACT:
 			# K hráčovi, kým nie je na susednom políčku alebo nenarazí.
 			# (distance - 1 krokov ju dovedie presne vedľa hráča.)
@@ -91,7 +95,10 @@ func _act_on_box(box: Box, origin: Vector2i, direction: Vector2i) -> void:
 			move_direction = direction
 			max_steps = GLOVE_RANGE - distance
 		_:
-			return # magnetický objekt má vždy silu; len pre istotu
+			# Železo má vždy silu; NONE dostane len bedňa-magnet zasiahnutá zboku.
+			if box.is_bar_magnet():
+				magnet_side_hit.emit(box)
+			return
 	# max_steps 0 = bedňa už je vedľa hráča alebo na okraji dosahu – nemá sa kam hýbať.
 	if max_steps > 0 and box.slide_until_blocked(move_direction, max_steps) == 0:
 		box.shake(move_direction)
