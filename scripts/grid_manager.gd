@@ -168,6 +168,11 @@ func get_edge_object(a: Vector2i, b: Vector2i) -> EdgeObject:
 	return _edge_objects.get(edge_key(a, b))
 
 
+## Všetky objekty na hranách (dvere, mreže) – kreslenie stien podľa nich radí stĺpiky.
+func get_edge_objects() -> Array[EdgeObject]:
+	return _edge_objects.values()
+
+
 ## Môže hráč prejsť z políčka `from` o krok smerom `direction`?
 ## Cieľ musí byť voľná podlaha a medzi políčkami nesmie byť stena.
 func can_enter(from: Vector2i, direction: Vector2i) -> bool:

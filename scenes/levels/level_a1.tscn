@@ -80,6 +80,6 @@ dialog = ExtResource("15_room2")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(144.0, 184.0)
-zoom = Vector2(1.5, 1.5)
+zoom = Vector2(1, 1)
 
 [node name="HUD" parent="." instance=ExtResource("9_hud")]

@@ -117,11 +117,12 @@ git clone https://github.com/UCM-MS/Magnetolab.git
 | WASD / šípky | pohyb (iný smer = najprv len otočenie) |
 | Medzerník | rukavica zap / vyp |
 | Q | prepnúť pól S / J |
-| E | interakcia (dvere, tabuľa), v dialógu pokračovať |
+| E | interakcia (dvere, tabuľa, zdvihnutie predmetu pred sebou), v dialógu pokračovať |
 | Enter | v dialógu pokračovať |
 | 1–3 | výber odpovede |
 | R | reštart miestnosti |
 | Esc | späť do hlavného menu |
+| F11 | celá obrazovka zap / vyp |
 | Šípky + Enter | ovládanie menu (funguje aj myš) |
 
 ### Čo si prečítať ako prvé

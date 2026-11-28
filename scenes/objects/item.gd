@@ -1,7 +1,8 @@
 class_name Item
 extends GridObject
-## Malý predmet na zemi (kľúč, minca, kocka...). Kým leží, zaberá políčko ako bedňa.
+## Malý predmet na zemi (kľúč, kocka, fľaša...). Kým leží, zaberá políčko ako bedňa.
 ## Železný predmet rukavica pritiahne – preletí (aj ponad priepasť) k hráčovi do inventára.
+## Akýkoľvek predmet na susednom políčku pred hráčom zdvihne aj ruka (E).
 
 ## Ako dlho trvá prelet predmetu k hráčovi (sekundy).
 const FLY_DURATION: float = 0.35
@@ -12,6 +13,12 @@ const FLY_DURATION: float = 0.35
 func _ready() -> void:
 	super._ready()
 	$Sprite2D.texture = data.icon
+
+
+## E: hráč stojí pred predmetom a pozerá sa naň – zdvihne ho rukou do inventára
+## (Player.interact_ahead už overil, že medzi nimi nie je stena ani zatvorená mreža).
+func interact(player: Player) -> void:
+	player.collect(self)
 
 
 ## Ako na predmet pôsobí magnet (rozhoduje Magnetism; malé predmety nemajú póly).

@@ -5,7 +5,7 @@ extends Control
 ## Cesta k scéne miestnosti podľa jej identifikátora ("A1" -> level_a1.tscn).
 const LEVEL_SCENE_FORMAT: String = "res://scenes/levels/level_%s.tscn"
 ## Veľkosť tlačidla miestnosti vo Výbere miestnosti (px).
-const LEVEL_BUTTON_SIZE: Vector2 = Vector2(120, 64)
+const LEVEL_BUTTON_SIZE: Vector2 = Vector2(90, 48)
 
 ## Miestnosti zobrazené vo Výbere miestnosti.
 @export var level_ids: PackedStringArray = ["A1", "A2", "A3", "A4", "A5", "A6"]

@@ -9,10 +9,10 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 80.0
-offset_top = -40.0
-offset_right = -80.0
-offset_bottom = -20.0
+offset_left = 60.0
+offset_top = -30.0
+offset_right = -60.0
+offset_bottom = -15.0
 grow_horizontal = 2
 grow_vertical = 0
 script = ExtResource("1_box")
@@ -20,14 +20,14 @@ speaker = ExtResource("2_magneton")
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
 
 [node name="Row" type="HBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 15
 
 [node name="PortraitFrame" type="PanelContainer" parent="Margin/Row"]
 layout_mode = 2
@@ -43,7 +43,7 @@ stretch_mode = 5
 [node name="Content" type="VBoxContainer" parent="Margin/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 
 [node name="Name" type="Label" parent="Margin/Row/Content"]
 layout_mode = 2
@@ -59,7 +59,7 @@ autowrap_mode = 3
 
 [node name="Options" type="VBoxContainer" parent="Margin/Row/Content"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="ContinueHint" type="Label" parent="Margin/Row/Content"]
 layout_mode = 2

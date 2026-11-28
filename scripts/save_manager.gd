@@ -31,7 +31,17 @@ var fullscreen: bool = false
 
 ## Autoload sa spustí pri štarte hry – hneď načítame uložené údaje.
 func _ready() -> void:
+	# Beží aj počas pauzy (otvorený dialóg zastaví hru) – kvôli F11.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_game()
+
+
+## F11 prepne celú obrazovku kdekoľvek v hre (v menu aj v miestnosti) a nastavenie sa uloží.
+## Autoload beží stále, preto je to tu a nie v každej scéne zvlášť.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"toggle_fullscreen"):
+		set_fullscreen(not fullscreen)
+		get_viewport().set_input_as_handled()
 
 
 # --- Uloženie a načítanie ---

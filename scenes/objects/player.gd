@@ -36,7 +36,7 @@ var _turn_timer: float = 0.0
 
 func _ready() -> void:
 	super._ready()
-	glove.item_pulled.connect(_collect)
+	glove.item_pulled.connect(collect)
 
 
 func place_on_grid() -> void:
@@ -72,12 +72,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		interact_ahead()
 
 
-## Interakcia s tým, na čo sa hráč pozerá: najprv objekt na hrane pred ním (dvere v stene),
-## inak objekt na susednom políčku (tabuľa...). Cez stenu sa nedá –
-## tabuľa za priečkou nereaguje.
+## Interakcia s tým, na čo sa hráč pozerá: najprv zatvorený objekt na hrane pred ním
+## (zamknuté dvere, zatvorená mreža), inak objekt na susednom políčku (tabuľa, predmet...).
+## Cez stenu ani zatvorenú mrežu sa nedá – tabuľa či predmet za nimi nereaguje.
+## Otvorené dvere a mreža E nezachytia, takže sa dá zdvihnúť predmet hneď za nimi.
 func interact_ahead() -> void:
 	var edge_object: EdgeObject = GridManager.get_edge_object(cell, cell + facing)
-	if edge_object != null:
+	if edge_object != null and edge_object.blocks_passage():
 		edge_object.interact(self)
 		return
 	if GridManager.has_wall_between(cell, cell + facing):
@@ -97,9 +98,9 @@ func switch_glove_pole() -> void:
 	_use_glove()
 
 
-## Pritiahnutý malý predmet preletí k hráčovi a uloží sa do inventára.
-## Ak je inventár plný, predmet ostane ležať.
-func _collect(item: Item) -> void:
+## Malý predmet (pritiahnutý rukavicou alebo zdvihnutý klávesom E) preletí k hráčovi
+## a uloží sa do inventára. Ak je inventár plný, predmet ostane ležať.
+func collect(item: Item) -> void:
 	if inventory.is_full():
 		return
 	var tween: Tween = item.fly_to(global_position + PICKUP_OFFSET)

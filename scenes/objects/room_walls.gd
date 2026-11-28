@@ -23,6 +23,8 @@ const PARTITION_HEIGHT: float = 24.0
 const WALL_THICKNESS: float = 0.125
 ## Stĺpik je o kúsok vyšší než najvyššia stena, ktorá v ňom končí – zakryje spoj stien.
 const POST_EXTRA_HEIGHT: float = 2.0
+## O koľko px (Y Sort) sa zárubňa zaradí pred dvere / mrežu – stačí, aby bola tesne pred nimi.
+const JAMB_SORT_GAP: float = 0.5
 
 ## Smery k susedom na mriežke.
 const DIRECTIONS: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1)]
@@ -44,12 +46,17 @@ const TOP_COLOR: Color = Color(0.45, 0.47, 0.53)
 var _vertex_heights: Dictionary[Vector2i, float] = {}
 var _vertex_axes: Dictionary[Vector2i, int] = {}
 var _vertex_wall_counts: Dictionary[Vector2i, int] = {}
+## Vrcholy na koncoch hrán s dverami / mrežou -> najväčšie Y Sort, ktoré tam stĺpik smie mať
+## (tesne pred objektom na hrane, aby sa stĺpik kreslil POD ním).
+var _jamb_sort_y: Dictionary[Vector2i, float] = {}
 
 
-## Postaví všetky steny a stĺpiky. Volá level po načítaní mriežky (GridManager.setup).
+## Postaví všetky steny a stĺpiky. Volá level po načítaní mriežky (GridManager.setup)
+## a po umiestnení objektov na hranách.
 func build() -> void:
 	_build_perimeter()
 	_build_partitions()
+	_collect_edge_object_ends()
 	_build_posts()
 
 
@@ -142,6 +149,18 @@ func _register_vertex(vertex: Vector2i, axis: int, height: float) -> void:
 	_vertex_wall_counts[vertex] = _vertex_wall_counts.get(vertex, 0) + 1
 
 
+## Stĺpik na konci hrany s dverami alebo mrežou je ich zárubňa: stojí vedľa nich, ale nesmie
+## prekryť ich rám. Preto si pre oba konce takej hrany zapamätáme Y Sort tesne pred objektom.
+func _collect_edge_object_ends() -> void:
+	for edge_object: EdgeObject in GridManager.get_edge_objects():
+		var direction: Vector2i = edge_object.get_direction()
+		var doubled_center: Vector2i = edge_object.cell * 2 + direction
+		var doubled_along: Vector2i = Vector2i(direction.y, direction.x)
+		var sort_y: float = to_local(edge_object.global_position).y - JAMB_SORT_GAP
+		for vertex: Vector2i in [doubled_center + doubled_along, doubled_center - doubled_along]:
+			_jamb_sort_y[vertex] = minf(_jamb_sort_y.get(vertex, INF), sort_y)
+
+
 ## Stĺpik stojí tam, kde stena končí (koniec priečky pri priechode) alebo mení smer (roh).
 ## Kde dve steny pokračujú rovno za sebou, stĺpik netreba.
 func _build_posts() -> void:
@@ -163,6 +182,9 @@ func _add_post(doubled_vertex: Vector2i, height: float) -> void:
 	# tesne za ne, aby prekryl ich spoj (objekty na políčku pod rohom sú ešte nižšie).
 	var sort_offset := Vector2(0.0, GridManager.get_tile_size().y * 0.25 + 0.5)
 	post.position = _grid_to_local(center) + sort_offset
+	# Zárubňa dverí / mreže: kreslí sa pod nimi, aby bol ich rám celý viditeľný.
+	if _jamb_sort_y.has(doubled_vertex):
+		post.position.y = minf(post.position.y, _jamb_sort_y[doubled_vertex])
 	add_child(post)
 
 	var origin: Vector2 = post.position

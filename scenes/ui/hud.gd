@@ -5,8 +5,9 @@ extends CanvasLayer
 ## Hráč stlačil Esc – chce sa vrátiť do hlavného menu.
 signal menu_requested
 
-## Veľkosť jedného slotu inventára (px).
-const SLOT_SIZE: Vector2 = Vector2(48, 48)
+## Veľkosť jedného slotu inventára (px). Slot má v Theme okraj 4 px, ikona má teda presne
+## 32 × 32 = svoju skutočnú veľkosť – pri 2× zväčšení okna ostane ostrá (celé pixely).
+const SLOT_SIZE: Vector2 = Vector2(40, 40)
 ## Vzhľad slotu je v Theme (resources/ui_theme.tres) pod týmto názvom.
 const SLOT_THEME_TYPE: StringName = &"InventorySlot"
 
