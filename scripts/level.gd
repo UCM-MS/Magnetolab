@@ -36,6 +36,10 @@ var _shown_material_reactions: Array[Magnetism.MaterialType] = []
 var _gate_closed_seen: bool = false
 ## Ukázal sa už dialóg o zásahu bedne-magnetu zboku?
 var _magnet_side_seen: bool = false
+## Rukavica práve pritiahla kľúč – dialóg o tom príde, keď kľúč dorazí do inventára.
+var _key_pull_pending: bool = false
+## Dialóg o pritiahnutí kľúča sa ukáže len raz.
+var _key_pulled_seen: bool = false
 
 
 func _ready() -> void:
@@ -80,6 +84,8 @@ func _connect_signals() -> void:
 	player.push_blocked.connect(_on_push_blocked)
 	player.glove.no_effect.connect(_on_glove_no_effect)
 	player.glove.magnet_side_hit.connect(_on_magnet_side_hit)
+	player.glove.box_repelled.connect(_on_box_repelled)
+	player.glove.item_pulled.connect(_on_item_pulled)
 	hud.menu_requested.connect(_return_to_menu)
 	hud.dialog_box.question_answered.connect(_on_question_answered)
 	for source: Node in get_tree().get_nodes_in_group(DIALOG_SOURCES_GROUP):
@@ -142,10 +148,38 @@ func _on_question_answered(_page: DialogPage, option_index: int) -> void:
 
 
 ## Pokus v A1: prvé pritiahnutie skúmaného predmetu.
+## Ak predmet pritiahla rukavica a je to kľúč, môže prísť aj dialóg o kľúči (A3).
 func _on_item_added(item: ItemData) -> void:
 	var is_check_event: bool = level_data.guess_check == LevelData.GuessCheck.ITEM_PULLED
 	if is_check_event and item == level_data.guess_check_item:
 		_show_guess_feedback()
+	if item.is_key and _key_pull_pending:
+		_key_pull_pending = false
+		_show_key_pulled_dialog()
+
+
+## Rukavica pritiahla predmet – ak je to kľúč, zapamätáme si to (zdvihnutie rukou sa nepočíta).
+func _on_item_pulled(item: Item) -> void:
+	if item.data.is_key:
+		_key_pull_pending = true
+
+
+func _show_key_pulled_dialog() -> void:
+	if _key_pulled_seen or level_data.key_pulled_dialog == null:
+		return
+	_key_pulled_seen = true
+	hud.show_dialog(level_data.key_pulled_dialog)
+
+
+## Pokus v A3: prvé odpudenie bedne-magnetu. Ak sa bedňa posúva, spätnú väzbu ukážeme,
+## až keď dobehne (dialóg by zastavil hru uprostred posunu); ak sa len zatriasla, hneď.
+func _on_box_repelled(box: Box, moved: bool) -> void:
+	if level_data.guess_check != LevelData.GuessCheck.FIRST_REPEL or _guess_checked:
+		return
+	if not moved:
+		_show_guess_feedback()
+	elif not box.slide_finished.is_connected(_show_guess_feedback):
+		box.slide_finished.connect(_show_guess_feedback, CONNECT_ONE_SHOT)
 
 
 ## Pokus v A2: na tlačidlo dorazila bedňa (hráč sa nepočíta). Spätnú väzbu ukážeme,

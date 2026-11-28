@@ -8,6 +8,8 @@ signal item_pulled(item: Item)
 ## Lúč prešiel cez bedňu alebo predmet, na ktorý magnet nepôsobí (meď, hliník, drevo...).
 ## Rukavica o dialógoch nevie – či a čo Magnetón povie (a že len raz), rozhodne level.
 signal no_effect(target: GridObject)
+## Rukavica odpudila bedňu-magnet (`moved` = či sa pohla; ak nie, len sa zatriasla).
+signal box_repelled(box: Box, moved: bool)
 ## Lúč zasiahol bedňu-magnet zboku (kolmo na jej os) – pri strede magnetu, kde je
 ## najslabší, nepôsobí. Či Magnetón niečo povie, rozhodne level.
 signal magnet_side_hit(box: Box)
@@ -100,8 +102,13 @@ func _act_on_box(box: Box, origin: Vector2i, direction: Vector2i) -> void:
 				magnet_side_hit.emit(box)
 			return
 	# max_steps 0 = bedňa už je vedľa hráča alebo na okraji dosahu – nemá sa kam hýbať.
-	if max_steps > 0 and box.slide_until_blocked(move_direction, max_steps) == 0:
+	if max_steps <= 0:
+		return
+	var moved: bool = box.slide_until_blocked(move_direction, max_steps) > 0
+	if not moved:
 		box.shake(move_direction)
+	if move_direction == direction:
+		box_repelled.emit(box, moved)
 
 
 ## Malý predmet sa nehýbe po zemi – ak ho magnet priťahuje, preletí k hráčovi.

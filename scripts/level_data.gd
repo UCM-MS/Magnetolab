@@ -8,6 +8,7 @@ extends Resource
 enum GuessCheck {
 	ITEM_PULLED, ## prvé pritiahnutie predmetu guess_check_item (A1)
 	BOX_ON_PLATE, ## bedňa prvýkrát dorazí na tlačidlo (A2)
+	FIRST_REPEL, ## rukavica prvýkrát odpudí bedňu-magnet (A3)
 }
 
 @export var level_name: String = ""
@@ -24,6 +25,9 @@ enum GuessCheck {
 ## Dialóg pri prvom zatvorení mreže (v A2 vysvetlenie, že na tlačidle musí niečo ostať).
 ## Prázdne = bez dialógu.
 @export var gate_closed_dialog: DialogData
+## Dialóg, keď rukavica prvýkrát pritiahne kľúč (v A3: železo priťahujú oba póly).
+## Ukáže sa, až keď kľúč dorazí do inventára. Prázdne = bez dialógu.
+@export var key_pulled_dialog: DialogData
 ## Dialóg pri prvom zásahu bedne-magnetu zboku (stred magnetu nepôsobí). Prázdne = bez dialógu.
 @export var magnet_side_dialog: DialogData
 ## Kartička „Čo si zistil“ po otvorení dverí – len zhrnutie, bez hodnotenia tipu.
