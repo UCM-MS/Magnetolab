@@ -201,9 +201,9 @@ Po otvorení dverí a zatvorení kartičky sa hráč vráti do menu. Priamy prec
 Stena nie je políčko, ale **hrana medzi dvoma susednými políčkami** (ako v hre The Sims).
 - **Obvod miestnosti sa nekreslí** – dopočíta sa z podlahy: stenu dostane každá hrana medzi
   podlahou (alebo priepasťou) a prázdnom. Vzadu (na obrazovke hore vľavo a hore vpravo) je
-  vysoká stena, vpredu nízky lem, ktorý nezakrýva Kuba ani bedne. Zadná stena medzi dvoma
-  časťami levelu (za prázdnom je ešte ďalšia miestnosť, napr. pri chodbe v A3) má len
-  výšku priečky, aby nezakrývala podlahu pred sebou.
+  vysoká stena, vpredu nízky lem, ktorý nezakrýva Kuba ani bedne. Vysoká stena je len na
+  zadnom okraji celého levelu. Okolo prázdna vo vnútri levelu (napr. pri chodbe v A3) je
+  stena za podlahou vo výške priečky a stena pred podlahou nízky lem, aby nič nezakrývali.
 - **Priečky vo vnútri miestnosti** sa kreslia značkami do vrstvy `Walls` (návod nižšie).
 - Stena zastaví hráča, posun bedne (rukavicou, magnetom aj rukou) aj lúč rukavice.
 - **Zadné steny musia byť rovné, bez schodov** – inak by vysoká stena zakrývala podlahu.

@@ -12,9 +12,9 @@ extends Node2D
 ## (stred hrany, roh políčka). Na obrazovku ich prevedie _grid_to_local().
 
 # --- Výšky stien v pixeloch nad podlahou: JEDINÉ miesto, kde sa menia (rozhodnú grafičky) ---
-## Vysoká zadná stena – VONKAJŠÍ obvod vzadu (na obrazovke hore vľavo a hore vpravo).
-## Zadná obvodová stena medzi dvoma časťami levelu (za prázdnom ešte je miestnosť) má výšku
-## priečky, aby nezakrývala podlahu, chodbu ani jamy pred sebou.
+## Vysoká zadná stena – len na zadnom okraji CELÉHO levelu (na obrazovke hore vľavo a hore
+## vpravo). Steny okolo prázdna vo vnútri levelu (napr. pri chodbe v A3) určuje
+## _perimeter_height: za podlahou výška priečky, pred podlahou lem.
 const BACK_WALL_HEIGHT: float = 64.0
 ## Lem – nízka stena na prednom obvode (nezakrýva Kuba ani bedne pred ňou).
 const FRONT_WALL_HEIGHT: float = 8.0
@@ -66,31 +66,44 @@ func build() -> void:
 ## nekreslí – dopočíta sa z podlahy. Hrúbka ide von z miestnosti, aby nezakrývala podlahu.
 func _build_perimeter() -> void:
 	var open_cells: Array[Vector2i] = GridManager.get_open_cells()
-	var level_min := Vector2i(open_cells[0])
+	# Obdĺžnik, v ktorom sú všetky otvorené políčka levelu (prázdno mimo neho je „vonku“).
+	var low: Vector2i = open_cells[0]
+	var high: Vector2i = open_cells[0]
 	for cell: Vector2i in open_cells:
-		level_min = level_min.min(cell)
+		low = low.min(cell)
+		high = high.max(cell)
+	var bounds := Rect2i(low, high - low + Vector2i.ONE)
 	for cell: Vector2i in open_cells:
 		for direction: Vector2i in DIRECTIONS:
 			if GridManager.is_open(cell + direction):
 				continue
-			var height: float = _perimeter_height(cell, direction, level_min)
+			var height: float = _perimeter_height(cell, direction, bounds)
 			_add_wall(cell, direction, height, 0.0, WALL_THICKNESS, _get_wall_bottom(cell, direction))
 
 
 ## Výška obvodovej steny na hrane políčka `cell` v smere `direction` (za hranou je prázdno).
-## Vpredu lem. Vzadu vysoká stena len vtedy, keď je to VONKAJŠIA zadná stena – v tom smere
-## už za prázdnom v leveli nie je žiadne otvorené políčko. Inak stojí medzi dvoma časťami
-## levelu (napr. v A3 ľavá stena pravej miestnosti pri chodbe) a má výšku priečky.
-## `level_min` = najmenšie x a y otvorených políčok (ďalej v smere -x / -y už nič nie je).
-func _perimeter_height(cell: Vector2i, direction: Vector2i, level_min: Vector2i) -> float:
-	if direction not in BACK_DIRECTIONS:
-		return FRONT_WALL_HEIGHT
-	var current: Vector2i = cell + direction * 2
-	while current.x >= level_min.x and current.y >= level_min.y:
+## Pravidlo: vysoká stena len na vonkajšom zadnom okraji levelu (prázdno mimo obdĺžnika
+## `bounds`, v ktorom sú všetky otvorené políčka); pri prázdne vo vnútri obdĺžnika
+## výška priečky, ak prázdno z pohľadu kamery leží ZA podlahou (pred ním je podlaha
+## v smere +x aj +y), inak lem – stena by zakrývala podlahu, ktorá je za ňou.
+## V A3: zadné „U“ okolo prázdna za chodbou má 24 px, predné „U“ pred chodbou 8 px.
+func _perimeter_height(cell: Vector2i, direction: Vector2i, bounds: Rect2i) -> float:
+	var empty: Vector2i = cell + direction
+	if not bounds.has_point(empty):
+		return BACK_WALL_HEIGHT if direction in BACK_DIRECTIONS else FRONT_WALL_HEIGHT
+	if _has_open_ahead(empty, Vector2i(1, 0), bounds) and _has_open_ahead(empty, Vector2i(0, 1), bounds):
+		return PARTITION_HEIGHT
+	return FRONT_WALL_HEIGHT
+
+
+## Je v rade od `start` smerom `step` (bez samotného `start`) otvorené políčko levelu?
+func _has_open_ahead(start: Vector2i, step: Vector2i, bounds: Rect2i) -> bool:
+	var current: Vector2i = start + step
+	while bounds.has_point(current):
 		if GridManager.is_open(current):
-			return PARTITION_HEIGHT
-		current += direction
-	return BACK_WALL_HEIGHT
+			return true
+		current += step
+	return false
 
 
 ## Priečky: nakreslené steny, ktoré majú na oboch stranách políčko miestnosti.
