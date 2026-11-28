@@ -16,8 +16,8 @@ extends Node2D
 const BACK_WALL_HEIGHT: float = 64.0
 ## Lem – nízka stena na prednom obvode (nezakrýva Kuba ani bedne pred ňou).
 const FRONT_WALL_HEIGHT: float = 8.0
-## Priečka vo vnútri miestnosti.
-const PARTITION_HEIGHT: float = 8.0
+## Priečka vo vnútri miestnosti (placeholder 24 px – pri 8 px bola za bedňami takmer neviditeľná).
+const PARTITION_HEIGHT: float = 24.0
 
 ## Hrúbka steny v políčkach (1/8 políčka = 4 px na šírku obrazovky).
 const WALL_THICKNESS: float = 0.125
@@ -61,7 +61,7 @@ func _build_perimeter() -> void:
 			if GridManager.is_open(cell + direction):
 				continue
 			var height: float = BACK_WALL_HEIGHT if direction in BACK_DIRECTIONS else FRONT_WALL_HEIGHT
-			_add_wall(cell, direction, height, 0.0, WALL_THICKNESS)
+			_add_wall(cell, direction, height, 0.0, WALL_THICKNESS, _get_wall_bottom(cell, direction))
 
 
 ## Priečky: nakreslené steny, ktoré majú na oboch stranách políčko miestnosti.
@@ -74,12 +74,28 @@ func _build_partitions() -> void:
 		var b: Vector2i = key - a
 		if not GridManager.is_open(a) or not GridManager.is_open(b):
 			continue
-		_add_wall(a, b - a, PARTITION_HEIGHT, -WALL_THICKNESS / 2.0, WALL_THICKNESS / 2.0)
+		_add_wall(a, b - a, PARTITION_HEIGHT, -WALL_THICKNESS / 2.0, WALL_THICKNESS / 2.0,
+			_get_wall_bottom(a, b - a))
+
+
+## Odkiaľ (výška v px) sa kreslí stena na hrane políčka `cell` v smere `direction`.
+## Bežne od podlahy (0). Ak na hrane stoja dvere, stena začína až nad ich otvorom
+## (nadpražie) – dvere sa kreslia samy.
+func _get_wall_bottom(cell: Vector2i, direction: Vector2i) -> float:
+	var edge_object: EdgeObject = GridManager.get_edge_object(cell, cell + direction)
+	if edge_object == null:
+		return 0.0
+	return edge_object.get_opening_height()
 
 
 ## Jeden úsek steny na hrane políčka `cell` v smere `direction`. Stena je hranol: jej
 ## pôdorys je pás pozdĺž hrany, posunutý v smere `direction` od `near` po `far` (v políčkach).
-func _add_wall(cell: Vector2i, direction: Vector2i, height: float, near: float, far: float) -> void:
+## Predná strana siaha od výšky `bottom` po `height`; ak je `bottom` aspoň `height`
+## (otvor dverí je vyšší než stena), úsek sa nekreslí.
+func _add_wall(cell: Vector2i, direction: Vector2i, height: float, near: float, far: float,
+		bottom: float = 0.0) -> void:
+	if bottom >= height:
+		return
 	var along: Vector2 = Vector2(direction.y, direction.x) * 0.5 # od stredu hrany k jej koncu
 	var edge_center: Vector2 = Vector2(cell) + Vector2(direction) * 0.5
 	var segment := Node2D.new()
@@ -95,8 +111,10 @@ func _add_wall(cell: Vector2i, direction: Vector2i, height: float, near: float, 
 	var axis: int = AXIS_SLASH if direction.x != 0 else AXIS_BACKSLASH
 	var face_color: Color = FACE_SLASH_COLOR if axis == AXIS_SLASH else FACE_BACKSLASH_COLOR
 	var up := Vector2(0.0, -height)
+	var base := Vector2(0.0, -bottom)
 
-	_add_polygon(segment, [front_line[0], front_line[1], front_line[1] + up, front_line[0] + up], face_color)
+	_add_polygon(segment, [front_line[0] + base, front_line[1] + base, front_line[1] + up,
+		front_line[0] + up], face_color)
 	_add_polygon(segment, [near_line[0] + up, near_line[1] + up, far_line[1] + up, far_line[0] + up],
 		TOP_COLOR)
 

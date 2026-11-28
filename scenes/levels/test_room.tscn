@@ -11,6 +11,9 @@
 [ext_resource type="Script" path="res://scripts/dialog_data.gd" id="8_dialog"]
 [ext_resource type="Script" path="res://scripts/dialog_page.gd" id="9_page"]
 [ext_resource type="TileSet" path="res://resources/wall_edges_tileset.tres" id="10_wall_edges"]
+[ext_resource type="PackedScene" path="res://scenes/objects/edge_door.tscn" id="11_edge_door"]
+[ext_resource type="PackedScene" path="res://scenes/objects/item.tscn" id="12_item"]
+[ext_resource type="Resource" path="res://resources/items/iron_key.tres" id="13_key"]
 
 [sub_resource type="Resource" id="Resource_react_aluminium_page"]
 script = ExtResource("9_page")
@@ -36,6 +39,11 @@ text = "[Zlato magnet nepriťahuje.]"
 script = ExtResource("8_dialog")
 pages = Array[ExtResource("9_page")]([SubResource("Resource_react_gold_page")])
 
+[sub_resource type="Resource" id="Resource_test_card"]
+script = ExtResource("9_page")
+title = "Čo si zistil"
+text = "[Test: dvere sa otvorili.]"
+
 [sub_resource type="Resource" id="Resource_test_level"]
 script = ExtResource("7_level_data")
 level_name = "Testovacia miestnosť"
@@ -44,6 +52,7 @@ material_reactions = Dictionary[int, ExtResource("8_dialog")]({
 3: SubResource("Resource_react_copper"),
 5: SubResource("Resource_react_gold")
 })
+info_card = SubResource("Resource_test_card")
 
 [node name="TestRoom" type="Node2D" unique_id=1014860550 node_paths=PackedStringArray("room_layer", "wall_layer", "player", "hud")]
 script = ExtResource("1_level")
@@ -119,6 +128,13 @@ is_small = true
 position = Vector2(-128, 128)
 material_type = 2
 is_small = true
+
+[node name="EdgeDoor" parent="Objects" instance=ExtResource("11_edge_door")]
+position = Vector2(96, 80)
+
+[node name="IronKey" parent="Objects" instance=ExtResource("12_item")]
+position = Vector2(128, 128)
+data = ExtResource("13_key")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1099788993]
 position = Vector2(32, 128)

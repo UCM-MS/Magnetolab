@@ -29,6 +29,8 @@ var _objects: Dictionary[Vector2i, GridObject] = {}
 ## Kľúč hrany je súčet oboch políčok – pozri edge_key(). Hodnota je jedno z políčok
 ## (druhé = kľúč − hodnota), aby kreslenie stien vedelo, medzi ktorými políčkami stena stojí.
 var _walls: Dictionary[Vector2i, Vector2i] = {}
+## Objekty na hranách (dvere, mreže) – kľúč hrany ako pri stenách (edge_key).
+var _edge_objects: Dictionary[Vector2i, EdgeObject] = {}
 
 
 ## Načíta miestnosť z TileMapLayer podľa príznakov dlaždíc „solid“ a „abyss“.
@@ -41,6 +43,7 @@ func setup(layer: TileMapLayer, wall_layer: TileMapLayer = null) -> void:
 	_abyss_cells.clear()
 	_objects.clear()
 	_walls.clear()
+	_edge_objects.clear()
 	for cell: Vector2i in layer.get_used_cells():
 		var data: TileData = layer.get_cell_tile_data(cell)
 		if data.get_custom_data(ABYSS_DATA):
@@ -135,8 +138,28 @@ func get_walls() -> Dictionary[Vector2i, Vector2i]:
 
 
 ## Je medzi susednými políčkami `a` a `b` stena? Stena zastaví hráča, posun bedne aj lúč.
+## Objekt na hrane (dvere) má prednosť pred stenou: zatvorené dvere sú ako stena,
+## otvorené nie – aj keby tam designér omylom nakreslil značku steny.
 func has_wall_between(a: Vector2i, b: Vector2i) -> bool:
+	var edge_object: EdgeObject = _edge_objects.get(edge_key(a, b))
+	if edge_object != null:
+		return edge_object.blocks_passage()
 	return _walls.has(edge_key(a, b))
+
+
+## Postaví objekt (dvere, mrežu) na hranu medzi susednými políčkami `a` a `b`.
+## Volá EdgeObject.place_on_grid. Otvorenie dverí nič neodhlasuje – len zmení blocks_passage().
+func register_edge_object(obj: EdgeObject, a: Vector2i, b: Vector2i) -> void:
+	var key: Vector2i = edge_key(a, b)
+	if _edge_objects.has(key):
+		push_error("Na hrane %s | %s už stojí %s" % [a, b, _edge_objects[key].name])
+		return
+	_edge_objects[key] = obj
+
+
+## Objekt na hrane medzi `a` a `b` (alebo null).
+func get_edge_object(a: Vector2i, b: Vector2i) -> EdgeObject:
+	return _edge_objects.get(edge_key(a, b))
 
 
 ## Môže hráč prejsť z políčka `from` o krok smerom `direction`?

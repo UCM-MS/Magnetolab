@@ -57,6 +57,8 @@ func _ready() -> void:
 	_connect_signals()
 	_choose_wall_looks()
 	GridManager.setup(room_layer, wall_layer)
+	# Objekty na hranách pred kreslením stien – RoomWalls na ich hranách stenu vynechá.
+	get_tree().call_group(EdgeObject.GROUP, "place_on_grid")
 	if wall_layer != null:
 		_add_room_walls()
 	get_tree().call_group(GridObject.GROUP, "place_on_grid")
@@ -147,6 +149,11 @@ func _connect_signals() -> void:
 			node.opened.connect(_on_door_opened)
 		elif node is Gate:
 			node.closed.connect(_on_gate_closed)
+	# Dvere na hrane (steny na hranách) – rovnaké reakcie ako staré dvere na políčku.
+	for node: Node in get_tree().get_nodes_in_group(EdgeObject.GROUP):
+		if node is EdgeDoor:
+			node.locked_attempt.connect(hud.show_dialog.bind(UI_TEXTS.locked_door))
+			node.opened.connect(_on_door_opened)
 	# Tlačidlo na podlahe -> mreža: stlačenie ju otvorí, pustenie zatvorí.
 	for node: Node in get_tree().get_nodes_in_group(PressurePlate.GROUP):
 		var plate: PressurePlate = node as PressurePlate

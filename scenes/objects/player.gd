@@ -72,9 +72,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		interact_ahead()
 
 
-## Interakcia s objektom na políčku, na ktoré sa hráč pozerá (dvere, tabuľa...).
-## Cez stenu sa nedá – tabuľa za priečkou nereaguje.
+## Interakcia s tým, na čo sa hráč pozerá: najprv objekt na hrane pred ním (dvere v stene),
+## inak objekt na susednom políčku (tabuľa, staré dvere...). Cez stenu sa nedá –
+## tabuľa za priečkou nereaguje.
 func interact_ahead() -> void:
+	var edge_object: EdgeObject = GridManager.get_edge_object(cell, cell + facing)
+	if edge_object != null:
+		edge_object.interact(self)
+		return
 	if GridManager.has_wall_between(cell, cell + facing):
 		return
 	var target: GridObject = GridManager.get_object_at(cell + facing)
