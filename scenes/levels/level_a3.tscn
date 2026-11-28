@@ -56,7 +56,7 @@ position = Vector2(64, 160)
 s_side = 4
 
 [node name="Magnet2" parent="Objects" instance=ExtResource("4_box")]
-position = Vector2(160, 208)
+position = Vector2(192, 224)
 s_side = 4
 
 [node name="Magnet3" parent="Objects" instance=ExtResource("4_box")]
