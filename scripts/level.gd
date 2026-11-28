@@ -149,20 +149,30 @@ func _connect_signals() -> void:
 			node.opened.connect(_on_door_opened)
 		elif node is Gate:
 			node.closed.connect(_on_gate_closed)
-	# Dvere na hrane (steny na hranách) – rovnaké reakcie ako staré dvere na políčku.
+	# Dvere a mreže na hrane (steny na hranách) – rovnaké reakcie ako staré na políčku.
 	for node: Node in get_tree().get_nodes_in_group(EdgeObject.GROUP):
 		if node is EdgeDoor:
 			node.locked_attempt.connect(hud.show_dialog.bind(UI_TEXTS.locked_door))
 			node.opened.connect(_on_door_opened)
+		elif node is EdgeGate:
+			node.closed.connect(_on_gate_closed)
 	# Tlačidlo na podlahe -> mreža: stlačenie ju otvorí, pustenie zatvorí.
 	for node: Node in get_tree().get_nodes_in_group(PressurePlate.GROUP):
 		var plate: PressurePlate = node as PressurePlate
-		if plate.gate == null:
-			push_warning("%s: tlačidlo nemá nastavenú mrežu (gate)." % plate.name)
-			continue
-		plate.pressed.connect(plate.gate.open)
-		plate.pressed.connect(_on_plate_pressed.bind(plate))
-		plate.released.connect(plate.gate.close)
+		if plate.edge_gate != null:
+			_connect_plate(plate, plate.edge_gate.open, plate.edge_gate.close)
+		elif plate.gate != null:
+			_connect_plate(plate, plate.gate.open, plate.gate.close)
+		else:
+			push_warning("%s: tlačidlo nemá nastavenú mrežu (gate ani edge_gate)." % plate.name)
+
+
+## Stlačenie tlačidla otvorí mrežu, pustenie ju zatvorí. Mreža môže byť stará (na políčku)
+## aj nová (na hrane) – level dostane len ich funkcie open/close.
+func _connect_plate(plate: PressurePlate, open_gate: Callable, close_gate: Callable) -> void:
+	plate.pressed.connect(open_gate)
+	plate.pressed.connect(_on_plate_pressed.bind(plate))
+	plate.released.connect(close_gate)
 
 
 func _on_push_blocked(_box: Box) -> void:

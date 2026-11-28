@@ -51,6 +51,15 @@ func place_on_grid() -> void:
 	cell = GridManager.world_to_cell(global_position)
 	global_position = (GridManager.cell_to_world(cell) + GridManager.cell_to_world(get_other_cell())) * 0.5
 	GridManager.register_edge_object(self, cell, get_other_cell())
+	_mirror_look_if_needed()
+
+
+## Vzhľad objektu je v uzle `Look`, nakreslený pre hranu „\“. Na hrane „/“ ho zrkadlíme
+## (neskôr rovnako obrázky od grafičiek, kým nebudú mať vlastnú orientáciu).
+func _mirror_look_if_needed() -> void:
+	var look: Node2D = get_node_or_null(^"Look") as Node2D
+	if look != null and is_slash_oriented():
+		look.scale.x = -1.0
 
 
 ## Zastaví objekt hráča, posun bedne aj lúč? Predvolene áno (ako stena).

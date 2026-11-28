@@ -17,17 +17,12 @@ const OPENING_HEIGHT: float = 48.0
 
 var is_open: bool = false
 
-@onready var _look: Node2D = $Look
-
 
 func place_on_grid() -> void:
 	super.place_on_grid()
 	# Dvere patria do zadnej (vysokej) steny – v nízkom leme vpredu by vyzerali zle.
 	if side == Side.RIGHT or side == Side.DOWN:
 		push_warning("%s: dvere majú byť v zadnej stene (strana UP alebo LEFT)." % name)
-	# Placeholder je nakreslený pre hranu „\“; hranu „/“ dostaneme zrkadlením.
-	if is_slash_oriented():
-		_look.scale.x = -1.0
 
 
 func blocks_passage() -> bool:
