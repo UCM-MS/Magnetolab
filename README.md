@@ -273,7 +273,7 @@ chýba alebo sa má zmeniť ich vzhľad, otvor `tools/build_wall_markers.gd` a d
 | **Kubo** | šírka do 64 px, výška [DOPLNIŤ] | 4 diagonálne smery (pozri nižšie) |
 | **Kľúč a malé predmety** | 32 × 32 px | ten istý obrázok sa použije na zemi aj v inventári |
 | **Portréty Magnetóna** | 128 × 128 px | 3 výrazy: neutral, happy, surprised |
-| **Ikony HUD / inventára** | 32 × 32 px (slot má 48 × 48) | čitateľné aj v malej veľkosti |
+| **Ikony HUD / inventára** | 32 × 32 px (slot má 40 × 40) | čitateľné aj v malej veľkosti |
 | **Stavy rukavice** | [DOPLNIŤ] | vypnutá, zapnutá S, zapnutá J |
 
 **Bedne podľa materiálu** – musia sa dať na prvý pohľad rozlíšiť (hráč podľa toho rieši hádanky):
@@ -284,9 +284,104 @@ chýba alebo sa má zmeniť ich vzhľad, otvor `tools/build_wall_markers.gd` a d
 
 **Kubo v 4 diagonálnych smeroch** – hráč sa na mriežke hýbe v 4 smeroch, ktoré na obrazovke
 vyzerajú šikmo: hore-vpravo, dole-vpravo, dole-vľavo, hore-vľavo. Každý smer = jeden obrázok
-(neskôr prípadne animácia chôdze – [DOPLNIŤ počet snímok]).
+(neskôr prípadne animácia chôdze – [DOPLNIŤ počet snímok]). Stačí nakresliť 2 smery doprava,
+smery doľava sa zrkadlia (pozri zoznam nižšie).
 
 **Malé predmety, ktoré už sú v hre:** železný kľúč, drevená kocka, plastová fľaša.
+
+### Zoznam: čo ešte treba nakresliť
+Prehľad podľa priority. **Kotva** = bod obrázka (od ľavého horného rohu), ktorý hra položí
+na stred políčka; pri bedniach a postave je to stred podstavy, rovnako ako v `box_iron.png`.
+Stĺpec **Šablóna** hovorí, či už existuje obrázok v presnom rozmere na prekreslenie.
+Šablóny sú v `art/placeholders/steny/` (steny, dvere, mreža) a `art/placeholders/sablony/`:
+- `objekt_64x64.png` – Kubo, bedne, kocky, tabuľa...: sivý obrys políčka, na ktorom objekt stojí,
+  a purpurová kotva (32, 48) v jeho strede,
+- `dlazdica_64x32.png` – dlaždice a veci ležiace na podlahe (tlačidlo): obrys kosoštvorca, kotva (32, 16),
+- `predmet_32x32.png` – malé predmety (kľúč, sponka...): sivý obrys je tieň, ktorý pod predmet
+  kreslí hra, kotva (16, 28) (obrázok predmetu je v hre posunutý o 12 px nad stred políčka).
+
+Sivý obrys aj purpurový pixel slúžia len na orientáciu – pred odovzdaním ich premaľujte alebo zmažte.
+Rozmer obrázka sa nesmie zmeniť.
+Hotové obrázky sú na konci zoznamu.
+
+#### 1. Teraz – vidno v A1 a A2 (milestone 3. 12.)
+
+| Čo | Súbory | Rozmer, kotva | Kam | Šablóna | Miestnosť |
+|---|---|---|---|---|---|
+| **Kubo** – dnes modrá postavička so žltou šípkou smeru; stačia 2 smery (pozri pod tabuľkou) | `kubo_up_right.png`, `kubo_down_right.png` (prípadne aj `kubo_down_left.png`, `kubo_up_left.png`) | 64 × 64, kotva (32, 48) = medzi chodidlami | `art/characters/` | áno, `sablony/objekt_64x64.png` | všetky |
+| **Medená bedňa** | `box_copper.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` (tvar ako `box_iron.png`) | A2 |
+| **Hliníková bedňa** – nesmie sa pliesť so železnou | `box_aluminium.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` (tvar ako `box_iron.png`) | A2 |
+| **Malé kocky** – medená, zlatá, železná (zlatá jasne žltá, nie ako meď) | `cube_copper.png`, `cube_gold.png`, `cube_iron.png` | 64 × 64, kocka polovičná (asi 32 px široká), kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A2 |
+| **Tlačidlo na podlahe** – nestlačené a stlačené | `pressure_plate.png`, `pressure_plate_pressed.png` | 64 × 32, kotva (32, 16); leží na podlahe, nesmie prečnievať z kosoštvorca | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A2 |
+| **Tabuľa** (E ukáže text) | `info_sign.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A1, A2 |
+| **Oprava priepasti** – medzi susednými políčkami priepasti sú biele okraje (vidno v A1 aj pri jamách v A2) | `abyss.png` | 64 × 32, kotva (32, 16); okraj kosoštvorca bez bieleho lemu, aby susedné políčka splynuli | `art/tiles/` | áno, `sablony/dlazdica_64x32.png` (alebo prekresliť existujúci) | A1, A2 |
+| **Dvere** zatvorené / otvorené | `door_closed.png`, `door_open.png` | 32 × 64, kotva (16, 56) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2 |
+| **Mreža** zatvorená / otvorená | `gate_closed.png`, `gate_open.png` | 32 × 64, kotva (16, 56) | `art/objects/` | áno, `art/placeholders/steny/` | A2 |
+| **Zadná stena** „/“ a „\“ | `wall_back_slash.png`, `wall_back_backslash.png` | 36 × 82, kotva (16, 74) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2 |
+| **Lem** (nízka predná stena) | `wall_trim.png` | 36 × 26, kotva (20, 16) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2 |
+| **Priečka** „/“ a „\“ | `wall_partition_slash.png`, `wall_partition_backslash.png` | 36 × 42, kotva (18, 33) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2 |
+| **Stĺpiky** vysoký, nízky, k priečke | `post_high.png`, `post_low.png`, `post_partition.png` | 16 × 74 / 16 × 18 / 16 × 34 | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2 |
+| *Voliteľné:* **nápis VÝCHOD alebo svetlo nad dverami**, aby boli dvere vidieť aj spoza bedne | `exit_sign.png` | upresní sa (patrí na zadnú stenu nad dvere, nie na krídlo – nezrkadlí sa) | `art/objects/` | nie | A1, A2 |
+
+Podrobnosti k stenám, dverám a mreži sú v časti [Steny, dvere a mreža](#steny-dvere-a-mreža-na-hranách).
+
+**Kubo – stačia 2 smery:** nakreslite `kubo_up_right.png` a `kubo_down_right.png`, smery doľava
+hra vyrobí zrkadlením. Zrkadlenie ale presunie rukavicu na druhú ruku (pri pohybe doľava bude
+na ľavej ruke). Rozhodnite, či vám to vadí – ak áno, nakreslite všetky 4 smery.
+
+#### 2. Neskôr – A3 až A6
+Tieto miestnosti sa ešte navrhujú. Kde je rozmer „upresní sa“, dohodnite ho s programátorom,
+až bude jasná mechanika.
+
+| Čo | Súbory | Rozmer, kotva | Kam | Šablóna | Miestnosť |
+|---|---|---|---|---|---|
+| **Obrazovka na stene s Magnetónom** – podľa príbehu hovorí z obrazoviek na stenách | `wall_screen.png` | upresní sa (bude v zadnej stene podobne ako dvere) | `art/objects/` | nie | všetky |
+| **Bedne-magnety** S a J (S červená, J modrá + písmeno) | `box_magnet_s.png`, `box_magnet_j.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A3 |
+| **Magnetický kotúč** | `magnet_disc.png` | upresní sa (asi 32 × 32) | `art/objects/` | nie | A3 |
+| **Železné piliny** – ukazujú magnetické pole na podlahe | `iron_filings.png` (prípadne viac hustôt) | 64 × 32, kotva (32, 16) | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A4 |
+| **Magnet na podlahe** (pevne pripevnený, nehýbe sa) – dnes polygóny | `magnet.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A5 |
+| **Sponka** (železná) | `item_paperclip.png` | 32 × 32, kotva (16, 28) | `art/items/` | áno, `sablony/predmet_32x32.png` | A5 |
+| **Stupnica** na meranie dosahu magnetu | upresní sa | upresní sa (asi dlaždice 64 × 32 s dielikmi) | `art/objects/` | nie | A5 |
+| **Kompas** – predmet a jeho ukazovateľ | `item_compass.png`, ďalšie upresní sa | 32 × 32, kotva (16, 28) (predmet) | `art/items/` | áno, `sablony/predmet_32x32.png` | A6 |
+
+#### 3. UI a ostatné
+
+| Čo | Súbory | Rozmer | Kam | Šablóna | Kde sa používa |
+|---|---|---|---|---|---|
+| **Portréty Magnetóna** – neutral, happy, surprised | `magneton_neutral.png`, `magneton_happy.png`, `magneton_surprised.png` | 128 × 128 | `art/portraits/` | dočasné SVG v `art/placeholders/` (len ukážka, nie šablóna) | všetky dialógy – **vidno už v A1 a A2** |
+| **Stav rukavice** – vypnutá, S, J (dnes farebný krúžok nad Kubom) | `glove_off.png`, `glove_s.png`, `glove_j.png` | 32 × 32 | `art/ui/` | nie | všetky – **vidno už v A1 a A2** |
+| **Políčko inventára** (NinePatch) | `inventory_slot.png` | 64 × 64, rohy 12 px (v hre slot 40 × 40, ikona 32 × 32) | `art/ui/` | nie | všetky |
+| **Panel / okno** (dialógy, nastavenia) | `panel.png` | 96 × 96, rohy 24 px | `art/ui/` | nie | menu, dialógy |
+| **Tlačidlá** – 4 stavy | `button_normal.png`, `button_hover.png`, `button_pressed.png`, `button_disabled.png` | 64 × 64, rohy 16 px | `art/ui/` | nie | menu, dialógy (odpovede) |
+| **Pozadie menu** | `menu_background.png` | 960 × 540 | `art/ui/` | nie | hlavné menu |
+| **Logo** MagnetoLab | `logo.png` | približne 480 × 150 | `art/ui/` | nie | hlavné menu |
+| **Zámok** na zamknutej miestnosti | `icon_lock.png` | 32 × 32 | `art/ui/` | dočasné `art/placeholders/lock.svg` | výber miestnosti |
+| **Písmo** so slovenskou diakritikou | `game_font.ttf` / `.otf` | – | `art/ui/` | – | celé UI |
+| **Ikona hry** (súbor .exe, dnes logo Godotu) | `app_icon.png` | 256 × 256 | `art/ui/` | nie | Windows |
+| **Hviezdy** výsledku záverečného testu | `star_full.png`, `star_empty.png` | 32 × 32 | `art/ui/` | nie | záverečný test (plná verzia) |
+| **Cutscény** – Kubo zaspí / zobudí sa, budík | upresní sa | 960 × 540 na obrázok | `art/cutscenes/` | nie | úvod a záver (plná verzia) |
+| **Strážny robot** (4 smery) | `robot_*.png` | 64 × 64, kotva (32, 48) | `art/characters/` | áno, `sablony/objekt_64x64.png` | bonus |
+
+Podrobnosti k tlačidlám, panelom a pozadiu sú v časti [Grafika menu](#grafika-menu).
+
+**Toto kreslí hra sama, netreba kresliť:** zvýraznenie políčok lúča rukavice, tiene pod
+Kubom a predmetmi, stenu nad dverami (berie sa z obrázka zadnej steny), orezanie bedne
+padajúcej do jamy. Spúšťacie oblasti dialógov sú v hre neviditeľné.
+
+#### Hotové – už je v hre
+
+| Obrázok | Rozmer | Kde |
+|---|---|---|
+| `art/tiles/floor_2.png` – podlaha | 64 × 32 | A1, A2 |
+| `art/tiles/abyss.png` – priepasť a jama | 64 × 32 | A1, A2 |
+| `art/tiles/floor.png` – podlaha s magnetom | 64 × 32 | pripravená (zatiaľ ju nepoužíva žiadna miestnosť) |
+| `art/objects/box_wood.png` – drevená bedňa | 64 × 64 | A1 |
+| `art/objects/box_iron.png` – železná bedňa | 64 × 64 | A1, A2 (len veľká bedňa bez pólu) |
+| `art/items/item_key.png` – železný kľúč | 32 × 32 | A1, A2 (na zemi aj v inventári) |
+| `art/items/item_wood_cube.png` – drevená kocka | 32 × 32 | A1 |
+| `art/items/item_bottle.png` – plastová fľaša | 32 × 32 | A1 |
+
+`art/tiles/wall.png` je hotový, ale steny sa už nekreslia dlaždicami, takže sa v hre neukáže.
 
 ### Steny, dvere a mreža (na hranách)
 Stena nie je dlaždica, ale stojí na **hrane** medzi dvoma políčkami (ako v hre The Sims).
@@ -351,6 +446,7 @@ art/
   ui/           glove_off.png, glove_s.png, glove_j.png, inventory_slot.png, grafika menu (pozri nižšie) ...
   placeholders/ dočasné obrázky – postupne ich nahradíte, potom sa zmažú
     steny/      šablóny stien, stĺpikov, dverí a mreže na prekreslenie (pozri vyššie)
+    sablony/    šablóny objektu 64 × 64, dlaždice 64 × 32 a predmetu 32 × 32 (pozri zoznam vyššie)
 ```
 Ak nevieš, kam niečo patrí, opýtaj sa v chate. Obrázky do hry zapojí programátor
 (alebo stačí povedať, ktorý placeholder má nový obrázok nahradiť).
@@ -382,8 +478,8 @@ Menu má zatiaľ dočasný vzhľad. Keď dodáte tieto súbory do `art/ui/`, pro
 
 | Súbor | Čo to je | Odporúčaný rozmer | Poznámka |
 |---|---|---|---|
-| `menu_background.png` | pozadie menu | 1280 × 720 px | stred nechaj pokojný, budú na ňom tlačidlá |
-| `logo.png` | logo MagnetoLab | približne 640 × 200 px | priehľadné pozadie |
+| `menu_background.png` | pozadie menu | 960 × 540 px (v hre sa zväčší 2×) | stred nechaj pokojný, budú na ňom tlačidlá |
+| `logo.png` | logo MagnetoLab | približne 480 × 150 px | priehľadné pozadie |
 | `button_normal.png` | tlačidlo – bežný stav | 64 × 64 px | NinePatch, rohy 16 px |
 | `button_hover.png` | tlačidlo – vybrané | 64 × 64 px | NinePatch, rohy 16 px |
 | `button_pressed.png` | tlačidlo – stlačené | 64 × 64 px | NinePatch, rohy 16 px |
