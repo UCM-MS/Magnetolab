@@ -214,10 +214,10 @@ func cell_distance(a: Vector2i, b: Vector2i) -> int:
 	return absi(a.x - b.x) + absi(a.y - b.y)
 
 
-## Políčka, kam dosiahne lúč z `origin` smerom `direction` (najviac `max_distance` políčok).
-## Lúč zastaví prekážka pred políčkom (to políčko sa už nepočíta) alebo magnetický objekt
-## na políčku (jeho políčko sa počíta). Cez priepasť a nemagnetické veci lúč prechádza.
-func get_beam_cells(origin: Vector2i, direction: Vector2i, max_distance: int) -> Array[Vector2i]:
+## DOSAH rukavice z `origin` smerom `direction` (najviac `max_distance` políčok) – to ukazuje
+## zvýraznenie. Zastaví ho len prekážka na hrane (stena, zatvorené dvere / mreža) alebo
+## prázdno mimo miestnosti. Objekty (magnetické ani nemagnetické) ani priepasť nie.
+func get_reach_cells(origin: Vector2i, direction: Vector2i, max_distance: int) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	var current: Vector2i = origin
 	for step: int in max_distance:
@@ -225,9 +225,17 @@ func get_beam_cells(origin: Vector2i, direction: Vector2i, max_distance: int) ->
 		if _beam_blocked_before(current, next):
 			break
 		cells.append(next)
-		if _beam_stops_at(next):
-			break
 		current = next
+	return cells
+
+
+## Políčka, kam dosiahne lúč – pôsobenie rukavice: dosah, ale skončí na prvom magnetickom
+## objekte (jeho políčko sa počíta). Cez priepasť a nemagnetické veci lúč prechádza.
+func get_beam_cells(origin: Vector2i, direction: Vector2i, max_distance: int) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = get_reach_cells(origin, direction, max_distance)
+	for i: int in cells.size():
+		if _beam_stops_at(cells[i]):
+			return cells.slice(0, i + 1)
 	return cells
 
 

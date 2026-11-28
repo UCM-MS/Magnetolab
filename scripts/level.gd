@@ -138,11 +138,13 @@ func _on_item_added(item: ItemData) -> void:
 
 ## Pokus v A2: na tlačidlo dorazila bedňa (hráč sa nepočíta). Spätnú väzbu ukážeme,
 ## až keď bedňa dobehne – aby dialóg nezastavil hru uprostred posunu.
+## Ak bedňa na tlačidlo dorazí znova skôr, než dobehol jej predchádzajúci posun (posun sa
+## prerušil a `slide_finished` neprišiel), čakanie už je napojené – druhýkrát ho nenapájame.
 func _on_plate_pressed(plate: PressurePlate) -> void:
 	if level_data.guess_check != LevelData.GuessCheck.BOX_ON_PLATE:
 		return
 	var box: Box = GridManager.get_object_at(plate.get_cell()) as Box
-	if box != null:
+	if box != null and not box.slide_finished.is_connected(_show_guess_feedback):
 		box.slide_finished.connect(_show_guess_feedback, CONNECT_ONE_SHOT)
 
 

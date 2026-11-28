@@ -8,7 +8,7 @@ signal item_pulled(item: Item)
 ## Lúč prešiel cez bedňu alebo predmet, na ktorý magnet nepôsobí (meď, hliník, drevo...).
 ## Rukavica o dialógoch nevie – či a čo Magnetón povie (a že len raz), rozhodne level.
 signal no_effect(target: GridObject)
-## Zmenilo sa, kam siaha lúč (prázdne pole = rukavica je vypnutá). Počúva ho zvýraznenie dosahu.
+## Zmenil sa dosah rukavice (prázdne pole = rukavica je vypnutá). Počúva ho zvýraznenie dosahu.
 signal beam_changed(cells: Array[Vector2i], pole: Magnetism.Pole)
 
 ## Dosah rukavice v políčkach. Objekt ďalej nereaguje.
@@ -50,7 +50,6 @@ func act(origin: Vector2i, direction: Vector2i) -> void:
 			_act_on_item(target, direction, not passed.is_empty())
 		for obj: GridObject in passed:
 			no_effect.emit(obj)
-	# Lúč počítame až po pôsobení – pritiahnutá bedňa už stojí na novom mieste.
 	_update_beam(origin, direction)
 
 
@@ -64,11 +63,13 @@ func _get_passed_objects(origin: Vector2i, direction: Vector2i) -> Array[GridObj
 	return passed
 
 
-## Oznámi, kam teraz siaha lúč. Vypnutá rukavica nesiaha nikam.
+## Oznámi DOSAH rukavice: plné políčka v smere pohľadu, zastaví ich len stena, zatvorené
+## dvere / mreža a prázdno – objekty nie (nezávisí teda od toho, či sa niečo pohlo).
+## Vypnutá rukavica nesiaha nikam.
 func _update_beam(origin: Vector2i, direction: Vector2i) -> void:
 	var cells: Array[Vector2i] = []
 	if is_on:
-		cells = GridManager.get_beam_cells(origin, direction, GLOVE_RANGE)
+		cells = GridManager.get_reach_cells(origin, direction, GLOVE_RANGE)
 	beam_changed.emit(cells, pole)
 
 

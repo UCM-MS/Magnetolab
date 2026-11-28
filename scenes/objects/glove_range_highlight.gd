@@ -1,6 +1,6 @@
 class_name GloveRangeHighlight
 extends Node2D
-## Jemné zvýraznenie políčok, kam siaha lúč zapnutej rukavice (placeholder: polopriehľadná
+## Jemné zvýraznenie DOSAHU zapnutej rukavice (placeholder: polopriehľadná
 ## farba pólu). Level ho vloží hneď nad podlahu, takže bedne a hráč sú vždy nad ním.
 ## O tom, ktoré políčka to sú, rozhoduje rukavica – sem prídu cez signál beam_changed.
 
