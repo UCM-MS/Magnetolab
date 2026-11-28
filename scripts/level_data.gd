@@ -21,7 +21,8 @@ enum GuessCheck {
 ## Reakcie Magnetóna, keď rukavica zasiahne nemagnetický materiál (materiál -> dialóg).
 ## Každá sa v miestnosti ukáže len prvýkrát. Materiál bez textu = bez reakcie.
 @export var material_reactions: Dictionary[Magnetism.MaterialType, DialogData] = {}
-## Dialóg pri prvom zatvorení mreže (v A2 s otázkou „odhadni“). Prázdne = bez dialógu.
+## Dialóg pri prvom zatvorení mreže (v A2 vysvetlenie, že na tlačidle musí niečo ostať).
+## Prázdne = bez dialógu.
 @export var gate_closed_dialog: DialogData
 ## Kartička „Čo si zistil“ po otvorení dverí – len zhrnutie, bez hodnotenia tipu.
 @export var info_card: DialogPage

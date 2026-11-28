@@ -5,16 +5,9 @@
 
 [sub_resource type="Resource" id="Resource_p0"]
 script = ExtResource("2_page")
-text = "[Mreža sa zavrela! Ako ju udržíme otvorenú? Čo keby na tlačidle niečo ležalo?]"
+text = "[Mreža sa zavrela! Je otvorená, len kým na tlačidle niečo ostane.]"
 mood = 2
-
-[sub_resource type="Resource" id="Resource_p1"]
-script = ExtResource("2_page")
-title = "Odhadni"
-text = "[Ktorú kocku dostaneš magnetom na tlačidlo?]"
-options = PackedStringArray("zlatú", "medenú", "železnú")
-correct_option = 2
 
 [resource]
 script = ExtResource("1_dialog")
-pages = Array[ExtResource("2_page")]([SubResource("Resource_p0"), SubResource("Resource_p1")])
+pages = Array[ExtResource("2_page")]([SubResource("Resource_p0")])

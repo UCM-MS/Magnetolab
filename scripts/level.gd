@@ -154,7 +154,7 @@ func _show_guess_feedback() -> void:
 	hud.show_dialog(DialogData.from_page(level_data.guess_feedback[_guess_option]))
 
 
-## Prvé zatvorenie mreže: Magnetón sa môže opýtať, ako ju udržať otvorenú.
+## Prvé zatvorenie mreže: Magnetón vysvetlí, prečo sa zavrela (bez prezradenia riešenia).
 func _on_gate_closed() -> void:
 	if _gate_closed_seen:
 		return
