@@ -6,12 +6,12 @@ extends Node
 ## Objekt sa ocitol na políčku (pri štarte levelu aj po každom posune).
 ## Počúvajú ho napr. spúšťacie oblasti.
 signal object_entered_cell(obj: GridObject, cell: Vector2i)
-## Objekt opustil políčko (posun, odlet predmetu, pád do jamy, otvorenie dverí/mreže).
-## Počúvajú ho napr. tlačidlá na podlahe a mreže, ktoré čakajú na uvoľnenie políčka.
+## Objekt opustil políčko (posun, odlet predmetu, pád do jamy).
+## Počúvajú ho napr. tlačidlá na podlahe.
 signal object_left_cell(obj: GridObject, cell: Vector2i)
 
 ## Názvy vlastných vrstiev dát v TileSete.
-const SOLID_DATA: String = "solid"   # stena – nedá sa na ňu vstúpiť a zastaví lúč
+const SOLID_DATA: String = "solid"   # stará stena-políčko – levely ju už nekreslia
 const ABYSS_DATA: String = "abyss"   # priepasť – nedá sa na ňu vstúpiť, lúč cez ňu prejde
 ## Názvy vlastných dát v TileSete značiek stien (resources/wall_edges_tileset.tres, vrstva Walls).
 const WALL_LEFT_DATA: String = "wall_left" # stena na ľavej hrane: medzi (x-1, y) a (x, y)
@@ -33,10 +33,10 @@ var _walls: Dictionary[Vector2i, Vector2i] = {}
 var _edge_objects: Dictionary[Vector2i, EdgeObject] = {}
 
 
-## Načíta miestnosť z TileMapLayer podľa príznakov dlaždíc „solid“ a „abyss“.
-## Staré steny-políčka („solid“) sa pre logiku správajú ako prázdno mimo miestnosti.
-## Steny na hranách sa načítajú z vrstvy so značkami `wall_layer`. Level bez nej
-## (null) nemá žiadne steny na hranách – funguje ako doteraz.
+## Načíta miestnosť z TileMapLayer: podlaha a priepasť (príznak „abyss“). Steny sú na
+## hranách – obvod sa dopočíta z podlahy, priečky sa načítajú zo značiek `wall_layer`
+## (null = level bez priečok). Stará stena-políčko („solid“) sa správa ako prázdno mimo
+## miestnosti a vypíše varovanie – v leveli ju treba zmazať.
 func setup(layer: TileMapLayer, wall_layer: TileMapLayer = null) -> void:
 	_layer = layer
 	_floor_cells.clear()
@@ -44,12 +44,18 @@ func setup(layer: TileMapLayer, wall_layer: TileMapLayer = null) -> void:
 	_objects.clear()
 	_walls.clear()
 	_edge_objects.clear()
+	var solid_count: int = 0
 	for cell: Vector2i in layer.get_used_cells():
 		var data: TileData = layer.get_cell_tile_data(cell)
 		if data.get_custom_data(ABYSS_DATA):
 			_abyss_cells[cell] = true
-		elif not data.get_custom_data(SOLID_DATA):
+		elif data.get_custom_data(SOLID_DATA):
+			solid_count += 1
+		else:
 			_floor_cells[cell] = true
+	if solid_count > 0:
+		push_warning("%s: %d starých dlaždíc stien – steny sa kreslia na hranách, dlaždice zmaž."
+			% [layer.owner.name if layer.owner else layer.name, solid_count])
 	if wall_layer != null:
 		_load_walls(wall_layer)
 

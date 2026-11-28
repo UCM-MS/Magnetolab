@@ -36,7 +36,7 @@ func place_on_grid() -> void:
 
 
 ## Hráč stojí pred objektom, pozerá sa naň a stlačil E. Predvolene sa nestane nič –
-## objekty, ktoré niečo robia (dvere, tabuľa), túto funkciu prepíšu.
+## objekty, ktoré niečo robia (napr. tabuľa), túto funkciu prepíšu.
 func interact(_player: Player) -> void:
 	pass
 

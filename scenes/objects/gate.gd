@@ -1,67 +1,50 @@
 class_name Gate
-extends GridObject
-## Mreža ovládaná tlačidlom na podlahe. Zatvorená blokuje cestu aj lúč rukavice
-## (zaberá políčko ako každý GridObject). Otvorená sa odhlási z mriežky – ako otvorené dvere.
-## Mreža o tlačidle nevie: open() a close() na signály tlačidla napojí level.
+extends EdgeObject
+## Mreža na hrane medzi políčkami, ovládaná tlačidlom na podlahe. Zatvorená blokuje cestu
+## aj lúč rukavice (ako stena), otvorená cez hranu pustí. Môže stáť v ľubovoľnej hrane,
+## aj vo vnútri miestnosti v priečke. Mreža o tlačidle nevie: open() a close() na signály
+## tlačidla napojí level.
 
 signal opened
 signal closed
 
 var is_open: bool = false
-## Mreža sa má zatvoriť, ale čaká, kým sa jej políčko uvoľní (stojí v nej hráč, bedňa...).
-var _close_pending: bool = false
+## Zatvorenie čaká do konca snímku (pozri close()). Kým čaká, open() ho môže zrušiť.
+var _close_requested: bool = false
 
 
-func _ready() -> void:
-	super._ready()
-	GridManager.object_left_cell.connect(_on_object_left_cell)
-
-
-## Ak mrežu otvorilo tlačidlo už pri štarte (bedňa naň položená v editore) skôr,
-## než sa mreža zaregistrovala, hneď sa z mriežky zase odhlási.
-func place_on_grid() -> void:
-	super.place_on_grid()
-	if is_open:
-		GridManager.unregister_object(self)
+## Hranu nič neobsadí (mreža nestojí na políčku), takže pri zatváraní netreba čakať,
+## kým sa niečo pohne – stačí prepnúť stav.
+func blocks_passage() -> bool:
+	return not is_open
 
 
 func open() -> void:
-	_close_pending = false
+	_close_requested = false
 	if is_open:
 		return
 	is_open = true
-	GridManager.unregister_object(self)
 	_update_look()
 	opened.emit()
 
 
-## Zatvorenie počkáme do konca snímku (call_deferred): keď hráč zíde z tlačidla a v tom istom
-## kroku naň stúpi iný objekt (alebo bedňu z tlačidla odtlačí do mreže), rozhodne sa až podľa
-## konečného stavu – mreža zbytočne necvakne ani sa nezatvorí pod bedňou.
+## Zatvorenie počkáme do konca snímku (call_deferred): keď hráč zíde z tlačidla a v tom
+## istom kroku naň dorazí bedňa, tlačidlo vyšle released a hneď pressed. Mreža sa rozhodne
+## až podľa konečného stavu – zbytočne necvakne ani nevyšle signál closed.
 func close() -> void:
-	_close_pending = true
-	_try_close.call_deferred()
+	_close_requested = true
+	_finish_close.call_deferred()
 
 
-## Zatvorí mrežu, len ak je jej políčko voľné. Inak čaká na signál object_left_cell.
-func _try_close() -> void:
-	if not _close_pending or not is_open:
+func _finish_close() -> void:
+	if not _close_requested or not is_open:
 		return
-	if not GridManager.is_free(cell):
-		return
-	_close_pending = false
+	_close_requested = false
 	is_open = false
-	GridManager.register_object(self, cell)
 	_update_look()
 	closed.emit()
 
 
-## Niečo opustilo políčko mreže – ak čaká na zatvorenie, skúsi to znova.
-func _on_object_left_cell(obj: GridObject, left_cell: Vector2i) -> void:
-	if _close_pending and obj != self and left_cell == cell:
-		_try_close.call_deferred()
-
-
 func _update_look() -> void:
-	$Bars.visible = not is_open
-	$OpenSlot.visible = is_open
+	$Look/Bars.visible = not is_open
+	$Look/OpenSlot.visible = is_open

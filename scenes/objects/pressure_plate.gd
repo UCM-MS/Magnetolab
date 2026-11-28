@@ -14,11 +14,8 @@ const GROUP: StringName = &"pressure_plates"
 const RELEASED_COLOR: Color = Color(0.75, 0.25, 0.2)
 const PRESSED_COLOR: Color = Color(0.3, 0.75, 0.3)
 
-## Mreža, ktorú tlačidlo ovláda. Signály prepojí level (_connect_signals).
-## Nastavuje sa jedna z nich: `gate` = stará mreža na políčku (A2 do kroku 7 plánu
-## steny-sims), `edge_gate` = mreža na hrane. Po prevode A2 ostane len mreža na hrane.
+## Mreža (na hrane), ktorú tlačidlo ovláda. Signály prepojí level (_connect_signals).
 @export var gate: Gate
-@export var edge_gate: EdgeGate
 
 var is_pressed: bool = false
 

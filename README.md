@@ -129,9 +129,11 @@ git clone https://github.com/UCM-MS/Magnetolab.git
 2. **Architektúra mriežky** – hra nepoužíva fyzikálny engine. Každý objekt má pozíciu `Vector2i`
    (políčko), izometria je len vykreslenie. Pohyb je animovaný cez `Tween`.
 3. **`scripts/grid_manager.gd`** (autoload `GridManager`) – jediný zdroj pravdy: čo stojí na ktorom
-   políčku, čo je stena / priepasť, prevod políčko ↔ pixely, hľadanie prvého objektu v rade (lúč).
-4. **`scripts/grid_object.gd`** (`GridObject`) – spoločný základ všetkých objektov na mriežke
-   (hráč, bedňa, predmet, dvere, tabuľa).
+   políčku, kde je podlaha / priepasť, steny a dvere na hranách, prevod políčko ↔ pixely,
+   hľadanie prvého objektu v rade (lúč).
+4. **`scripts/grid_object.gd`** (`GridObject`) – spoločný základ všetkých objektov na políčku
+   (hráč, bedňa, predmet, tabuľa). Dvere a mreža stoja na hrane medzi políčkami –
+   ich základ je **`scripts/edge_object.gd`** (`EdgeObject`), pozri [Steny na hranách](#steny-na-hranách).
 5. **`scripts/level.gd`** (`Level`) – spoločný skript miestnosti: načíta mriežku, umiestni objekty,
    pospája signály (inventár → HUD, dvere → kartička, bádateľský postup).
 6. **`scripts/magnetism.gd`** – všetky fyzikálne pravidlá magnetizmu na jednom mieste.
@@ -181,14 +183,68 @@ sú v `main_menu.tscn` (`Background`, `Title`) a ikonu zámku nastavíš v `Lock
    - dialógy `DialogData` (otázka „odhadni“ je strana s `options`).
 2. Vytvor scénu `scenes/levels/level_a2.tscn` s rovnakou stavbou ako `level_a1.tscn`:
    koreňový `Node2D` so skriptom `level.gd`, pod ním `Room` (TileMapLayer s tilesetom),
-   `Objects` (hráč a objekty, Y Sort), `Triggers`, `Camera2D`, `HUD`.
-3. V koreňovom uzle nastav v Inspectore `room_layer`, `player`, `hud` a `level_data`.
-4. Podlahu, steny a priepasti nakresli do `Room`; objekty vlož ako inštancie scén z `scenes/objects/`.
+   `Walls` (značky priečok), `Objects` (hráč a objekty, Y Sort), `Triggers`, `Camera2D`, `HUD`.
+3. V koreňovom uzle nastav v Inspectore `room_layer`, `wall_layer`, `player`, `hud` a `level_data`.
+4. Do `Room` nakresli len podlahu a priepasti (steny nie – obvod sa dopočíta), priečky značkami
+   do `Walls` (pozri nižšie); objekty vlož ako inštancie scén z `scenes/objects/`.
 5. V `LevelData` nastav `next_level_id` (miestnosť, ktorá sa po dokončení odomkne). Výber miestnosti
    hľadá scénu podľa názvu: `A2` → `scenes/levels/level_a2.tscn`.
 6. Spusti scénu (F6) a skontroluj, či v konzole nie sú chyby.
 
 Po otvorení dverí a zatvorení kartičky sa hráč vráti do menu. Priamy prechod do ďalšej miestnosti zatiaľ neexistuje. [DOPLNIŤ, keď bude hotový]
+
+### Steny na hranách
+Stena nie je políčko, ale **hrana medzi dvoma susednými políčkami** (ako v hre The Sims).
+- **Obvod miestnosti sa nekreslí** – dopočíta sa z podlahy: stenu dostane každá hrana medzi
+  podlahou (alebo priepasťou) a prázdnom. Vzadu (na obrazovke hore vľavo a hore vpravo) je
+  vysoká stena, vpredu nízky lem, ktorý nezakrýva Kuba ani bedne.
+- **Priečky vo vnútri miestnosti** sa kreslia značkami do vrstvy `Walls` (návod nižšie).
+- Stena zastaví hráča, posun bedne (rukavicou, magnetom aj rukou) aj lúč rukavice.
+- **Zadné steny musia byť rovné, bez schodov** – inak by vysoká stena zakrývala podlahu.
+  (Napr. v A1 je výklenok s priepasťou dotiahnutý až k zadnej stene.)
+- **Dvere** (`scenes/objects/door.tscn`) a **mreža** (`scenes/objects/gate.tscn`) stoja na hrane.
+  Položíš ich na **políčko podlahy pred nimi** a v Inspectore vyberieš stranu `Side`
+  (UP = hrana smerom W, LEFT = smerom A...). Pri štarte sa samy prichytia na stred hrany.
+  - Dvere patria **len do zadnej steny – strana UP alebo LEFT** (inak vypíšu varovanie).
+  - Mreža môže byť na **ľubovoľnej hrane**, aj v priečke vo vnútri miestnosti.
+    Tlačidlu (`PressurePlate`) nastav v Inspectore pole `Gate`.
+  - Zatvorené dvere a mreža sú ako stena, otvorené pustia hráča aj lúč.
+- Steny sa zatiaľ kreslia dočasnými tvarmi v `scenes/objects/room_walls.gd`. Výšky stien
+  (zadná, lem, priečka) sú konštanty na začiatku toho súboru.
+
+### Ako nakresliť stenu v editore
+Stena stojí na **hrane** medzi dvoma políčkami. Kreslí sa značkou do vrstvy `Walls`.
+Obvod miestnosti sa nekreslí (dopočíta sa z podlahy) – značky len pre **priečky vnútri**.
+
+**Raz pre každý level (ak ešte nemá vrstvu Walls):**
+1. Otvor scénu levelu (napr. `scenes/levels/level_a2.tscn`).
+2. V paneli **Scene** klikni pravým na koreňový uzol (napr. `LevelA2`) → **Add Child Node**
+   → vyhľadaj **TileMapLayer** → **Create**. Premenuj ho na `Walls` (F2).
+3. Presuň `Walls` v strome hneď pod uzol `Room` (ťahaním myšou).
+4. Vyber `Walls`. V **Inspectore** pri **Tile Set** klikni na šípku → **Load** →
+   `res://resources/wall_edges_tileset.tres`.
+5. Vyber koreňový uzol levelu. V Inspectore pri **Wall Layer** klikni **Assign** a vyber
+   `Walls`. (Bez toho hra značky ignoruje.)
+
+**Kreslenie steny:**
+1. Vyber uzol `Walls`. Dole sa otvorí panel **TileMap** – záložka **Tiles**.
+2. Vľavo vyber jedinú zdrojovú kartu, vpravo uvidíš 3 značky:
+   - 1. (čiara hore vľavo „/“) = **ľavá hrana** – stena medzi políčkom a jeho susedom
+     vľavo hore (kláves A),
+   - 2. (čiara hore vpravo „\“) = **horná hrana** – stena medzi políčkom a susedom vpravo
+     hore (kláves W),
+   - 3. (obe čiary) = **roh** – obe hrany naraz.
+3. Hore v paneli zvoľ nástroj **Paint** (ceruzka, kláves D) a klikni na políčko.
+   Purpurová čiara ukazuje, kde bude stena.
+4. **Stena vpravo dole alebo vľavo dole od políčka** sa kreslí na **suseda**: stena medzi
+   (5,2) a (6,2) = ľavá hrana políčka (6,2); stena medzi (5,2) a (5,3) = horná hrana (5,3).
+5. Zmazanie: pravé tlačidlo myši na značke (alebo nástroj **Eraser**, kláves E).
+6. Ulož scénu (Ctrl+S) a spusti ju (F6). V hre sa purpurové značky skryjú a namiesto nich
+   sa nakreslia skutočné steny.
+
+Súradnice políčka pod myšou ukazuje panel TileMap vľavo dole. Ak TileSet so značkami
+chýba alebo sa má zmeniť ich vzhľad, otvor `tools/build_wall_markers.gd` a daj
+**File > Run** (Ctrl+Shift+X).
 
 ### Práca s AI asistentom
 - Zadávaj malé kroky (jeden objekt / jedna funkcia), potom hru spusti a over.

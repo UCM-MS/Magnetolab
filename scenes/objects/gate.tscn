@@ -5,47 +5,45 @@
 [node name="Gate" type="Node2D"]
 script = ExtResource("1_gate")
 
-[node name="OpenSlot" type="Polygon2D" parent="."]
+[node name="Look" type="Node2D" parent="."]
+
+[node name="OpenSlot" type="Polygon2D" parent="Look"]
 visible = false
 color = Color(0.12, 0.12, 0.14, 1)
-polygon = PackedVector2Array(-26, -14, 26, 12, 26, 14, -26, -12)
+polygon = PackedVector2Array(-13, -8, 13, 5, 13, 7, -13, -6)
 
-[node name="Frame" type="Node2D" parent="."]
+[node name="Frame" type="Node2D" parent="Look"]
 
-[node name="PostLeft" type="Polygon2D" parent="Frame"]
+[node name="PostLeft" type="Polygon2D" parent="Look/Frame"]
 color = Color(0.25, 0.27, 0.3, 1)
-polygon = PackedVector2Array(-28, -14, -24, -12, -24, -46, -28, -48)
+polygon = PackedVector2Array(-16, -8, -13, -6.5, -13, -54.5, -16, -56)
 
-[node name="PostRight" type="Polygon2D" parent="Frame"]
+[node name="PostRight" type="Polygon2D" parent="Look/Frame"]
 color = Color(0.25, 0.27, 0.3, 1)
-polygon = PackedVector2Array(24, 12, 28, 14, 28, -20, 24, -22)
+polygon = PackedVector2Array(13, 6.5, 16, 8, 16, -40, 13, -41.5)
 
-[node name="Beam" type="Polygon2D" parent="Frame"]
+[node name="Beam" type="Polygon2D" parent="Look/Frame"]
 color = Color(0.25, 0.27, 0.3, 1)
-polygon = PackedVector2Array(-28, -48, 28, -20, 28, -15, -28, -43)
+polygon = PackedVector2Array(-16, -56, 16, -40, 16, -36, -16, -52)
 
-[node name="Bars" type="Node2D" parent="."]
+[node name="Bars" type="Node2D" parent="Look"]
 
-[node name="Bar1" type="Polygon2D" parent="Bars"]
+[node name="Bar1" type="Polygon2D" parent="Look/Bars"]
 color = Color(0.55, 0.58, 0.62, 1)
-polygon = PackedVector2Array(-21.5, -10.75, -18.5, -9.25, -18.5, -43.25, -21.5, -44.75)
+polygon = PackedVector2Array(-10, -5, -8, -4, -8, -48, -10, -49)
 
-[node name="Bar2" type="Polygon2D" parent="Bars"]
+[node name="Bar2" type="Polygon2D" parent="Look/Bars"]
 color = Color(0.55, 0.58, 0.62, 1)
-polygon = PackedVector2Array(-11.5, -5.75, -8.5, -4.25, -8.5, -38.25, -11.5, -39.75)
+polygon = PackedVector2Array(-4, -2, -2, -1, -2, -45, -4, -46)
 
-[node name="Bar3" type="Polygon2D" parent="Bars"]
+[node name="Bar3" type="Polygon2D" parent="Look/Bars"]
 color = Color(0.55, 0.58, 0.62, 1)
-polygon = PackedVector2Array(-1.5, -0.75, 1.5, 0.75, 1.5, -33.25, -1.5, -34.75)
+polygon = PackedVector2Array(2, 1, 4, 2, 4, -42, 2, -43)
 
-[node name="Bar4" type="Polygon2D" parent="Bars"]
+[node name="Bar4" type="Polygon2D" parent="Look/Bars"]
 color = Color(0.55, 0.58, 0.62, 1)
-polygon = PackedVector2Array(8.5, 4.25, 11.5, 5.75, 11.5, -28.25, 8.5, -29.75)
+polygon = PackedVector2Array(8, 4, 10, 5, 10, -39, 8, -40)
 
-[node name="Bar5" type="Polygon2D" parent="Bars"]
+[node name="CrossBar" type="Polygon2D" parent="Look/Bars"]
 color = Color(0.55, 0.58, 0.62, 1)
-polygon = PackedVector2Array(18.5, 9.25, 21.5, 10.75, 21.5, -23.25, 18.5, -24.75)
-
-[node name="CrossBar" type="Polygon2D" parent="Bars"]
-color = Color(0.55, 0.58, 0.62, 1)
-polygon = PackedVector2Array(-26, -30, 26, -4, 26, -1, -26, -27)
+polygon = PackedVector2Array(-13, -30.5, 13, -17.5, 13, -20.5, -13, -33.5)

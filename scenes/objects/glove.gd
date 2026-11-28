@@ -46,7 +46,7 @@ func act(origin: Vector2i, direction: Vector2i) -> void:
 			_act_on_box(target, origin, direction)
 		elif target is Item:
 			_act_on_item(target)
-		# Iný objekt (dvere, tabuľa...) lúč zastaví a nič sa nestane.
+		# Iný objekt (tabuľa...) lúč zastaví a nič sa nestane.
 	# Lúč počítame až po pôsobení – pritiahnutá bedňa už stojí na novom mieste.
 	_update_beam(origin, direction)
 

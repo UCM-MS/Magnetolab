@@ -6,12 +6,12 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
 [ext_resource type="TileSet" path="res://resources/placeholder_tileset.tres" id="1_yv0av"]
 [ext_resource type="PackedScene" path="res://scenes/objects/pressure_plate.tscn" id="5_plate"]
-[ext_resource type="PackedScene" path="res://scenes/objects/edge_gate.tscn" id="6_edge_gate"]
+[ext_resource type="PackedScene" path="res://scenes/objects/gate.tscn" id="6_gate"]
 [ext_resource type="Script" path="res://scripts/level_data.gd" id="7_level_data"]
 [ext_resource type="Script" path="res://scripts/dialog_data.gd" id="8_dialog"]
 [ext_resource type="Script" path="res://scripts/dialog_page.gd" id="9_page"]
 [ext_resource type="TileSet" path="res://resources/wall_edges_tileset.tres" id="10_wall_edges"]
-[ext_resource type="PackedScene" path="res://scenes/objects/edge_door.tscn" id="11_edge_door"]
+[ext_resource type="PackedScene" path="res://scenes/objects/door.tscn" id="11_door"]
 [ext_resource type="PackedScene" path="res://scenes/objects/item.tscn" id="12_item"]
 [ext_resource type="Resource" path="res://resources/items/iron_key.tres" id="13_key"]
 
@@ -70,9 +70,9 @@ tile_set = ExtResource("1_yv0av")
 tile_map_data = PackedByteArray("AAAEAAMAAAAAAAAAAAAEAAQAAAAAAAAAAAAEAAUAAAAAAAAAAAAEAAYAAAAAAAAAAAAGAAEAAAAAAAAAAAA=")
 tile_set = ExtResource("10_wall_edges")
 
-[node name="PressurePlate" parent="." node_paths=PackedStringArray("edge_gate") instance=ExtResource("5_plate")]
+[node name="PressurePlate" parent="." node_paths=PackedStringArray("gate") instance=ExtResource("5_plate")]
 position = Vector2(128, 96)
-edge_gate = NodePath("../Objects/EdgeGate")
+gate = NodePath("../Objects/Gate")
 
 [node name="Objects" type="Node2D" parent="." unique_id=1099788992]
 y_sort_enabled = true
@@ -107,7 +107,7 @@ pole = 1
 position = Vector2(32, 176)
 pole = 2
 
-[node name="EdgeGate" parent="Objects" instance=ExtResource("6_edge_gate")]
+[node name="Gate" parent="Objects" instance=ExtResource("6_gate")]
 position = Vector2(160, 144)
 
 [node name="SmallIron" parent="Objects" instance=ExtResource("3_box")]
@@ -129,7 +129,7 @@ position = Vector2(-128, 128)
 material_type = 2
 is_small = true
 
-[node name="EdgeDoor" parent="Objects" instance=ExtResource("11_edge_door")]
+[node name="Door" parent="Objects" instance=ExtResource("11_door")]
 position = Vector2(96, 80)
 
 [node name="IronKey" parent="Objects" instance=ExtResource("12_item")]

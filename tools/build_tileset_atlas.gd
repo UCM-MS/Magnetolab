@@ -2,8 +2,7 @@
 extends EditorScript
 ## Poskladá dlaždice od grafikov do jedného obrázka art/tiles/tileset_atlas.png
 ## a podľa rozmerov obrázkov nastaví TileSet resources/placeholder_tileset.tres.
-## Súradnice dlaždíc v atlase sa nemenia, preto sa levely (level_a1.tscn,
-## test_room.tscn) nemusia prekresľovať.
+## Súradnice dlaždíc v atlase sa nemenia, preto sa levely nemusia prekresľovať.
 ##
 ## Spustenie: otvor tento súbor v editore skriptov a daj File > Run (Ctrl+Shift+X).
 ## Treba ho spustiť znova vždy, keď grafici zmenia niektorý obrázok dlaždice.
@@ -11,8 +10,8 @@ extends EditorScript
 ## Rozloženie atlasu (bunka = 64x32 px, vysoká dlaždica zaberie viac buniek pod sebou):
 ##   (0,0) podlaha (floor_2.png)   (1,0) vysoká stena   (2,0) priepasť
 ##   (3,0) podlaha s magnetom      (4,0) lem – nízka stena 64 x 40 (wall_low.png)
-##   Levely kreslia len vysokú stenu (1,0). Ktoré steny sa pri načítaní levelu vymenia
-##   za lem alebo sa nekreslia, rozhoduje level.gd (_choose_wall_looks).
+##   Steny (1,0) a (4,0) ostávajú v atlase (súradnice sa nesmú meniť), ale levely ich
+##   už nepoužívajú – steny stoja na hranách a kreslí ich scenes/objects/room_walls.gd.
 ##
 ## Ako sa počíta vysoká dlaždica (stena), napr. obrázok 64 x 44 px:
 ##   1. Počet buniek na výšku: rows = ceil(44 / 32) = 2  -> size_in_atlas = (1, 2).

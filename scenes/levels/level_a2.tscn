@@ -7,9 +7,9 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/item.tscn" id="5_item"]
 [ext_resource type="Resource" path="res://resources/items/iron_key.tres" id="6_key"]
 [ext_resource type="PackedScene" path="res://scenes/objects/pressure_plate.tscn" id="7_plate"]
-[ext_resource type="PackedScene" path="res://scenes/objects/edge_gate.tscn" id="8_edge_gate"]
+[ext_resource type="PackedScene" path="res://scenes/objects/gate.tscn" id="8_gate"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="9_hud"]
-[ext_resource type="PackedScene" path="res://scenes/objects/edge_door.tscn" id="10_edge_door"]
+[ext_resource type="PackedScene" path="res://scenes/objects/door.tscn" id="10_door"]
 [ext_resource type="PackedScene" path="res://scenes/objects/info_sign.tscn" id="11_sign"]
 [ext_resource type="PackedScene" path="res://scenes/objects/trigger_zone.tscn" id="12_trigger"]
 [ext_resource type="Resource" path="res://resources/level_a2/level_a2.tres" id="13_data"]
@@ -35,9 +35,9 @@ tile_set = ExtResource("2_tiles")
 tile_map_data = PackedByteArray("AAAFAAEAAAAAAAAAAAAFAAMAAAAAAAAAAAAFAAUAAAAAAAAAAAAFAAcAAAAAAAAAAAANAAEAAAAAAAAAAAA=")
 tile_set = ExtResource("18_wall_edges")
 
-[node name="PressurePlate" parent="." node_paths=PackedStringArray("edge_gate") instance=ExtResource("7_plate")]
+[node name="PressurePlate" parent="." node_paths=PackedStringArray("gate") instance=ExtResource("7_plate")]
 position = Vector2(128, 256)
-edge_gate = NodePath("../Objects/Gate")
+gate = NodePath("../Objects/Gate")
 
 [node name="Objects" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -74,14 +74,14 @@ is_small = true
 position = Vector2(224, 304)
 is_small = true
 
-[node name="Gate" parent="Objects" instance=ExtResource("8_edge_gate")]
+[node name="Gate" parent="Objects" instance=ExtResource("8_gate")]
 position = Vector2(384, 256)
 
 [node name="IronKey" parent="Objects" instance=ExtResource("5_item")]
 position = Vector2(416, 240)
 data = ExtResource("6_key")
 
-[node name="Door" parent="Objects" instance=ExtResource("10_edge_door")]
+[node name="Door" parent="Objects" instance=ExtResource("10_door")]
 position = Vector2(320, 192)
 
 [node name="Triggers" type="Node2D" parent="."]

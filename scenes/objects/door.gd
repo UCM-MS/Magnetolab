@@ -1,13 +1,34 @@
 class_name Door
-extends GridObject
-## Zamknuté dvere. Otvorí ich hráč, ktorý má kľúč v inventári:
-## stojí pred dverami, pozerá sa na ne a stlačí E. Kľúč sa z inventára odstráni.
+extends EdgeObject
+## Zamknuté dvere v stene (na hrane medzi políčkami). Otvorí ich hráč, ktorý má kľúč
+## v inventári: stojí pred dverami, pozerá sa na ne a stlačí E. Kľúč sa z inventára odstráni.
+## Zatvorené sú ako stena (blokujú cestu aj lúč), otvorené cez hranu pustia.
+## Dvere patria do zadnej (vysokej) steny – strana UP alebo LEFT.
 
 signal opened
 ## Hráč skúsil otvoriť dvere bez kľúča.
 signal locked_attempt
 
+## Výška otvoru dverí (px). Polygóny v door.tscn sú nakreslené na túto výšku,
+## stenu nad ňou (nadpražie) dokreslí RoomWalls.
+const OPENING_HEIGHT: float = 48.0
+
 var is_open: bool = false
+
+
+func place_on_grid() -> void:
+	super.place_on_grid()
+	# Dvere patria do zadnej (vysokej) steny – v nízkom leme vpredu by vyzerali zle.
+	if side == Side.RIGHT or side == Side.DOWN:
+		push_warning("%s: dvere majú byť v zadnej stene (strana UP alebo LEFT)." % name)
+
+
+func blocks_passage() -> bool:
+	return not is_open
+
+
+func get_opening_height() -> float:
+	return OPENING_HEIGHT
 
 
 func interact(player: Player) -> void:
@@ -21,10 +42,9 @@ func interact(player: Player) -> void:
 	_open()
 
 
-## Otvorené dvere sa odhlásia z mriežky – políčko je potom voľné.
+## Otvorenie len prepne is_open – GridManager sa na priechod pýta cez blocks_passage().
 func _open() -> void:
 	is_open = true
-	GridManager.unregister_object(self)
-	$Closed.visible = false
-	$Open.visible = true
+	$Look/Closed.visible = false
+	$Look/Open.visible = true
 	opened.emit()

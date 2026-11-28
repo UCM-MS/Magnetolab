@@ -36,7 +36,7 @@ func attract_in_range() -> void:
 
 ## Obyčajné (nezmagnetizované) železo priťahujú OBA póly – tak ho spoznáme bez toho,
 ## aby sme riešili, ktorým pólom je magnet otočený. Bedne s pólom neťahá – v dosahu
-## Magnetu ich podľa pravidiel návrhu levelov (CLAUDE.md) ani nesmie byť.
+## Magnetu ich podľa pravidiel návrhu levelov ani nesmie byť.
 func _is_plain_iron(target: GridObject) -> bool:
 	if not (target is Box or target is Item):
 		return false

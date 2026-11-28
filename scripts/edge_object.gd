@@ -1,6 +1,6 @@
 class_name EdgeObject
 extends Node2D
-## Základ pre všetko, čo stojí na HRANE medzi dvoma políčkami (dvere, neskôr mreža).
+## Základ pre všetko, čo stojí na HRANE medzi dvoma políčkami (dvere, mreža).
 ## Na rozdiel od GridObject nezaberá políčko – stojí v stene medzi políčkami.
 ##
 ## Level designér položí objekt na políčko podlahy PRED ním a v Inspectore vyberie stranu
