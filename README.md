@@ -42,7 +42,8 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
 - **Hráč** – pohyb po mriežke (WASD / šípky), otočenie na mieste, krok po krátkej pauze.
 - **Bedne** podľa materiálu: drevo, železo, hliník, meď, plast; železná bedňa môže byť magnet s pólom S/J.
   Rukou sa dá tlačiť len drevená bedňa, pri kovovej Magnetón povie, že je príliš ťažká.
-- **Magnetická rukavica** – vypnutá / S / J (medzerník, Q). Pôsobí na prvý objekt v smere pohľadu,
+- **Magnetická rukavica** – vypnutá / S / J (medzerník, Q). Pôsobí na prvý magnetický objekt v smere pohľadu
+  (cez drevo, plast, meď, hliník a zlato pole prejde, steny a zatvorená mreža ho zastavia),
   priťahuje železo oboma pólmi, magnety priťahuje alebo odpudzuje podľa pólov. Dosah 4 políčka,
   políčka v dosahu sa po zapnutí jemne zvýraznia.
 - **Magnet na podlahe** s nastaviteľným dosahom (pripravený pre A5).

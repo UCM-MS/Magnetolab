@@ -69,6 +69,11 @@ func _get_look_scale() -> float:
 	return SMALL_SCALE if is_small else 1.0
 
 
+## Lúč rukavice sa zastaví len na železnej bedni (aj s pólom); cez ostatné prejde.
+func is_magnetic() -> bool:
+	return Magnetism.is_magnetic(material_type)
+
+
 ## Ako na bedňu pôsobí magnet s daným pólom (rozhoduje Magnetism).
 func get_magnetic_force(magnet_pole: Magnetism.Pole) -> Magnetism.Force:
 	return Magnetism.force(magnet_pole, material_type, pole)

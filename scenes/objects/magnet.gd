@@ -20,16 +20,22 @@ func place_on_grid() -> void:
 	attract_in_range()
 
 
+## Magnet je zo železa – lúč rukavice sa na ňom zastaví.
+func is_magnetic() -> bool:
+	return true
+
+
 func _on_object_entered_cell(_obj: GridObject, _cell: Vector2i) -> void:
 	attract_in_range()
 
 
-## V každom smere nájde prvý objekt v dosahu. Ak je to obyčajné železo, pritiahne ho
+## V každom smere nájde prvý magnetický objekt v dosahu (cez nemagnetické veci pole prejde).
+## Ak je to obyčajné železo, pritiahne ho
 ## k sebe (posúva sa, kým nie je na susednom políčku alebo nenarazí; priepasť ho zastaví).
 ## Najviac (vzdialenosť - 1) krokov – to ho dovedie presne vedľa magnetu.
 func attract_in_range() -> void:
 	for direction: Vector2i in DIRECTIONS:
-		var target: GridObject = GridManager.find_first_object(cell, direction, range_cells)
+		var target: GridObject = GridManager.find_first_magnetic_object(cell, direction, range_cells)
 		if _is_plain_iron(target) and not _is_held_by_magnet(target):
 			target.slide_until_blocked(-direction, GridManager.cell_distance(cell, target.cell) - 1)
 

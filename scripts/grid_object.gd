@@ -16,12 +16,19 @@ const FALLEN_COLOR: Color = Color(0.75, 0.75, 0.75)
 ## Ako vysoko nad podlahu siaha orezávací tvar diery (px). Musí byť vyšší než celý
 ## objekt, aby sa časť, ktorá je ešte nad podlahou, počas pádu neorezala.
 const HOLE_CLIP_HEIGHT: float = 128.0
+## Zatrasenie (magnet pôsobí, ale objekt sa nemá kam pohnúť): o koľko px sa vychýli
+## v smere sily, koľkokrát a ako dlho trvá jedna vychýlka tam alebo späť (sekundy).
+const SHAKE_OFFSET: float = 2.0
+const SHAKE_COUNT: int = 3
+const SHAKE_STEP_DURATION: float = 0.04
 
 ## Aktuálne políčko. Mení ho len GridManager.
 var cell: Vector2i
 
 ## Práve bežiaca animácia posunu (aby sa dve animácie nebili).
 var _move_tween: Tween
+## Práve bežiace zatrasenie.
+var _shake_tween: Tween
 
 
 func _ready() -> void:
@@ -41,6 +48,12 @@ func interact(_player: Player) -> void:
 	pass
 
 
+## Pôsobí na objekt magnet? Predvolene nie – lúč rukavice cez taký objekt prejde.
+## Bedňa, predmet a magnet to prepíšu podľa svojho materiálu.
+func is_magnetic() -> bool:
+	return false
+
+
 ## Spadne objekt do priepasti, keď sa naň posunie? Predvolene nie (okraj jamy ho zastaví).
 ## Bedňa túto funkciu prepíše – spadne do jamy a vyplní ju.
 func can_fall_into_abyss() -> bool:
@@ -56,6 +69,7 @@ func slide_to(target: Vector2i, duration: float) -> Tween:
 	GridManager.move_object(self, target)
 	if falls:
 		GridManager.fill_abyss(target)
+	_stop_shake()
 	if _move_tween:
 		_move_tween.kill()
 	_move_tween = create_tween()
@@ -69,11 +83,36 @@ func slide_to(target: Vector2i, duration: float) -> Tween:
 ## Posúva objekt daným smerom, kým nenarazí na prekážku, najviac o `max_steps` políčok
 ## (používa rukavica aj magnet – magnet pôsobí len do určitej vzdialenosti).
 ## Bedňa, ktorá cestou príde k priepasti, do nej spadne a ďalej nejde.
-func slide_until_blocked(direction: Vector2i, max_steps: int) -> void:
+## Vráti, o koľko políčok sa objekt posunul (0 = nemal kam).
+func slide_until_blocked(direction: Vector2i, max_steps: int) -> int:
 	var target: Vector2i = GridManager.find_slide_end(cell, direction, max_steps, can_fall_into_abyss())
 	var distance: int = GridManager.cell_distance(cell, target)
 	if distance > 0:
 		slide_to(target, distance * SLIDE_DURATION_PER_CELL)
+	return distance
+
+
+## Krátke zatrasenie v smere `direction` (smer sily na mriežke): magnet na objekt pôsobí,
+## ale objekt sa nemôže pohnúť (napr. železo za drevenou bedňou). Len vzhľad – políčko
+## sa nemení. Počas posunu sa netrasie (posun by sa pokazil).
+func shake(direction: Vector2i) -> void:
+	if _move_tween and _move_tween.is_running():
+		return
+	var home: Vector2 = GridManager.cell_to_world(cell)
+	var offset: Vector2 = (GridManager.cell_to_world(cell + direction) - home).normalized() * SHAKE_OFFSET
+	if _shake_tween:
+		_shake_tween.kill()
+	_shake_tween = create_tween()
+	for i: int in SHAKE_COUNT:
+		_shake_tween.tween_property(self, "global_position", home + offset, SHAKE_STEP_DURATION)
+		_shake_tween.tween_property(self, "global_position", home, SHAKE_STEP_DURATION)
+
+
+## Ukončí zatrasenie (pred posunom alebo preletom – inak by sa dve animácie bili).
+func _stop_shake() -> void:
+	if _shake_tween:
+		_shake_tween.kill()
+		_shake_tween = null
 
 
 ## O koľko pixelov musí objekt v jame klesnúť, aby bol jeho vrch zarovno s podlahou.

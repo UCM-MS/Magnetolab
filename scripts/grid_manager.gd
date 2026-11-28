@@ -215,8 +215,8 @@ func cell_distance(a: Vector2i, b: Vector2i) -> int:
 
 
 ## Políčka, kam dosiahne lúč z `origin` smerom `direction` (najviac `max_distance` políčok).
-## Lúč zastaví prekážka pred políčkom (to políčko sa už nepočíta) alebo objekt na políčku
-## (jeho políčko sa počíta). Cez priepasť lúč prechádza.
+## Lúč zastaví prekážka pred políčkom (to políčko sa už nepočíta) alebo magnetický objekt
+## na políčku (jeho políčko sa počíta). Cez priepasť a nemagnetické veci lúč prechádza.
 func get_beam_cells(origin: Vector2i, direction: Vector2i, max_distance: int) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	var current: Vector2i = origin
@@ -238,18 +238,25 @@ func _beam_blocked_before(from: Vector2i, to: Vector2i) -> bool:
 	return not is_open(to) or has_wall_between(from, to)
 
 
-## Skončí lúč na políčku `cell`? Zatiaľ ho zastaví každý objekt (aj nemagnetický).
+## Skončí lúč na políčku `cell`? Fyzika: magnetické pole prechádza cez nemagnetické veci
+## (drevo, plast, meď, hliník, zlato), zastaví sa až na prvom magnetickom objekte – na ten
+## pôsobí. Materiál po ceste pole nezoslabuje, rozhoduje len vzdialenosť.
 func _beam_stops_at(cell: Vector2i) -> bool:
-	return _objects.has(cell)
+	var obj: GridObject = _objects.get(cell)
+	return obj != null and obj.is_magnetic()
 
 
-## Prvý objekt v rade od `origin` smerom `direction`, najviac `max_distance` políčok ďaleko
-## (samotné `origin` sa nepočíta). Ak lúč zastaví stena alebo nič nenájde, vráti null.
-func find_first_object(origin: Vector2i, direction: Vector2i, max_distance: int) -> GridObject:
+## Prvý MAGNETICKÝ objekt v rade od `origin` smerom `direction`, najviac `max_distance`
+## políčok ďaleko (samotné `origin` sa nepočíta). Nemagnetické veci po ceste preskočí.
+## Ak lúč zastaví stena alebo magnetický objekt nenájde, vráti null.
+func find_first_magnetic_object(origin: Vector2i, direction: Vector2i, max_distance: int) -> GridObject:
 	var cells: Array[Vector2i] = get_beam_cells(origin, direction, max_distance)
 	if cells.is_empty():
 		return null
-	return _objects.get(cells.back())
+	var last: GridObject = _objects.get(cells.back())
+	if last != null and last.is_magnetic():
+		return last
+	return null # lúč skončil na okraji dosahu alebo pred stenou
 
 
 # --- Zmeny obsadenosti ---

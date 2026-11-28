@@ -129,6 +129,18 @@ position = Vector2(-128, 128)
 material_type = 2
 is_small = true
 
+[node name="BeamWoodA" parent="Objects" instance=ExtResource("3_box")]
+position = Vector2(64, 96)
+material_type = 1
+
+[node name="BeamMagnetS" parent="Objects" instance=ExtResource("3_box")]
+position = Vector2(96, 112)
+pole = 1
+
+[node name="BeamWoodB" parent="Objects" instance=ExtResource("3_box")]
+position = Vector2(0, 96)
+material_type = 1
+
 [node name="Door" parent="Objects" instance=ExtResource("11_door")]
 position = Vector2(96, 80)
 

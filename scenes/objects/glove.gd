@@ -5,8 +5,8 @@ extends Node2D
 
 ## Rukavica pritiahla malý predmet (hráč si ho vezme do inventára).
 signal item_pulled(item: Item)
-## Lúč zasiahol bedňu alebo predmet, na ktorý magnet nepôsobí (meď, hliník, drevo...).
-## Rukavica o dialógoch nevie – či a čo Magnetón povie, rozhodne level.
+## Lúč prešiel cez bedňu alebo predmet, na ktorý magnet nepôsobí (meď, hliník, drevo...).
+## Rukavica o dialógoch nevie – či a čo Magnetón povie (a že len raz), rozhodne level.
 signal no_effect(target: GridObject)
 ## Zmenilo sa, kam siaha lúč (prázdne pole = rukavica je vypnutá). Počúva ho zvýraznenie dosahu.
 signal beam_changed(cells: Array[Vector2i], pole: Magnetism.Pole)
@@ -36,19 +36,32 @@ func switch_pole() -> void:
 	queue_redraw()
 
 
-## Zapnutá rukavica pôsobí z políčka `origin` smerom `direction` na PRVÝ objekt v rade,
-## ale len do vzdialenosti GLOVE_RANGE. O tom, či priťahuje alebo odpudzuje,
-## rozhoduje Magnetism.force() (cez objekt).
+## Zapnutá rukavica pôsobí z políčka `origin` smerom `direction` na PRVÝ MAGNETICKÝ objekt
+## v rade, ale len do vzdialenosti GLOVE_RANGE. Nemagnetické veci pole prepustí (a nezoslabí).
+## O tom, či priťahuje alebo odpudzuje, rozhoduje Magnetism.force() (cez objekt).
 func act(origin: Vector2i, direction: Vector2i) -> void:
 	if is_on:
-		var target: GridObject = GridManager.find_first_object(origin, direction, GLOVE_RANGE)
+		# Veci, cez ktoré lúč prejde, zistíme pred pôsobením (potom sa môže niečo pohnúť).
+		var passed: Array[GridObject] = _get_passed_objects(origin, direction)
+		var target: GridObject = GridManager.find_first_magnetic_object(origin, direction, GLOVE_RANGE)
 		if target is Box:
 			_act_on_box(target, origin, direction)
 		elif target is Item:
-			_act_on_item(target)
-		# Iný objekt (tabuľa...) lúč zastaví a nič sa nestane.
+			_act_on_item(target, direction, not passed.is_empty())
+		for obj: GridObject in passed:
+			no_effect.emit(obj)
 	# Lúč počítame až po pôsobení – pritiahnutá bedňa už stojí na novom mieste.
 	_update_beam(origin, direction)
+
+
+## Nemagnetické bedne a predmety na ceste lúča (pole cez ne prejde, nepohnú sa).
+func _get_passed_objects(origin: Vector2i, direction: Vector2i) -> Array[GridObject]:
+	var passed: Array[GridObject] = []
+	for beam_cell: Vector2i in GridManager.get_beam_cells(origin, direction, GLOVE_RANGE):
+		var obj: GridObject = GridManager.get_object_at(beam_cell)
+		if (obj is Box or obj is Item) and not obj.is_magnetic():
+			passed.append(obj)
+	return passed
 
 
 ## Oznámi, kam teraz siaha lúč. Vypnutá rukavica nesiaha nikam.
@@ -60,29 +73,39 @@ func _update_beam(origin: Vector2i, direction: Vector2i) -> void:
 
 
 ## `origin` = políčko hráča. Z neho počítame, ako ďaleko je bedňa a kam až ju pole dosiahne.
+## Ak by sa bedňa mala pohnúť, ale nemá kam (napr. železo za drevenou bedňou), zatrasie sa.
 func _act_on_box(box: Box, origin: Vector2i, direction: Vector2i) -> void:
 	var distance: int = GridManager.cell_distance(origin, box.cell)
+	var move_direction: Vector2i
+	var max_steps: int
 	match box.get_magnetic_force(pole):
 		Magnetism.Force.ATTRACT:
 			# K hráčovi, kým nie je na susednom políčku alebo nenarazí.
 			# (distance - 1 krokov ju dovedie presne vedľa hráča.)
-			box.slide_until_blocked(-direction, distance - 1)
+			move_direction = -direction
+			max_steps = distance - 1
 		Magnetism.Force.REPEL:
 			# Od hráča, kým nenarazí na prekážku – ale najďalej na okraj dosahu rukavice.
 			# Za okrajom už pole nepôsobí, takže bedňa tam zastane.
-			box.slide_until_blocked(direction, GLOVE_RANGE - distance)
-		Magnetism.Force.NONE:
-			# Nemagnetický materiál lúč zastaví a nepohne sa – len to oznámime.
-			no_effect.emit(box)
+			move_direction = direction
+			max_steps = GLOVE_RANGE - distance
+		_:
+			return # magnetický objekt má vždy silu; len pre istotu
+	# max_steps 0 = bedňa už je vedľa hráča alebo na okraji dosahu – nemá sa kam hýbať.
+	if max_steps > 0 and box.slide_until_blocked(move_direction, max_steps) == 0:
+		box.shake(move_direction)
 
 
-## Malý predmet sa nehýbe po zemi – ak ho magnet priťahuje, oznámime to hráčovi.
-## Železo priťahujú oba póly; drevo, plast... nereagujú.
-func _act_on_item(item: Item) -> void:
-	if item.get_magnetic_force(pole) == Magnetism.Force.ATTRACT:
-		item_pulled.emit(item)
+## Malý predmet sa nehýbe po zemi – ak ho magnet priťahuje, preletí k hráčovi.
+## Železo priťahujú oba póly (predmety nemajú póly, takže sa nikdy neodpudzujú).
+## Ak mu cestu zavadzia nemagnetická vec (`path_blocked`), preletieť nemôže – len sa zatrasie.
+func _act_on_item(item: Item, direction: Vector2i, path_blocked: bool) -> void:
+	if item.get_magnetic_force(pole) != Magnetism.Force.ATTRACT:
+		return
+	if path_blocked:
+		item.shake(-direction)
 	else:
-		no_effect.emit(item)
+		item_pulled.emit(item)
 
 
 func _draw() -> void:

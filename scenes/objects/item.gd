@@ -21,6 +21,11 @@ func interact(player: Player) -> void:
 	player.collect(self)
 
 
+## Železný predmet lúč zastaví (pôsobí naň), cez drevený či plastový prejde.
+func is_magnetic() -> bool:
+	return Magnetism.is_magnetic(data.material_type)
+
+
 ## Ako na predmet pôsobí magnet (rozhoduje Magnetism; malé predmety nemajú póly).
 func get_magnetic_force(magnet_pole: Magnetism.Pole) -> Magnetism.Force:
 	return Magnetism.force(magnet_pole, data.material_type, Magnetism.Pole.NONE)
@@ -31,6 +36,7 @@ func get_magnetic_force(magnet_pole: Magnetism.Pole) -> Magnetism.Force:
 func fly_to(target: Vector2) -> Tween:
 	GridManager.unregister_object(self)
 	$Shadow.visible = false
+	_stop_shake()
 	if _move_tween:
 		_move_tween.kill()
 	_move_tween = create_tween()
