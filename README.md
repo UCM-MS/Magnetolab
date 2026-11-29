@@ -309,13 +309,14 @@ Sivý obrys aj purpurový pixel slúžia len na orientáciu – pred odovzdaním
 Rozmer obrázka sa nesmie zmeniť.
 Hotové obrázky sú na konci zoznamu.
 
-#### 1. Teraz – vidno v A1, A2 a A3 (milestone 3. 12.)
+#### 1. Teraz – vidno v A1 až A4 (milestone 3. 12.)
 
 | Čo | Súbory | Rozmer, kotva | Kam | Šablóna | Miestnosť |
 |---|---|---|---|---|---|
 | **Kubo** – dnes modrá postavička so žltou šípkou smeru; stačia 2 smery (pozri pod tabuľkou) | `kubo_up_right.png`, `kubo_down_right.png` (prípadne aj `kubo_down_left.png`, `kubo_up_left.png`) | 64 × 64, kotva (32, 48) = medzi chodidlami | `art/characters/` | áno, `sablony/objekt_64x64.png` | všetky |
 | **Medená bedňa** | `box_copper.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` (tvar ako `box_iron.png`) | A2 |
 | **Hliníková bedňa** – nesmie sa pliesť so železnou | `box_aluminium.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` (tvar ako `box_iron.png`) | A2 |
+| **Zlatá bedňa** – jasne žltá, nie ako meď | `box_gold.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` (tvar ako `box_iron.png`) | A4 |
 | **Malé kocky** – medená, zlatá, železná (zlatá jasne žltá, nie ako meď) | `cube_copper.png`, `cube_gold.png`, `cube_iron.png` | 64 × 64, kocka polovičná (asi 32 px široká), kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A2 |
 | **Tlačidlo na podlahe** – nestlačené a stlačené | `pressure_plate.png`, `pressure_plate_pressed.png` | 64 × 32, kotva (32, 16); leží na podlahe, nesmie prečnievať z kosoštvorca | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A2, A3 |
 | **Tabuľa** (E ukáže text) | `info_sign.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A1, A2, A3 |

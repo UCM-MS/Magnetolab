@@ -71,10 +71,9 @@ material_type = 1
 position = Vector2(160, 208)
 s_side = 4
 
-[node name="SmallGold" parent="Objects" instance=ExtResource("4_box")]
+[node name="GoldBox" parent="Objects" instance=ExtResource("4_box")]
 position = Vector2(416, 304)
 material_type = 5
-is_small = true
 
 [node name="SmallIron" parent="Objects" instance=ExtResource("4_box")]
 position = Vector2(480, 336)
