@@ -40,6 +40,8 @@ var _magnet_side_seen: bool = false
 var _key_pull_pending: bool = false
 ## Dialóg o pritiahnutí kľúča sa ukáže len raz.
 var _key_pulled_seen: bool = false
+## Dialóg „príliš ďaleko“ (objekt tesne za dosahom rukavice) sa ukáže len raz.
+var _out_of_range_seen: bool = false
 
 
 func _ready() -> void:
@@ -86,6 +88,8 @@ func _connect_signals() -> void:
 	player.glove.magnet_side_hit.connect(_on_magnet_side_hit)
 	player.glove.box_repelled.connect(_on_box_repelled)
 	player.glove.item_pulled.connect(_on_item_pulled)
+	player.glove.acted_through_material.connect(_on_acted_through_material)
+	player.glove.target_out_of_range.connect(_on_target_out_of_range)
 	hud.menu_requested.connect(_return_to_menu)
 	hud.dialog_box.question_answered.connect(_on_question_answered)
 	for source: Node in get_tree().get_nodes_in_group(DIALOG_SOURCES_GROUP):
@@ -171,15 +175,37 @@ func _show_key_pulled_dialog() -> void:
 	hud.show_dialog(level_data.key_pulled_dialog)
 
 
-## Pokus v A3: prvé odpudenie bedne-magnetu. Ak sa bedňa posúva, spätnú väzbu ukážeme,
-## až keď dobehne (dialóg by zastavil hru uprostred posunu); ak sa len zatriasla, hneď.
+## Pokus v A3: prvé odpudenie bedne-magnetu.
 func _on_box_repelled(box: Box, moved: bool) -> void:
 	if level_data.guess_check != LevelData.GuessCheck.FIRST_REPEL or _guess_checked:
 		return
+	_show_guess_feedback_after(box, moved)
+
+
+## Pokus v A4: rukavica prvýkrát pohla magnetickým objektom alebo ho zatriasla
+## a lúč pritom prešiel cez nemagnetickú vec.
+func _on_acted_through_material(target: GridObject, moved: bool) -> void:
+	if level_data.guess_check != LevelData.GuessCheck.THROUGH_MATERIAL or _guess_checked:
+		return
+	_show_guess_feedback_after(target, moved)
+
+
+## Ak sa objekt posúva, spätnú väzbu ukážeme, až keď dobehne (dialóg by zastavil hru
+## uprostred posunu); ak sa len zatriasol, hneď.
+func _show_guess_feedback_after(target: GridObject, moved: bool) -> void:
 	if not moved:
 		_show_guess_feedback()
-	elif not box.slide_finished.is_connected(_show_guess_feedback):
-		box.slide_finished.connect(_show_guess_feedback, CONNECT_ONE_SHOT)
+	elif not target.slide_finished.is_connected(_show_guess_feedback):
+		target.slide_finished.connect(_show_guess_feedback, CONNECT_ONE_SHOT)
+
+
+## Hráč mieri na magnetický objekt tesne za dosahom: Magnetón povie, že je príliš ďaleko
+## (len prvýkrát – rukavica pôsobí po každom kroku).
+func _on_target_out_of_range(_target: GridObject) -> void:
+	if _out_of_range_seen or level_data.out_of_range_dialog == null:
+		return
+	_out_of_range_seen = true
+	hud.show_dialog(level_data.out_of_range_dialog)
 
 
 ## Pokus v A2: na tlačidlo dorazila bedňa (hráč sa nepočíta). Spätnú väzbu ukážeme,

@@ -9,6 +9,7 @@ enum GuessCheck {
 	ITEM_PULLED, ## prvé pritiahnutie predmetu guess_check_item (A1)
 	BOX_ON_PLATE, ## bedňa prvýkrát dorazí na tlačidlo (A2)
 	FIRST_REPEL, ## rukavica prvýkrát odpudí bedňu-magnet (A3)
+	THROUGH_MATERIAL, ## rukavica prvýkrát pohne / zatrasie magnetickým objektom cez nemagnetickú vec (A4)
 }
 
 @export var level_name: String = ""
@@ -30,5 +31,8 @@ enum GuessCheck {
 @export var key_pulled_dialog: DialogData
 ## Dialóg pri prvom zásahu bedne-magnetu zboku (stred magnetu nepôsobí). Prázdne = bez dialógu.
 @export var magnet_side_dialog: DialogData
+## Dialóg, keď hráč prvýkrát mieri na magnetický objekt tesne za dosahom rukavice
+## (o políčko ďalej, lúču nič nebráni). Prázdne = bez dialógu.
+@export var out_of_range_dialog: DialogData
 ## Kartička „Čo si zistil“ po otvorení dverí – len zhrnutie, bez hodnotenia tipu.
 @export var info_card: DialogPage

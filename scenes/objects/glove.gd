@@ -15,9 +15,17 @@ signal box_repelled(box: Box, moved: bool)
 signal magnet_side_hit(box: Box)
 ## Zmenil sa dosah rukavice (prázdne pole = rukavica je vypnutá). Počúva ho zvýraznenie dosahu.
 signal beam_changed(cells: Array[Vector2i], pole: Magnetism.Pole)
+## Rukavica pohla magnetickým objektom alebo ho zatriasla a lúč pritom prešiel cez
+## nemagnetickú vec (`moved` = či sa objekt pohol). Pokus v A4 – rozhodne level.
+signal acted_through_material(target: GridObject, moved: bool)
+## Magnetický objekt je o políčko za okrajom dosahu a lúču po ceste nič nebráni
+## (žiadna stena ani zatvorená mreža) – rukavica naň nepôsobí. Či Magnetón niečo povie, rozhodne level.
+signal target_out_of_range(target: GridObject)
 
 ## Dosah rukavice v políčkach. Objekt ďalej nereaguje.
 const GLOVE_RANGE: int = 4
+## Vzdialenosť „tesne za dosahom“ – na ňu sa ešte hľadá objekt pre signál target_out_of_range.
+const OUT_OF_RANGE_DISTANCE: int = GLOVE_RANGE + 1
 
 ## Poloha a veľkosť ikonky nad hlavou hráča.
 const ICON_OFFSET: Vector2 = Vector2(0, -38)
@@ -49,10 +57,13 @@ func act(origin: Vector2i, direction: Vector2i) -> void:
 		# Veci, cez ktoré lúč prejde, zistíme pred pôsobením (potom sa môže niečo pohnúť).
 		var passed: Array[GridObject] = _get_passed_objects(origin, direction)
 		var target: GridObject = GridManager.find_first_magnetic_object(origin, direction, GLOVE_RANGE)
+		var through_material: bool = not passed.is_empty()
 		if target is Box:
-			_act_on_box(target, origin, direction)
+			_act_on_box(target, origin, direction, through_material)
 		elif target is Item:
-			_act_on_item(target, direction, not passed.is_empty())
+			_act_on_item(target, direction, through_material)
+		elif target == null:
+			_check_out_of_range(origin, direction)
 		for obj: GridObject in passed:
 			no_effect.emit(obj)
 	_update_beam(origin, direction)
@@ -80,7 +91,8 @@ func _update_beam(origin: Vector2i, direction: Vector2i) -> void:
 
 ## `origin` = políčko hráča. Z neho počítame, ako ďaleko je bedňa a kam až ju pole dosiahne.
 ## Ak by sa bedňa mala pohnúť, ale nemá kam (napr. železo za drevenou bedňou), zatrasie sa.
-func _act_on_box(box: Box, origin: Vector2i, direction: Vector2i) -> void:
+## `through_material` = lúč k bedni prešiel cez nemagnetickú vec.
+func _act_on_box(box: Box, origin: Vector2i, direction: Vector2i, through_material: bool) -> void:
 	var distance: int = GridManager.cell_distance(origin, box.cell)
 	var move_direction: Vector2i
 	var max_steps: int
@@ -107,6 +119,8 @@ func _act_on_box(box: Box, origin: Vector2i, direction: Vector2i) -> void:
 	var moved: bool = box.slide_until_blocked(move_direction, max_steps) > 0
 	if not moved:
 		box.shake(move_direction)
+	if through_material:
+		acted_through_material.emit(box, moved)
 	if move_direction == direction:
 		box_repelled.emit(box, moved)
 
@@ -119,8 +133,18 @@ func _act_on_item(item: Item, direction: Vector2i, path_blocked: bool) -> void:
 		return
 	if path_blocked:
 		item.shake(-direction)
+		acted_through_material.emit(item, false)
 	else:
 		item_pulled.emit(item)
+
+
+## V dosahu nie je nič magnetické: je magnetický objekt hneď za okrajom dosahu? Hľadá sa
+## rovnako ako pri pôsobení (stena či zatvorená mreža lúč zastavia, nemagnetické veci nie).
+## Objekt bližšie to byť nemôže – ten by rukavica našla v dosahu.
+func _check_out_of_range(origin: Vector2i, direction: Vector2i) -> void:
+	var far: GridObject = GridManager.find_first_magnetic_object(origin, direction, OUT_OF_RANGE_DISTANCE)
+	if far != null:
+		target_out_of_range.emit(far)
 
 
 func _draw() -> void:

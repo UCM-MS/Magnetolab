@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialog_page.gd" id="2_page"]
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="3_level"]
+[ext_resource type="Resource" path="res://resources/level_a4/dialog_range.tres" id="4_range"]
+
+[sub_resource type="Resource" id="Resource_feedback0"]
+script = ExtResource("2_page")
+text = "[Pozri, Kubo – magnet zareagoval, aj keď bola medzi vami bedňa. Meď magnetické pole nezastaví.]"
+
+[sub_resource type="Resource" id="Resource_feedback1"]
+script = ExtResource("2_page")
+text = "[Bedňa medzi vami pole nezoslabila – magnet pôsobí cez ňu rovnako ako cez vzduch. Rozhoduje len vzdialenosť.]"
+
+[sub_resource type="Resource" id="Resource_feedback2"]
+script = ExtResource("2_page")
+text = "[Správne, Kubo! Magnetické pole prejde cez meď, drevo aj hliník a nezoslabne.]"
+mood = 1
+
+[sub_resource type="Resource" id="Resource_card"]
+script = ExtResource("2_page")
+title = "Čo si zistil"
+text = "[Magnet pôsobí len do určitej vzdialenosti. Priestor okolo neho, kde pôsobí, je magnetické pole.]"
+mood = 1
+
+[resource]
+script = ExtResource("3_level")
+level_name = "Kam až siaha magnet?"
+next_level_id = "A5"
+guess_check = 3
+guess_feedback = Array[ExtResource("2_page")]([SubResource("Resource_feedback0"), SubResource("Resource_feedback1"), SubResource("Resource_feedback2")])
+out_of_range_dialog = ExtResource("4_range")
+info_card = SubResource("Resource_card")
