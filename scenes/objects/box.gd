@@ -117,7 +117,7 @@ func is_magnetic() -> bool:
 ## Ako na bedňu pôsobí magnet s daným pólom, ktorý je od bedne smerom `toward_magnet`
 ## (rozhoduje Magnetism). Obyčajné železo priťahujú oba póly z ktorejkoľvek strany.
 ## Bedňa-magnet: rozhoduje pól otočený k magnetu (opačný priťahuje, rovnaký odpudzuje);
-## zboku – pri strede magnetu, kde je najslabší – nepôsobí. Bez smeru (ZERO) tiež nie:
+## zboku ju pole neposúva (len by ju otáčalo – rukavica ju zatrasie). Bez smeru (ZERO) nie:
 ## tak ju Magnet na podlahe nepovažuje za obyčajné železo.
 func get_magnetic_force(magnet_pole: Magnetism.Pole, toward_magnet: Vector2i = Vector2i.ZERO) -> Magnetism.Force:
 	if not is_bar_magnet():

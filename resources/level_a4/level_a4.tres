@@ -6,15 +6,15 @@
 
 [sub_resource type="Resource" id="Resource_feedback0"]
 script = ExtResource("2_page")
-text = "[Pozri, Kubo – magnet zareagoval, aj keď bola medzi vami bedňa. Meď magnetické pole nezastaví.]"
+text = "[Pozri, Kubo – magnet zareagoval, aj keď bola medzi vami bedňa. Pole prejde cez meď, drevo aj hliník, len cez steny môjho laboratória nie – sú obložené plechom.]"
 
 [sub_resource type="Resource" id="Resource_feedback1"]
 script = ExtResource("2_page")
-text = "[Bedňa medzi vami pole nezoslabila – magnet pôsobí cez ňu rovnako ako cez vzduch. Rozhoduje len vzdialenosť.]"
+text = "[Nie slabšie, Kubo – meď magnetické pole nezoslabí. Magnet cez ňu pôsobí rovnako silno ako cez vzduch, rozhoduje len vzdialenosť. Pole prejde cez meď, drevo aj hliník, len cez steny môjho laboratória nie – sú obložené plechom.]"
 
 [sub_resource type="Resource" id="Resource_feedback2"]
 script = ExtResource("2_page")
-text = "[Správne, Kubo! Magnetické pole prejde cez meď, drevo aj hliník a nezoslabne.]"
+text = "[Správne, Kubo! Magnetické pole prejde cez meď, drevo aj hliník, len cez steny môjho laboratória nie – sú obložené plechom.]"
 mood = 1
 
 [sub_resource type="Resource" id="Resource_card"]

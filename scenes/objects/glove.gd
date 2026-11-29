@@ -10,8 +10,8 @@ signal item_pulled(item: Item)
 signal no_effect(target: GridObject)
 ## Rukavica odpudila bedňu-magnet (`moved` = či sa pohla; ak nie, len sa zatriasla).
 signal box_repelled(box: Box, moved: bool)
-## Lúč zasiahol bedňu-magnet zboku (kolmo na jej os) – pri strede magnetu, kde je
-## najslabší, nepôsobí. Či Magnetón niečo povie, rozhodne level.
+## Lúč zasiahol bedňu-magnet zboku (kolmo na jej os) – bedňa sa nepohne, len sa zatrasie.
+## Či Magnetón niečo povie, rozhodne level.
 signal magnet_side_hit(box: Box)
 ## Zmenil sa dosah rukavice (prázdne pole = rukavica je vypnutá). Počúva ho zvýraznenie dosahu.
 signal beam_changed(cells: Array[Vector2i], pole: Magnetism.Pole)
@@ -111,7 +111,7 @@ func _act_on_box(box: Box, origin: Vector2i, direction: Vector2i, through_materi
 		_:
 			# Železo má vždy silu; NONE dostane len bedňa-magnet zasiahnutá zboku.
 			if box.is_bar_magnet():
-				magnet_side_hit.emit(box)
+				_shake_from_side(box, through_material)
 			return
 	# max_steps 0 = bedňa už je vedľa hráča alebo na okraji dosahu – nemá sa kam hýbať.
 	if max_steps <= 0:
@@ -123,6 +123,17 @@ func _act_on_box(box: Box, origin: Vector2i, direction: Vector2i, through_materi
 		acted_through_material.emit(box, moved)
 	if move_direction == direction:
 		box_repelled.emit(box, moved)
+
+
+## Bedňa-magnet zasiahnutá zboku: jeden jej pól rukavica priťahuje a druhý odpudzuje,
+## takže by sa chcela otočiť – je však príliš ťažká, preto sa len zatrasie. Konce magnetu
+## by sa pri otáčaní hýbali pozdĺž jeho osi, preto sa trasie v smere osi (k pólu S).
+## Trasie sa aj tesne vedľa hráča – otáčať ju chce pole, nie posúvať.
+func _shake_from_side(box: Box, through_material: bool) -> void:
+	box.shake(Box.POLE_SIDE_DIRECTIONS[box.s_side])
+	if through_material:
+		acted_through_material.emit(box, false)
+	magnet_side_hit.emit(box)
 
 
 ## Malý predmet sa nehýbe po zemi – ak ho magnet priťahuje, preletí k hráčovi.
