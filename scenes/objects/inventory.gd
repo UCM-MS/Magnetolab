@@ -29,6 +29,18 @@ func remove(item: ItemData) -> void:
 	changed.emit(items)
 
 
+func has_item(item: ItemData) -> bool:
+	return items.has(item)
+
+
+## Prenosný magnet, ktorý Kubo nesie (unesie najviac jeden – stojan ho len vymení), alebo null.
+func find_magnet() -> MagnetData:
+	for item: ItemData in items:
+		if item is MagnetData:
+			return item
+	return null
+
+
 ## Prvý kľúč v inventári, alebo null.
 func find_key() -> ItemData:
 	for item: ItemData in items:
