@@ -12,6 +12,8 @@ extends EditorScript
 ##   (0,0) ľavá hrana  – stena medzi (x-1, y) a (x, y), na obrazovke hore vľavo „/“
 ##   (1,0) horná hrana – stena medzi (x, y-1) a (x, y), na obrazovke hore vpravo „\“
 ##   (2,0) obe hrany   – roh
+##   (3,0), (4,0), (5,0) – to isté pre NÍZKU priečku (prerušovaná čiara): ľavá, horná, obe.
+##   Nízka priečka je logicky stena (zastaví Kuba, bedne aj pole), len sa kreslí vo výške lemu.
 
 ## Veľkosť dlaždice = rovnaká ako v TileSete miestnosti, aby vrstvy na seba sedeli.
 const TILE_SIZE: Vector2i = Vector2i(64, 32)
@@ -19,10 +21,17 @@ const TILESET_PATH: String = "res://resources/wall_edges_tileset.tres"
 ## Názvy vlastných dát – číta ich GridManager (WALL_LEFT_DATA, WALL_UP_DATA).
 const WALL_LEFT_DATA: String = "wall_left"
 const WALL_UP_DATA: String = "wall_up"
+## Príznak nízkej priečky – platí pre všetky steny značky (wall_left / wall_up).
+const WALL_LOW_DATA: String = "wall_low"
 ## Súradnice značiek v atlase.
 const LEFT_COORDS: Vector2i = Vector2i(0, 0)
 const UP_COORDS: Vector2i = Vector2i(1, 0)
 const BOTH_COORDS: Vector2i = Vector2i(2, 0)
+const LOW_LEFT_COORDS: Vector2i = Vector2i(3, 0)
+const LOW_UP_COORDS: Vector2i = Vector2i(4, 0)
+const LOW_BOTH_COORDS: Vector2i = Vector2i(5, 0)
+## Počet značiek v atlase (šírka obrázka v dlaždiciach).
+const MARKER_COUNT: int = 6
 
 ## Výrazná farba, ktorá sa nepomýli s podlahou ani s pólmi rukavice (červená/modrá).
 const LINE_COLOR: Color = Color(1.0, 0.0, 1.0) # purpurová
@@ -34,6 +43,8 @@ const OUTLINE_WIDTH: float = 1.5
 ## Polovica izometrickej dlaždice – hrana kosoštvorca je úsečka so sklonom 1 : 2.
 ## Kolmú vzdialenosť bodu od takej hrany treba deliť dĺžkou normály sqrt(1² + 2²).
 const EDGE_NORMAL_LENGTH: float = sqrt(5.0)
+## Prerušovaná čiara nízkej priečky: dĺžka čiarky a medzery v pixeloch (vodorovne).
+const DASH_LENGTH: int = 4
 
 
 func _run() -> void:
@@ -43,10 +54,13 @@ func _run() -> void:
 ## Nakreslí obrázok značiek, vytvorí TileSet a uloží ho. Statická, aby sa dala
 ## zavolať aj mimo editora (napr. z testovacieho skriptu).
 static func build() -> Error:
-	var image: Image = Image.create_empty(TILE_SIZE.x * 3, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
+	var image: Image = Image.create_empty(TILE_SIZE.x * MARKER_COUNT, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
 	_draw_marker(image, LEFT_COORDS, true, false)
 	_draw_marker(image, UP_COORDS, false, true)
 	_draw_marker(image, BOTH_COORDS, true, true)
+	_draw_marker(image, LOW_LEFT_COORDS, true, false, true)
+	_draw_marker(image, LOW_UP_COORDS, false, true, true)
+	_draw_marker(image, LOW_BOTH_COORDS, true, true, true)
 
 	var source := TileSetAtlasSource.new()
 	# Obrázok je súčasťou TileSetu (ImageTexture), netreba samostatný PNG v art/.
@@ -63,11 +77,17 @@ static func build() -> Error:
 	tileset.add_custom_data_layer()
 	tileset.set_custom_data_layer_name(1, WALL_UP_DATA)
 	tileset.set_custom_data_layer_type(1, TYPE_BOOL)
+	tileset.add_custom_data_layer()
+	tileset.set_custom_data_layer_name(2, WALL_LOW_DATA)
+	tileset.set_custom_data_layer_type(2, TYPE_BOOL)
 	tileset.add_source(source, 0)
 
 	_create_marker_tile(source, LEFT_COORDS, true, false)
 	_create_marker_tile(source, UP_COORDS, false, true)
 	_create_marker_tile(source, BOTH_COORDS, true, true)
+	_create_marker_tile(source, LOW_LEFT_COORDS, true, false, true)
+	_create_marker_tile(source, LOW_UP_COORDS, false, true, true)
+	_create_marker_tile(source, LOW_BOTH_COORDS, true, true, true)
 
 	var error: Error = ResourceSaver.save(tileset, TILESET_PATH)
 	if error == OK:
@@ -79,22 +99,26 @@ static func build() -> Error:
 
 ## Dlaždica značky + príznaky, na ktorých hranách je stena.
 static func _create_marker_tile(source: TileSetAtlasSource, coords: Vector2i,
-		left: bool, up: bool) -> void:
+		left: bool, up: bool, low: bool = false) -> void:
 	source.create_tile(coords)
 	var data: TileData = source.get_tile_data(coords, 0)
 	data.set_custom_data(WALL_LEFT_DATA, left)
 	data.set_custom_data(WALL_UP_DATA, up)
+	data.set_custom_data(WALL_LOW_DATA, low)
 
 
 ## Nakreslí čiaru tesne pozdĺž zvolenej hrany kosoštvorca – zvnútra políčka, takže končí
 ## presne na hrane. Body kosoštvorca 64 × 32: ľavý (0,16), horný (32,0), pravý (64,16).
-static func _draw_marker(image: Image, coords: Vector2i, left: bool, up: bool) -> void:
+## Nízka priečka (`low`) má čiaru prerušovanú, aby sa v editore nepomýlila s bežnou.
+static func _draw_marker(image: Image, coords: Vector2i, left: bool, up: bool, low: bool = false) -> void:
 	var origin: Vector2i = coords * TILE_SIZE
 	for y: int in TILE_SIZE.y:
 		for x: int in TILE_SIZE.x:
 			var point := Vector2(x + 0.5, y + 0.5) # stred pixelu
 			if not _is_inside_diamond(point):
 				continue # pri rohoch by čiara inak vytŕčala do susedného políčka
+			if low and x % (DASH_LENGTH * 2) >= DASH_LENGTH:
+				continue # medzera v prerušovanej čiare
 			var distance: float = INF
 			if left and point.x <= TILE_SIZE.x / 2.0:
 				distance = minf(distance, _distance_inside_left_edge(point))

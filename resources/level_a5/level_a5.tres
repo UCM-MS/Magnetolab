@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialog_page.gd" id="2_page"]
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="3_level"]
+[ext_resource type="Script" path="res://scripts/magnet_data.gd" id="4_mdata"]
+[ext_resource type="Script" path="res://scripts/dialog_data.gd" id="5_dialog"]
+[ext_resource type="Resource" path="res://resources/items/iron_clip.tres" id="6_clip"]
+[ext_resource type="Resource" path="res://resources/magnets/megamagnet.tres" id="7_mega"]
+[ext_resource type="Resource" path="res://resources/magnets/drobec.tres" id="8_drobec"]
+[ext_resource type="Resource" path="res://resources/level_a5/dialog_glove_off.tres" id="10_glove_off"]
+[ext_resource type="Resource" path="res://resources/level_a5/dialog_question.tres" id="11_question"]
+[ext_resource type="Resource" path="res://resources/level_a5/dialog_held.tres" id="12_held"]
+[ext_resource type="Resource" path="res://resources/level_a5/dialog_gate_closed.tres" id="13_gate_closed"]
+[ext_resource type="Resource" path="res://resources/level_a5/dialog_too_far.tres" id="14_too_far"]
+[ext_resource type="Resource" path="res://resources/level_a5/dialog_clip_stays.tres" id="15_clip_stays"]
+[ext_resource type="Resource" path="res://resources/level_a5/dialog_clip_pulled.tres" id="16_clip_pulled"]
+[ext_resource type="Resource" path="res://resources/level_a5/dialog_measure_big.tres" id="17_measure_big"]
+[ext_resource type="Resource" path="res://resources/level_a5/dialog_measure_small.tres" id="18_measure_small"]
+[ext_resource type="Resource" path="res://resources/level_a5/dialog_conclusion.tres" id="19_conclusion"]
+[ext_resource type="Resource" path="res://resources/level_a5/dialog_conclusion_ok.tres" id="20_conclusion_ok"]
+[ext_resource type="Resource" path="res://resources/level_a5/dialog_conclusion_wrong.tres" id="21_conclusion_wrong"]
+
+[sub_resource type="Resource" id="Resource_feedback0"]
+script = ExtResource("2_page")
+text = "[Podľa veľkosti sa to spoľahlivo zistiť nedá. Skús radšej merať.]"
+
+[sub_resource type="Resource" id="Resource_feedback1"]
+script = ExtResource("2_page")
+text = "[Farba je len náter, o sile magnetu nič nepovie. Skús radšej merať.]"
+
+[sub_resource type="Resource" id="Resource_feedback2"]
+script = ExtResource("2_page")
+text = "[Výborne! Polož sponku na stupnicu ďaleko od magnetu a posúvaj ju bližšie, kým ju magnet nepritiahne.]"
+mood = 1
+
+[sub_resource type="Resource" id="Resource_card"]
+script = ExtResource("2_page")
+title = "Čo si zistil"
+text = "[Magnety majú rôznu silu. Silnejší magnet pritiahne železo z väčšej diaľky, má väčšie magnetické pole. Sila magnetu závisí najmä od materiálu, nielen od veľkosti. Zistíš ju meraním.]"
+mood = 1
+
+[resource]
+script = ExtResource("3_level")
+level_name = "Ktorý magnet je silnejší?"
+next_level_id = "A6"
+guess_check = 4
+guess_feedback = Array[ExtResource("2_page")]([SubResource("Resource_feedback0"), SubResource("Resource_feedback1"), SubResource("Resource_feedback2")])
+info_card = SubResource("Resource_card")
+glove_disabled = true
+glove_disabled_dialog = ExtResource("10_glove_off")
+pickup_question_item = ExtResource("6_clip")
+pickup_question_dialog = ExtResource("11_question")
+magnet_held_dialog = ExtResource("12_held")
+magnet_gate_blocked_dialog = ExtResource("13_gate_closed")
+magnet_too_far_dialog = ExtResource("14_too_far")
+clip_stays_dialog = ExtResource("15_clip_stays")
+clip_pulled_dialog = ExtResource("16_clip_pulled")
+measured_dialogs = Dictionary[ExtResource("4_mdata"), ExtResource("5_dialog")]({
+ExtResource("7_mega"): ExtResource("17_measure_big"),
+ExtResource("8_drobec"): ExtResource("18_measure_small")
+})
+conclusion_dialog = ExtResource("19_conclusion")
+conclusion_ok_dialog = ExtResource("20_conclusion_ok")
+conclusion_wrong_dialog = ExtResource("21_conclusion_wrong")

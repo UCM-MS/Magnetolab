@@ -197,11 +197,16 @@ func _on_magnet_side_hit(_box: Box) -> void:
 
 ## Odhad z bádateľského postupu: zapamätáme si, čo hráč tipoval.
 ## Otázka záveru (A5) nie je odhad – tú vyhodnotí _on_conclusion_answered.
+## V A5 príde spätná väzba hneď po odpovedi na otázku pri zdvihnutí sponky (PICKUP_QUESTION).
 func _on_question_answered(page: DialogPage, option_index: int) -> void:
 	if level_data.conclusion_dialog != null and page in level_data.conclusion_dialog.pages:
 		_on_conclusion_answered(page, option_index)
 		return
 	_guess_option = option_index
+	if level_data.guess_check == LevelData.GuessCheck.PICKUP_QUESTION \
+			and level_data.pickup_question_dialog != null \
+			and page in level_data.pickup_question_dialog.pages:
+		_show_guess_feedback()
 
 
 ## Pokus v A1: prvé pritiahnutie skúmaného predmetu.

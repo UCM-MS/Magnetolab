@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="DialogData" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialog_data.gd" id="1_dialog"]
+[ext_resource type="Script" path="res://scripts/dialog_page.gd" id="2_page"]
+
+[sub_resource type="Resource" id="Resource_p0"]
+script = ExtResource("2_page")
+title = "Miestnosť A5: Ktorý magnet je silnejší?"
+text = "[Vitaj v meracej miestnosti! Rukavicu som ti vypol, tu ju nebudeš potrebovať – aj ona je magnet a pri meraní by prekážala.]"
+mood = 1
+
+[sub_resource type="Resource" id="Resource_p1"]
+script = ExtResource("2_page")
+text = "[Pozri sa na tieto dva magnety. Ten veľký je Megamagnet, ten malý Drobec.]"
+
+[sub_resource type="Resource" id="Resource_p2"]
+script = ExtResource("2_page")
+title = "Odhadni"
+text = "[Ktorý z nich je podľa teba silnejší?]"
+options = PackedStringArray("Megamagnet, veď je väčší", "Drobec", "Sú rovnako silné")
+
+[sub_resource type="Resource" id="Resource_p3"]
+script = ExtResource("2_page")
+text = "[To je tvoj odhad. Teraz ho poďme overiť.]"
+mood = 1
+
+[resource]
+script = ExtResource("1_dialog")
+pages = Array[ExtResource("2_page")]([SubResource("Resource_p0"), SubResource("Resource_p1"), SubResource("Resource_p2"), SubResource("Resource_p3")])

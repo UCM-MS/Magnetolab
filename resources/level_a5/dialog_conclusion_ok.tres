@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DialogData" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialog_data.gd" id="1_dialog"]
+[ext_resource type="Script" path="res://scripts/dialog_page.gd" id="2_page"]
+
+[sub_resource type="Resource" id="Resource_p0"]
+script = ExtResource("2_page")
+text = "[Správne! Drobec pritiahne sponku zo 4 políčok, Megamagnet len z 2.]"
+mood = 1
+
+[sub_resource type="Resource" id="Resource_p1"]
+script = ExtResource("2_page")
+text = "[Drobec je menší, ale je z iného materiálu – z neodýmu. Neodymové magnety patria k najsilnejším magnetom, aké sa vyrábajú. Megamagnet je z feritu, ktorý je pri rovnakej veľkosti oveľa slabší.]"
+
+[sub_resource type="Resource" id="Resource_p2"]
+script = ExtResource("2_page")
+text = "[Sila magnetu teda nezávisí len od veľkosti. Najviac záleží na tom, z čoho je magnet vyrobený, a to na pohľad nezistíš. Preto treba merať. Mreža je otvorená, magnety si môžeš zobrať so sebou.]"
+mood = 1
+
+[resource]
+script = ExtResource("1_dialog")
+pages = Array[ExtResource("2_page")]([SubResource("Resource_p0"), SubResource("Resource_p1"), SubResource("Resource_p2")])

@@ -10,6 +10,7 @@ enum GuessCheck {
 	BOX_ON_PLATE, ## bedňa prvýkrát dorazí na tlačidlo (A2)
 	FIRST_REPEL, ## rukavica prvýkrát odpudí bedňu-magnet (A3)
 	THROUGH_MATERIAL, ## rukavica prvýkrát pohne / zatrasie magnetickým objektom cez nemagnetickú vec (A4)
+	PICKUP_QUESTION, ## spätná väzba hneď po odpovedi na otázku pickup_question_dialog (A5)
 }
 
 @export var level_name: String = ""

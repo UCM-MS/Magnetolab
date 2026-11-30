@@ -60,6 +60,8 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
 - **Dialógové okno** s portrétom Magnetóna (neutral / happy / surprised), otázky s možnosťami (1–3 alebo myš).
 - **HUD** s panelom inventára.
 - **Level A1 „Železo alebo nie?“** – celý bádateľský postup (otázka, spätná väzba po pokuse, kartička po otvorení dverí).
+- **Level A5 „Ktorý magnet je silnejší?“** – meranie Megamagnetu a Drobca sponkou na stupniciach, tabuľa výsledkov
+  s otázkou záveru, zámok so závorou a tlačidlo; rukavica je vypnutá. Texty dialógov sú dočasné.
 - **R** = reštart miestnosti, **Esc** = späť do hlavného menu.
 - **Hlavné menu** – Pokračovať, Hrať (spustí A1), Výber miestnosti, Nastavenia, Autori, Ukončiť; ovláda sa myšou aj klávesnicou.
 - **Ukladanie** (`SaveManager`) – postup a nastavenia v `user://save.cfg`. Po dokončení A1 sa odomkne A2.
@@ -67,7 +69,7 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
 - Grafika je zatiaľ **dočasná** (farebné tvary a placeholdery v `art/placeholders/`).
 
 ### 🔧 Robí sa
-- Level A5 „Ktorý magnet je silnejší?“ – mechaniky sú hotové, miestnosť sa stavia.
+- Level A5 – finálne texty dialógov.
 
 ### 📋 Ďalej
 1. **MVP:** miestnosti A2–A6 – A2 „Prekvapivé kovy“, A3 „Dva magnety“, A4 „Kam až siaha magnet?“,
@@ -239,12 +241,16 @@ Obvod miestnosti sa nekreslí (dopočíta sa z podlahy) – značky len pre **pr
 
 **Kreslenie steny:**
 1. Vyber uzol `Walls`. Dole sa otvorí panel **TileMap** – záložka **Tiles**.
-2. Vľavo vyber jedinú zdrojovú kartu, vpravo uvidíš 3 značky:
+2. Vľavo vyber jedinú zdrojovú kartu, vpravo uvidíš 6 značiek:
    - 1. (čiara hore vľavo „/“) = **ľavá hrana** – stena medzi políčkom a jeho susedom
      vľavo hore (kláves A),
    - 2. (čiara hore vpravo „\“) = **horná hrana** – stena medzi políčkom a susedom vpravo
      hore (kláves W),
-   - 3. (obe čiary) = **roh** – obe hrany naraz.
+   - 3. (obe čiary) = **roh** – obe hrany naraz,
+   - 4.–6. (prerušovaná čiara) = to isté pre **nízku priečku** – vysoká ako predný lem (8 px),
+     nezakryje, čo je za ňou (v A5 žliabok so závorou). **Nízka priečka sa správa ako stena**
+     (Kubo, bedne ani pole magnetu cez ňu neprejdú), preto ju dávaj len tam, kde cez ňu nemá
+     nič viditeľne prechádzať – inak by hráč čakal, že ju prekročí.
 3. Hore v paneli zvoľ nástroj **Paint** (ceruzka, kláves D) a klikni na políčko.
    Purpurová čiara ukazuje, kde bude stena.
 4. **Stena vpravo dole alebo vľavo dole od políčka** sa kreslí na **suseda**: stena medzi
@@ -329,7 +335,7 @@ Hotové obrázky sú na konci zoznamu.
 | **Dvere** zatvorené / otvorené | `door_closed.png`, `door_open.png` | 32 × 64, kotva (16, 56) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
 | **Mreža** zatvorená / otvorená | `gate_closed.png`, `gate_open.png` | 32 × 64, kotva (16, 56) | `art/objects/` | áno, `art/placeholders/steny/` | A2, A3 |
 | **Zadná stena** „/“ a „\“ | `wall_back_slash.png`, `wall_back_backslash.png` | 36 × 82, kotva (16, 74) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
-| **Lem** (nízka predná stena) | `wall_trim.png` | 36 × 26, kotva (20, 16) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
+| **Lem** (nízka predná stena); rovnaký obrázok použije aj **nízka priečka** (A5, hra ju posunie na stred hrany, „/“ zrkadlí ako lem) – nový obrázok netreba | `wall_trim.png` | 36 × 26, kotva (20, 16) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3, A5 |
 | **Priečka** „/“ a „\“ | `wall_partition_slash.png`, `wall_partition_backslash.png` | 36 × 42, kotva (18, 33) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
 | **Stĺpiky** vysoký, nízky, k priečke | `post_high.png`, `post_low.png`, `post_partition.png` | 16 × 74 / 16 × 18 / 16 × 34 | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
 | **Bedňa-magnet** – tyčový magnet: polovica S červená, polovica J modrá + písmená; 4 natočenia podľa strany s pólom S (písmená sa nesmú zrkadliť) | `box_magnet_s_up.png`, `box_magnet_s_right.png`, `box_magnet_s_down.png`, `box_magnet_s_left.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A3 |

@@ -20,6 +20,9 @@ const BACK_WALL_HEIGHT: float = 64.0
 const FRONT_WALL_HEIGHT: float = 8.0
 ## Priečka vo vnútri miestnosti (placeholder 24 px – pri 8 px bola za bedňami takmer neviditeľná).
 const PARTITION_HEIGHT: float = 24.0
+## Nízka priečka (značky „wall_low“) – rovnako vysoká ako lem, aby nezakrývala, čo je za ňou
+## (v A5 žliabok so závorou). Logicky je to stena, mení sa len výška.
+const LOW_PARTITION_HEIGHT: float = FRONT_WALL_HEIGHT
 
 ## Hrúbka steny v políčkach (1/8 políčka = 4 px na šírku obrazovky).
 const WALL_THICKNESS: float = 0.125
@@ -108,7 +111,7 @@ func _has_open_ahead(start: Vector2i, step: Vector2i, bounds: Rect2i) -> bool:
 
 ## Priečky: nakreslené steny, ktoré majú na oboch stranách políčko miestnosti.
 ## (Stena na obvode je už nakreslená v _build_perimeter.) Priečka stojí presne na hrane –
-## hrúbka ide napoly do oboch políčok.
+## hrúbka ide napoly do oboch políčok. Nízka priečka má výšku lemu.
 func _build_partitions() -> void:
 	var walls: Dictionary[Vector2i, Vector2i] = GridManager.get_walls()
 	for key: Vector2i in walls:
@@ -116,7 +119,8 @@ func _build_partitions() -> void:
 		var b: Vector2i = key - a
 		if not GridManager.is_open(a) or not GridManager.is_open(b):
 			continue
-		_add_wall(a, b - a, PARTITION_HEIGHT, -WALL_THICKNESS / 2.0, WALL_THICKNESS / 2.0,
+		var height: float = LOW_PARTITION_HEIGHT if GridManager.is_low_wall(a, b) else PARTITION_HEIGHT
+		_add_wall(a, b - a, height, -WALL_THICKNESS / 2.0, WALL_THICKNESS / 2.0,
 			_get_wall_bottom(a, b - a))
 
 

@@ -16,6 +16,7 @@ const ABYSS_DATA: String = "abyss"   # priepasť – nedá sa na ňu vstúpiť, 
 ## Názvy vlastných dát v TileSete značiek stien (resources/wall_edges_tileset.tres, vrstva Walls).
 const WALL_LEFT_DATA: String = "wall_left" # stena na ľavej hrane: medzi (x-1, y) a (x, y)
 const WALL_UP_DATA: String = "wall_up"     # stena na hornej hrane: medzi (x, y-1) a (x, y)
+const WALL_LOW_DATA: String = "wall_low"   # steny značky sú nízke priečky (len vzhľad)
 
 ## Vrstva dlaždíc aktuálnej miestnosti (kvôli prevodu políčko <-> pixel).
 var _layer: TileMapLayer
@@ -29,6 +30,9 @@ var _objects: Dictionary[Vector2i, GridObject] = {}
 ## Kľúč hrany je súčet oboch políčok – pozri edge_key(). Hodnota je jedno z políčok
 ## (druhé = kľúč − hodnota), aby kreslenie stien vedelo, medzi ktorými políčkami stena stojí.
 var _walls: Dictionary[Vector2i, Vector2i] = {}
+## Hrany s nízkou priečkou (kľúč hrany). Logicky sú to obyčajné steny v `_walls` – líšia sa
+## len výškou pri kreslení (RoomWalls), aby nezakrývali, čo je za nimi.
+var _low_walls: Dictionary[Vector2i, bool] = {}
 ## Objekty na hranách (dvere, mreže) – kľúč hrany ako pri stenách (edge_key).
 var _edge_objects: Dictionary[Vector2i, EdgeObject] = {}
 ## Políčka podlahy, na ktoré hráč nestúpi (stupnica, žliabok, koľajnica) -> uzol, ktorý ich
@@ -46,6 +50,7 @@ func setup(layer: TileMapLayer, wall_layer: TileMapLayer = null) -> void:
 	_abyss_cells.clear()
 	_objects.clear()
 	_walls.clear()
+	_low_walls.clear()
 	_edge_objects.clear()
 	_floor_marks.clear()
 	var solid_count: int = 0
@@ -66,13 +71,15 @@ func setup(layer: TileMapLayer, wall_layer: TileMapLayer = null) -> void:
 
 ## Prečíta značky stien: každá značka na políčku (x, y) postaví stenu na jeho ľavú
 ## a/alebo hornú hranu (stenu na pravej či dolnej strane nesie značka suseda).
+## Značka nízkej priečky (`wall_low`) postaví rovnakú stenu, len ju označí ako nízku.
 func _load_walls(wall_layer: TileMapLayer) -> void:
 	for cell: Vector2i in wall_layer.get_used_cells():
 		var data: TileData = wall_layer.get_cell_tile_data(cell)
+		var low: bool = data.get_custom_data(WALL_LOW_DATA)
 		if data.get_custom_data(WALL_LEFT_DATA):
-			add_wall(cell, cell + Vector2i(-1, 0))
+			add_wall(cell, cell + Vector2i(-1, 0), low)
 		if data.get_custom_data(WALL_UP_DATA):
-			add_wall(cell, cell + Vector2i(0, -1))
+			add_wall(cell, cell + Vector2i(0, -1), low)
 
 
 # --- Prevod súradníc (izometria rieši TileMapLayer) ---
@@ -137,8 +144,16 @@ static func edge_key(a: Vector2i, b: Vector2i) -> Vector2i:
 
 
 ## Postaví stenu na hranu medzi susednými políčkami `a` a `b` (volá ju _load_walls).
-func add_wall(a: Vector2i, b: Vector2i) -> void:
+## `low` = nízka priečka: blokuje rovnako, len sa kreslí nízko.
+func add_wall(a: Vector2i, b: Vector2i, low: bool = false) -> void:
 	_walls[edge_key(a, b)] = a
+	if low:
+		_low_walls[edge_key(a, b)] = true
+
+
+## Je stena medzi `a` a `b` nízka priečka? (Len pre kreslenie – logicky je to stena.)
+func is_low_wall(a: Vector2i, b: Vector2i) -> bool:
+	return _low_walls.has(edge_key(a, b))
 
 
 ## Všetky nakreslené steny: kľúč hrany -> jedno z políčok (druhé políčko = kľúč − hodnota).
