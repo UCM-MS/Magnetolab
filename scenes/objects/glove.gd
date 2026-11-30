@@ -37,6 +37,9 @@ const OFF_COLOR: Color = Color(0.3, 0.3, 0.3)
 var is_on: bool = false
 ## Pól, ktorý rukavica vytvára. Q ho prepína aj vo vypnutom stave (predvoľba).
 var pole: Magnetism.Pole = Magnetism.Pole.S
+## Rukavica je v leveli vypnutá natrvalo (A5) – medzerník ani Q ju nezmenia.
+## Nastaví ho level podľa LevelData.glove_disabled.
+var locked: bool = false
 
 
 func toggle() -> void:

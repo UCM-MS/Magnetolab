@@ -31,6 +31,9 @@ var _objects: Dictionary[Vector2i, GridObject] = {}
 var _walls: Dictionary[Vector2i, Vector2i] = {}
 ## Objekty na hranách (dvere, mreže) – kľúč hrany ako pri stenách (edge_key).
 var _edge_objects: Dictionary[Vector2i, EdgeObject] = {}
+## Políčka podlahy, na ktoré hráč nestúpi (stupnica, žliabok, koľajnica) -> uzol, ktorý ich
+## označil (FloorScale). Bedne a predmety na nich ležať a kĺzať sa môžu.
+var _floor_marks: Dictionary[Vector2i, Node2D] = {}
 
 
 ## Načíta miestnosť z TileMapLayer: podlaha a priepasť (príznak „abyss“). Steny sú na
@@ -44,6 +47,7 @@ func setup(layer: TileMapLayer, wall_layer: TileMapLayer = null) -> void:
 	_objects.clear()
 	_walls.clear()
 	_edge_objects.clear()
+	_floor_marks.clear()
 	var solid_count: int = 0
 	for cell: Vector2i in layer.get_used_cells():
 		var data: TileData = layer.get_cell_tile_data(cell)
@@ -174,10 +178,26 @@ func get_edge_objects() -> Array[EdgeObject]:
 
 
 ## Môže hráč prejsť z políčka `from` o krok smerom `direction`?
-## Cieľ musí byť voľná podlaha a medzi políčkami nesmie byť stena.
+## Cieľ musí byť voľná podlaha bez označenia (stupnica, koľajnica) a medzi políčkami
+## nesmie byť stena.
 func can_enter(from: Vector2i, direction: Vector2i) -> bool:
 	var target: Vector2i = from + direction
-	return is_free(target) and not has_wall_between(from, target)
+	return is_free(target) and not _floor_marks.has(target) and not has_wall_between(from, target)
+
+
+# --- Označené políčka podlahy (stupnica, koľajnica) ---
+
+## Označí políčko podlahy: hráč naň nestúpi, objekty áno. Volá FloorScale.place_on_grid.
+func add_floor_mark(cell: Vector2i, mark: Node2D) -> void:
+	if _floor_marks.has(cell):
+		push_error("Políčko %s už označil %s" % [cell, _floor_marks[cell].name])
+		return
+	_floor_marks[cell] = mark
+
+
+## Uzol, ktorý políčko označil (stupnica...), alebo null.
+func get_floor_mark(cell: Vector2i) -> Node2D:
+	return _floor_marks.get(cell)
 
 
 ## Dá sa objekt posunúť z políčka `from` o krok smerom `direction`? Stena medzi nimi ho
@@ -217,12 +237,15 @@ func cell_distance(a: Vector2i, b: Vector2i) -> int:
 ## DOSAH rukavice z `origin` smerom `direction` (najviac `max_distance` políčok) – to ukazuje
 ## zvýraznenie. Zastaví ho len prekážka na hrane (stena, zatvorené dvere / mreža) alebo
 ## prázdno mimo miestnosti. Objekty (magnetické ani nemagnetické) ani priepasť nie.
-func get_reach_cells(origin: Vector2i, direction: Vector2i, max_distance: int) -> Array[Vector2i]:
+## `through_closed_gates` = otázka „čo by bolo, keby bola mreža otvorená“ (stojan na magnet
+## tak zistí, že mu železo zakrýva zatvorená mreža). Pole cez zatvorenú mrežu nikdy nepôsobí.
+func get_reach_cells(origin: Vector2i, direction: Vector2i, max_distance: int,
+		through_closed_gates: bool = false) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	var current: Vector2i = origin
 	for step: int in max_distance:
 		var next: Vector2i = current + direction
-		if _beam_blocked_before(current, next):
+		if _beam_blocked_before(current, next, through_closed_gates):
 			break
 		cells.append(next)
 		current = next
@@ -231,8 +254,9 @@ func get_reach_cells(origin: Vector2i, direction: Vector2i, max_distance: int) -
 
 ## Políčka, kam dosiahne lúč – pôsobenie rukavice: dosah, ale skončí na prvom magnetickom
 ## objekte (jeho políčko sa počíta). Cez priepasť a nemagnetické veci lúč prechádza.
-func get_beam_cells(origin: Vector2i, direction: Vector2i, max_distance: int) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = get_reach_cells(origin, direction, max_distance)
+func get_beam_cells(origin: Vector2i, direction: Vector2i, max_distance: int,
+		through_closed_gates: bool = false) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = get_reach_cells(origin, direction, max_distance, through_closed_gates)
 	for i: int in cells.size():
 		if _beam_stops_at(cells[i]):
 			return cells.slice(0, i + 1)
@@ -241,9 +265,14 @@ func get_beam_cells(origin: Vector2i, direction: Vector2i, max_distance: int) ->
 
 ## Pravidlá lúča na JEDNOM mieste (keď sa bude meniť, čo lúč prepustí, mení sa len tu).
 ## Zastaví lúč niečo na ceste z políčka `from` na susedné `to`? Herné pravidlo:
-## prázdno mimo miestnosti a stena na hrane lúč zastavia.
-func _beam_blocked_before(from: Vector2i, to: Vector2i) -> bool:
-	return not is_open(to) or has_wall_between(from, to)
+## prázdno mimo miestnosti a stena na hrane lúč zastavia. Zatvorenú mrežu preskočí len
+## otázka „čo by bolo, keby bola otvorená“ (`through_closed_gates`).
+func _beam_blocked_before(from: Vector2i, to: Vector2i, through_closed_gates: bool = false) -> bool:
+	if not is_open(to):
+		return true
+	if through_closed_gates and get_edge_object(from, to) is Gate:
+		return false
+	return has_wall_between(from, to)
 
 
 ## Skončí lúč na políčku `cell`? Fyzika: magnetické pole prechádza cez nemagnetické veci
@@ -257,8 +286,10 @@ func _beam_stops_at(cell: Vector2i) -> bool:
 ## Prvý MAGNETICKÝ objekt v rade od `origin` smerom `direction`, najviac `max_distance`
 ## políčok ďaleko (samotné `origin` sa nepočíta). Nemagnetické veci po ceste preskočí.
 ## Ak lúč zastaví stena alebo magnetický objekt nenájde, vráti null.
-func find_first_magnetic_object(origin: Vector2i, direction: Vector2i, max_distance: int) -> GridObject:
-	var cells: Array[Vector2i] = get_beam_cells(origin, direction, max_distance)
+## `through_closed_gates` pozri get_reach_cells.
+func find_first_magnetic_object(origin: Vector2i, direction: Vector2i, max_distance: int,
+		through_closed_gates: bool = false) -> GridObject:
+	var cells: Array[Vector2i] = get_beam_cells(origin, direction, max_distance, through_closed_gates)
 	if cells.is_empty():
 		return null
 	var last: GridObject = _objects.get(cells.back())

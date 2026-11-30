@@ -92,6 +92,11 @@ func slide_until_blocked(direction: Vector2i, max_steps: int) -> int:
 	return distance
 
 
+## Práve sa objekt posúva (animácia posunu ešte beží)?
+func is_sliding() -> bool:
+	return _move_tween != null and _move_tween.is_running()
+
+
 ## Krátke zatrasenie v smere `direction` (smer sily na mriežke): magnet na objekt pôsobí,
 ## ale objekt sa nemôže pohnúť (napr. železo za drevenou bedňou). Len vzhľad – políčko
 ## sa nemení. Počas posunu sa netrasie (posun by sa pokazil).

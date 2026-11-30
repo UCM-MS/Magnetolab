@@ -36,3 +36,31 @@ enum GuessCheck {
 @export var out_of_range_dialog: DialogData
 ## Kartička „Čo si zistil“ po otvorení dverí – len zhrnutie, bez hodnotenia tipu.
 @export var info_card: DialogPage
+
+@export_group("Magnety na stojanoch (A5)")
+## Rukavica je v leveli vypnutá: medzerník ani Q ju nezapnú (Kubo ju má na ruke ďalej).
+@export var glove_disabled: bool = false
+## Hláška pri prvom pokuse zapnúť vypnutú rukavicu (A5: a5_glove_off). Prázdne = bez hlášky.
+@export var glove_disabled_dialog: DialogData
+## Otázka (odhad) pri prvom zdvihnutí predmetu `pickup_question_item` (A5: sponka -> a5_question).
+@export var pickup_question_item: ItemData
+@export var pickup_question_dialog: DialogData
+## Reakcie stojanov po položení magnetu (každá len prvýkrát):
+## železo v dosahu drží iný magnet (a5_held),
+@export var magnet_held_dialog: DialogData
+## v rade je zatvorená mreža a za ňou železo v dosahu (a5_gate_closed),
+@export var magnet_gate_blocked_dialog: DialogData
+## v rade je železo, ale ďalej, než magnet dosiahne (a5_too_far).
+@export var magnet_too_far_dialog: DialogData
+## Meranie sponkou: prvé „nepritiahol“ (a5_clip_stays) a prvé „pritiahol“ (a5_clip_pulled).
+@export var clip_stays_dialog: DialogData
+@export var clip_pulled_dialog: DialogData
+## Dialóg, keď sa zapíše výsledok magnetu (A5: Megamagnet -> a5_measure_big, Drobec -> a5_measure_small).
+@export var measured_dialogs: Dictionary[MagnetData, DialogData] = {}
+## Otázka záveru, keď sú zmerané všetky magnety (a5_conclusion). Správnu možnosť určuje
+## `correct_option` jej strany s otázkou.
+@export var conclusion_dialog: DialogData
+## Správna odpoveď (a5_conclusion_ok, otvorí sa mreža tabule) / zlá (a5_conclusion_wrong,
+## otázka sa dá zopakovať klávesom E pri tabuli).
+@export var conclusion_ok_dialog: DialogData
+@export var conclusion_wrong_dialog: DialogData

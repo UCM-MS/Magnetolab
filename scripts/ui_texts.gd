@@ -6,3 +6,5 @@ extends Resource
 @export var heavy_box: DialogData
 ## Kubo chce otvoriť dvere bez kľúča.
 @export var locked_door: DialogData
+## Kubo chce položiť sponku na stupnicu so zapnutou rukavicou (ukáže sa vždy).
+@export var clip_glove_on: DialogData
