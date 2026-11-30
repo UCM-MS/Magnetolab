@@ -18,13 +18,14 @@
 [ext_resource type="TileSet" path="res://resources/wall_edges_tileset.tres" id="16_wall_edges"]
 [ext_resource type="PackedScene" path="res://scenes/objects/magnet_stand.tscn" id="17_stand"]
 [ext_resource type="PackedScene" path="res://scenes/objects/floor_scale.tscn" id="18_scale"]
-[ext_resource type="PackedScene" path="res://scenes/objects/lock_bolt.tscn" id="19_bolt"]
 [ext_resource type="PackedScene" path="res://scenes/objects/results_board.tscn" id="20_board"]
 [ext_resource type="Resource" path="res://resources/magnets/megamagnet.tres" id="21_mega"]
 [ext_resource type="Resource" path="res://resources/magnets/drobec.tres" id="22_drobec"]
 [ext_resource type="Resource" path="res://resources/items/iron_clip.tres" id="23_clip"]
 [ext_resource type="Script" path="res://scripts/magnet_data.gd" id="24_mdata"]
 [ext_resource type="Resource" path="res://resources/level_a5/dialog_stands.tres" id="25_stands"]
+[ext_resource type="Resource" path="res://resources/level_a5/dialog_hints.tres" id="26_hints"]
+[ext_resource type="Resource" path="res://resources/level_a5/dialog_box_held.tres" id="27_box_held"]
 
 [node name="LevelA5" type="Node2D" node_paths=PackedStringArray("room_layer", "wall_layer", "player", "hud")]
 script = ExtResource("1_level")
@@ -67,6 +68,10 @@ allows_clip = false
 position = Vector2(256, 320)
 gate = NodePath("../Objects/GateKey")
 
+[node name="LockPlate" parent="." node_paths=PackedStringArray("gate") instance=ExtResource("7_plate")]
+position = Vector2(288, 272)
+gate = NodePath("../Objects/GateLock")
+
 [node name="Objects" type="Node2D" parent="."]
 y_sort_enabled = true
 
@@ -76,6 +81,11 @@ position = Vector2(-64, 192)
 [node name="Sign" parent="Objects" instance=ExtResource("11_sign")]
 position = Vector2(0, 224)
 dialog = ExtResource("15_sign_text")
+
+[node name="HintSign" parent="Objects" instance=ExtResource("11_sign")]
+position = Vector2(160, 208)
+dialog = ExtResource("26_hints")
+reveal_one_by_one = true
 
 [node name="ResultsBoard" parent="Objects" node_paths=PackedStringArray("gate") instance=ExtResource("20_board")]
 position = Vector2(32, 144)
@@ -106,10 +116,9 @@ data = ExtResource("23_clip")
 [node name="IronBox" parent="Objects" instance=ExtResource("4_box")]
 position = Vector2(224, 272)
 
-[node name="LockBolt" parent="Objects" node_paths=PackedStringArray("stand", "gate") instance=ExtResource("19_bolt")]
+[node name="LockCube" parent="Objects" instance=ExtResource("4_box")]
 position = Vector2(256, 288)
-stand = NodePath("../StandL")
-gate = NodePath("../GateLock")
+is_small = true
 
 [node name="GateMain" parent="Objects" instance=ExtResource("8_gate")]
 position = Vector2(128, 224)
@@ -138,6 +147,11 @@ dialog = ExtResource("14_intro")
 [node name="StandsZone" parent="Triggers" instance=ExtResource("12_trigger")]
 position = Vector2(128, 224)
 dialog = ExtResource("25_stands")
+
+[node name="BoxHeldZone" parent="Triggers" node_paths=PackedStringArray("target") instance=ExtResource("12_trigger")]
+position = Vector2(192, 288)
+dialog = ExtResource("27_box_held")
+target = NodePath("../../Objects/IronBox")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(144, 200)

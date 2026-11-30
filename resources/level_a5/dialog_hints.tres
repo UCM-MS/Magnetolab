@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DialogData" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialog_data.gd" id="1_dialog"]
+[ext_resource type="Script" path="res://scripts/dialog_page.gd" id="2_page"]
+
+[sub_resource type="Resource" id="Resource_p0"]
+script = ExtResource("2_page")
+title = "Nápoveda 1"
+text = "[Bedňa musí byť v rade so stojanom, ktorý ju má potiahnuť. Začni stojanom pod bedňou.]"
+
+[sub_resource type="Resource" id="Resource_p1"]
+script = ExtResource("2_page")
+title = "Nápoveda 2"
+text = "[Magnet drží, čoho sa dotýka. Keď má bedňu potiahnuť iný stojan, magnet pri bedni zober.]"
+
+[sub_resource type="Resource" id="Resource_p2"]
+script = ExtResource("2_page")
+title = "Nápoveda 3"
+text = "[Cez zatvorenú mrežu pole neprejde. Mrežu otvorí kocka na tlačidle v žliabku.]"
+
+[sub_resource type="Resource" id="Resource_p3"]
+script = ExtResource("2_page")
+title = "Nápoveda 4"
+text = "[Bedňu cez mrežu potiahne len magnet, ktorý dosiahne na 3 políčka. Ktorý to je? Pozri sa na tabuľu výsledkov.]"
+
+[resource]
+script = ExtResource("1_dialog")
+pages = Array[ExtResource("2_page")]([SubResource("Resource_p0"), SubResource("Resource_p1"), SubResource("Resource_p2"), SubResource("Resource_p3")])

@@ -21,7 +21,7 @@ options = PackedStringArray("Megamagnet, veď je väčší", "Drobec", "Sú rovn
 
 [sub_resource type="Resource" id="Resource_p3"]
 script = ExtResource("2_page")
-text = "[To je tvoj odhad. Teraz ho poďme overiť.]"
+text = "[To je tvoj odhad. Overíme ho pokusom. Na zemi leží železná sponka – zdvihni ju klávesom E.]"
 mood = 1
 
 [resource]

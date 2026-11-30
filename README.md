@@ -51,8 +51,9 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
 - **Magnety na stojanoch** (pre A5) – prenosné magnety Megamagnet (dosah 2) a Drobec (dosah 4) a stojany:
   E = položiť / zobrať / vymeniť magnet, Kubo unesie jeden. Magnet na stojane ťahá železo hneď, ako ho Kubo
   položí; železo, ktoré sa dotýka magnetu, pri ňom ostane. **Stupnice** so železnou **sponkou** na meranie
-  dosahu, **tabuľa výsledkov** (zápis po nájdení hranice, otázka záveru otvorí mrežu), **zámok so závorou**
-  (magnet na stojane odtiahne závoru a mreža sa otvorí), **koľajnica**. Level môže mať rukavicu vypnutú.
+  dosahu, **tabuľa výsledkov** (zápis po nájdení hranice, otázka záveru otvorí mrežu), **zámok**
+  (magnet na stojane pritiahne kocku na tlačidlo v žliabku a mreža sa otvorí; v test_room aj závora
+  s pružinou), **koľajnica**, **tabuľa s nápovedami** (každé E o jednu nápovedu viac). Level môže mať rukavicu vypnutú.
   Všetko sa dá vyskúšať v pravej časti `test_room`.
 - **Malé predmety** (kľúč, drevená kocka, plastová fľaša) – železné preletia k hráčovi do **inventára (6 slotov)**.
 - **Priepasť** – nedá sa na ňu vstúpiť, lúč rukavice cez ňu prejde.
@@ -61,7 +62,9 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
 - **HUD** s panelom inventára.
 - **Level A1 „Železo alebo nie?“** – celý bádateľský postup (otázka, spätná väzba po pokuse, kartička po otvorení dverí).
 - **Level A5 „Ktorý magnet je silnejší?“** – meranie Megamagnetu a Drobca sponkou na stupniciach, tabuľa výsledkov
-  s otázkou záveru, zámok so závorou a tlačidlo; rukavica je vypnutá. Texty dialógov sú dočasné.
+  s otázkou záveru, zámok s kockou a tlačidlom v žliabku, tabuľa Nápoveda; rukavica je vypnutá.
+  Magnetón vedie dieťa krok za krokom (ako merať, kam položiť sponku, prečo magnet bedňu drží).
+  Texty dialógov sú dočasné.
 - **R** = reštart miestnosti, **Esc** = späť do hlavného menu.
 - **Hlavné menu** – Pokračovať, Hrať (spustí A1), Výber miestnosti, Nastavenia, Autori, Ukončiť; ovláda sa myšou aj klávesnicou.
 - **Ukladanie** (`SaveManager`) – postup a nastavenia v `user://save.cfg`. Po dokončení A1 sa odomkne A2.
@@ -248,7 +251,7 @@ Obvod miestnosti sa nekreslí (dopočíta sa z podlahy) – značky len pre **pr
      hore (kláves W),
    - 3. (obe čiary) = **roh** – obe hrany naraz,
    - 4.–6. (prerušovaná čiara) = to isté pre **nízku priečku** – vysoká ako predný lem (8 px),
-     nezakryje, čo je za ňou (v A5 žliabok so závorou). **Nízka priečka sa správa ako stena**
+     nezakryje, čo je za ňou (v A5 žliabok s kockou a tlačidlom). **Nízka priečka sa správa ako stena**
      (Kubo, bedne ani pole magnetu cez ňu neprejdú), preto ju dávaj len tam, kde cez ňu nemá
      nič viditeľne prechádzať – inak by hráč čakal, že ju prekročí.
 3. Hore v paneli zvoľ nástroj **Paint** (ceruzka, kláves D) a klikni na políčko.
@@ -362,8 +365,8 @@ až bude jasná mechanika.
 | **Ikony magnetov v inventári** – Megamagnet a Drobec (musia sa dať rozlíšiť) | `item_magnet_mega.png`, `item_magnet_drobec.png` | 32 × 32 | `art/items/` | áno, `sablony/predmet_32x32.png` | A5 |
 | **Sponka** (železná) – na zemi aj v inventári | `item_paperclip.png` | 32 × 32, kotva (16, 28) | `art/items/` | áno, `sablony/predmet_32x32.png` | A5 |
 | **Stupnica** – políčko na podlahe, čísla 1–5 dopisuje hra (nechajte stred voľný) | `scale_tile.png` | 64 × 32, kotva (32, 16) | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A5 |
-| **Žliabok zámku** – tmavé políčko, po ktorom sa posúva závora (čísla 1–2 dopisuje hra) | `groove_tile.png` | 64 × 32, kotva (32, 16) | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A5 |
-| **Závora** (železná, leží v žliabku) | `lock_bolt.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A5 |
+| **Žliabok zámku** – tmavé políčko, po ktorom sa posúva kocka (čísla 1–2 dopisuje hra; na čísle 1 leží tlačidlo – číslo musí byť vidieť aj s ním) | `groove_tile.png` | 64 × 32, kotva (32, 16) | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A5 |
+| **Závora** (železná, leží v žliabku) – len test_room, v A5 ju nahradila malá železná kocka (`cube_iron.png`) | `lock_bolt.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | test_room |
 | **Koľajnica** – políčko, po ktorom prejde len bedňa; 2 smery („/“ a „\“) | `rail_slash.png`, `rail_backslash.png` | 64 × 32, kotva (32, 16) | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A5 |
 | **Tabuľa výsledkov** – nápisy „Megamagnet: ?“ / „Drobec: 2“ píše hra (voľná plocha asi 80 × 30 px) | `results_board.png` | 96 × 64, kotva (48, 48) | `art/objects/` | nie (širšia ako `sablony/objekt_64x64.png`) | A5 |
 | **Kompas** – predmet a jeho ukazovateľ | `item_compass.png`, ďalšie upresní sa | 32 × 32, kotva (16, 28) (predmet) | `art/items/` | áno, `sablony/predmet_32x32.png` | A6 |
