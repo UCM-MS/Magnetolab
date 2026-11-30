@@ -42,12 +42,21 @@ var _key_pull_pending: bool = false
 var _key_pulled_seen: bool = false
 ## Dialóg „príliš ďaleko“ (objekt tesne za dosahom rukavice) sa ukáže len raz.
 var _out_of_range_seen: bool = false
+## Dialógy, ktoré sa ukážu len prvýkrát a už sa ukázali (A5: reakcie stojanov, meranie...).
+var _shown_once: Array[DialogData] = []
+## Tabuľa výsledkov merania (A5), ak ju level má.
+var _results_board: ResultsBoard
+## Kubo už správne odpovedal na otázku záveru (E pri tabuli potom len ukáže výsledky).
+var _conclusion_solved: bool = false
 
 
 func _ready() -> void:
 	_add_glove_highlight()
 	_connect_signals()
+	player.glove.locked = level_data.glove_disabled
 	GridManager.setup(room_layer, wall_layer)
+	# Stupnice označia svoje políčka skôr, než sa magnety prvýkrát pozrú do radov.
+	get_tree().call_group(FloorScale.GROUP, "place_on_grid")
 	# Objekty na hranách pred kreslením stien – RoomWalls na ich hranách stenu vynechá.
 	get_tree().call_group(EdgeObject.GROUP, "place_on_grid")
 	_add_room_walls()
@@ -90,6 +99,7 @@ func _connect_signals() -> void:
 	player.glove.item_pulled.connect(_on_item_pulled)
 	player.glove.acted_through_material.connect(_on_acted_through_material)
 	player.glove.target_out_of_range.connect(_on_target_out_of_range)
+	player.glove_locked_attempt.connect(_on_glove_locked_attempt)
 	hud.menu_requested.connect(_return_to_menu)
 	hud.dialog_box.question_answered.connect(_on_question_answered)
 	for source: Node in get_tree().get_nodes_in_group(DIALOG_SOURCES_GROUP):
@@ -101,6 +111,9 @@ func _connect_signals() -> void:
 			node.opened.connect(_on_door_opened)
 		elif node is Gate:
 			node.closed.connect(_on_gate_closed)
+			# Otvorená / zatvorená mreža mení, kam magnety dosiahnu – hneď sa pozrú znova.
+			node.opened.connect(_refresh_magnets)
+			node.closed.connect(_refresh_magnets)
 	# Tlačidlo na podlahe -> mreža: stlačenie ju otvorí, pustenie zatvorí.
 	for node: Node in get_tree().get_nodes_in_group(PressurePlate.GROUP):
 		var plate: PressurePlate = node as PressurePlate
@@ -110,6 +123,42 @@ func _connect_signals() -> void:
 		plate.pressed.connect(plate.gate.open)
 		plate.pressed.connect(_on_plate_pressed.bind(plate))
 		plate.released.connect(plate.gate.close)
+	_connect_magnet_stands()
+
+
+## A5: stojany na magnety, stupnice, zámky so závorou a tabuľa výsledkov.
+func _connect_magnet_stands() -> void:
+	for node: Node in get_tree().get_nodes_in_group(Magnet.MAGNETS_GROUP):
+		var stand: MagnetStand = node as MagnetStand
+		if stand == null:
+			continue
+		stand.iron_held.connect(_show_dialog_once.bind(level_data.magnet_held_dialog).unbind(1))
+		stand.gate_blocked.connect(_show_dialog_once.bind(level_data.magnet_gate_blocked_dialog).unbind(1))
+		stand.iron_too_far.connect(_show_dialog_once.bind(level_data.magnet_too_far_dialog).unbind(1))
+		stand.clip_measured.connect(_on_clip_measured)
+	# Stupnica vie, ku ktorému stojanu patrí – stojan dostane jej políčka na meranie.
+	for node: Node in get_tree().get_nodes_in_group(FloorScale.GROUP):
+		var floor_scale: FloorScale = node as FloorScale
+		if floor_scale.stand == null:
+			continue
+		floor_scale.stand.scales.append(floor_scale)
+		floor_scale.clip_placed.connect(floor_scale.stand.on_clip_placed)
+	# Závora odtiahnutá zo svojho miesta = mreža otvorená. Magnet zo stojana preč = pružina ju vráti.
+	for node: Node in get_tree().get_nodes_in_group(LockBolt.BOLTS_GROUP):
+		var bolt: LockBolt = node as LockBolt
+		if bolt.gate != null:
+			bolt.pulled_away.connect(bolt.gate.open)
+			bolt.returned_home.connect(bolt.gate.close)
+		if bolt.stand != null:
+			bolt.stand.magnet_taken.connect(bolt.spring_back.unbind(1))
+	for node: Node in get_tree().get_nodes_in_group(ResultsBoard.BOARDS_GROUP):
+		_results_board = node as ResultsBoard
+		_results_board.read_requested.connect(_on_results_board_read)
+
+
+## Všetky magnety sa hneď pozrú do svojich radov (napr. po otvorení mreže).
+func _refresh_magnets() -> void:
+	Magnet.refresh_all(get_tree())
 
 
 func _on_push_blocked(_box: Box) -> void:
@@ -147,13 +196,19 @@ func _on_magnet_side_hit(_box: Box) -> void:
 
 
 ## Odhad z bádateľského postupu: zapamätáme si, čo hráč tipoval.
-func _on_question_answered(_page: DialogPage, option_index: int) -> void:
+## Otázka záveru (A5) nie je odhad – tú vyhodnotí _on_conclusion_answered.
+func _on_question_answered(page: DialogPage, option_index: int) -> void:
+	if level_data.conclusion_dialog != null and page in level_data.conclusion_dialog.pages:
+		_on_conclusion_answered(page, option_index)
+		return
 	_guess_option = option_index
 
 
 ## Pokus v A1: prvé pritiahnutie skúmaného predmetu.
 ## Ak predmet pritiahla rukavica a je to kľúč, môže prísť aj dialóg o kľúči (A3).
 func _on_item_added(item: ItemData) -> void:
+	if item == level_data.pickup_question_item:
+		_show_dialog_once(level_data.pickup_question_dialog)
 	var is_check_event: bool = level_data.guess_check == LevelData.GuessCheck.ITEM_PULLED
 	if is_check_event and item == level_data.guess_check_item:
 		_show_guess_feedback()
@@ -244,6 +299,64 @@ func _on_door_opened() -> void:
 		SaveManager.unlock_level(level_data.next_level_id)
 	hud.dialog_box.closed.connect(_return_to_menu, CONNECT_ONE_SHOT)
 	hud.show_dialog(DialogData.from_page(level_data.info_card))
+
+
+## Kubo chce zapnúť rukavicu, ktorá je v leveli vypnutá (len prvýkrát).
+func _on_glove_locked_attempt() -> void:
+	_show_dialog_once(level_data.glove_disabled_dialog)
+
+
+## Ukáže dialóg, ak ešte v tejto miestnosti nebol (prázdny sa preskočí).
+func _show_dialog_once(dialog: DialogData) -> void:
+	var once: DialogData = _once(dialog)
+	if once != null:
+		hud.show_dialog(once)
+
+
+## Vráti dialóg, ak sa ešte neukázal (a zapamätá si ho), inak null.
+func _once(dialog: DialogData) -> DialogData:
+	if dialog == null or dialog in _shown_once:
+		return null
+	_shown_once.append(dialog)
+	return dialog
+
+
+## Meranie sponkou (A5): prvé „nepritiahol“ / „pritiahol“, zápis výsledku na tabuľu
+## (dialóg pre magnet) a keď sú zmerané všetky magnety, hneď otázka záveru.
+## Ak sa sponka k magnetu posúva, dialógy počkajú, kým dobehne.
+func _on_clip_measured(magnet: MagnetData, number: int, pulled: bool, clip: Item) -> void:
+	var dialogs: Array[DialogData] = []
+	dialogs.append(_once(level_data.clip_pulled_dialog if pulled else level_data.clip_stays_dialog))
+	if _results_board != null and _results_board.record(magnet, number, pulled):
+		dialogs.append(_once(level_data.measured_dialogs.get(magnet)))
+		if _results_board.is_complete():
+			dialogs.append(level_data.conclusion_dialog)
+	if clip.is_sliding():
+		await clip.slide_finished
+	for dialog: DialogData in dialogs:
+		if dialog != null:
+			hud.show_dialog(dialog)
+
+
+## E pri tabuli výsledkov: kým nie je záver správne zodpovedaný a všetko je zmerané,
+## zopakuje sa otázka záveru; inak sa ukážu výsledky.
+func _on_results_board_read(board: ResultsBoard) -> void:
+	if board.is_complete() and not _conclusion_solved and level_data.conclusion_dialog != null:
+		hud.show_dialog(level_data.conclusion_dialog)
+	else:
+		hud.show_dialog(board.get_results_dialog())
+
+
+## Správna odpoveď na otázku záveru otvorí mrežu tabule, zlá sa dá skúsiť znova (E pri tabuli).
+func _on_conclusion_answered(page: DialogPage, option_index: int) -> void:
+	if option_index == page.correct_option:
+		_conclusion_solved = true
+		if level_data.conclusion_ok_dialog != null:
+			hud.show_dialog(level_data.conclusion_ok_dialog)
+		if _results_board != null:
+			_results_board.solve()
+	elif level_data.conclusion_wrong_dialog != null:
+		hud.show_dialog(level_data.conclusion_wrong_dialog)
 
 
 ## Scénu meníme až na konci snímku (call_deferred): volá sa to počas spracovania

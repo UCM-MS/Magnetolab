@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/objects/results_board.gd" id="1_board"]
+
+[node name="ResultsBoard" type="Node2D"]
+script = ExtResource("1_board")
+
+[node name="Shadow" type="Polygon2D" parent="."]
+color = Color(0, 0, 0, 0.2)
+polygon = PackedVector2Array(-20, 0, 0, -10, 20, 0, 0, 10)
+
+[node name="PostLeft" type="Polygon2D" parent="."]
+color = Color(0.3, 0.3, 0.33, 1)
+polygon = PackedVector2Array(-16, 4, -13, 4, -13, -20, -16, -20)
+
+[node name="PostRight" type="Polygon2D" parent="."]
+color = Color(0.3, 0.3, 0.33, 1)
+polygon = PackedVector2Array(13, 4, 16, 4, 16, -20, 13, -20)
+
+[node name="Board" type="Polygon2D" parent="."]
+color = Color(0.16, 0.3, 0.22, 1)
+polygon = PackedVector2Array(-40, -18, 40, -18, 40, -48, -40, -48)
+
+[node name="Frame" type="Line2D" parent="Board"]
+points = PackedVector2Array(-40, -18, 40, -18, 40, -48, -40, -48, -40, -18)
+width = 2.0
+default_color = Color(0.55, 0.4, 0.25, 1)
+
+[node name="Text" type="Label" parent="Board"]
+offset_left = -39.0
+offset_top = -47.0
+offset_right = 39.0
+offset_bottom = -19.0
+theme_override_colors/font_color = Color(0.95, 0.95, 0.9, 1)
+theme_override_font_sizes/font_size = 9
+text = "Megamagnet: ?
+Drobec: ?"
+horizontal_alignment = 1
+vertical_alignment = 1

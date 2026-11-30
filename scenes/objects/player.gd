@@ -4,6 +4,8 @@ extends GridObject
 
 ## Hráč sa pokúsil tlačiť bedňu, ktorá sa rukou nepohne (kovová).
 signal push_blocked(box: Box)
+## Hráč chcel zapnúť rukavicu alebo prepnúť pól, ale v leveli je rukavica vypnutá.
+signal glove_locked_attempt
 
 ## Trvanie posunu o jedno políčko (sekundy).
 const STEP_DURATION: float = 0.15
@@ -73,7 +75,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Interakcia s tým, na čo sa hráč pozerá: najprv zatvorený objekt na hrane pred ním
-## (zamknuté dvere, zatvorená mreža), inak objekt na susednom políčku (tabuľa, predmet...).
+## (zamknuté dvere, zatvorená mreža), inak objekt na susednom políčku (tabuľa, predmet...),
+## a ak tam nič nestojí, označené políčko (stupnica – položenie sponky).
 ## Cez stenu ani zatvorenú mrežu sa nedá – tabuľa či predmet za nimi nereaguje.
 ## Otvorené dvere a mreža E nezachytia, takže sa dá zdvihnúť predmet hneď za nimi.
 func interact_ahead() -> void:
@@ -86,14 +89,24 @@ func interact_ahead() -> void:
 	var target: GridObject = GridManager.get_object_at(cell + facing)
 	if target != null:
 		target.interact(self)
+		return
+	var floor_scale: FloorScale = GridManager.get_floor_mark(cell + facing) as FloorScale
+	if floor_scale != null:
+		floor_scale.interact(self)
 
 
 func toggle_glove() -> void:
+	if glove.locked:
+		glove_locked_attempt.emit()
+		return
 	glove.toggle()
 	_use_glove()
 
 
 func switch_glove_pole() -> void:
+	if glove.locked:
+		glove_locked_attempt.emit()
+		return
 	glove.switch_pole()
 	_use_glove()
 

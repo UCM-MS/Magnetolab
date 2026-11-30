@@ -48,7 +48,12 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
   a J na opačnej: rozhoduje pól otočený ku Kubovi (opačný priťahuje, rovnaký odpudzuje),
   zboku nepôsobí. Dosah 4 políčka,
   políčka v dosahu sa po zapnutí jemne zvýraznia.
-- **Magnet na podlahe** s nastaviteľným dosahom (pripravený pre A5).
+- **Magnety na stojanoch** (pre A5) – prenosné magnety Megamagnet (dosah 2) a Drobec (dosah 4) a stojany:
+  E = položiť / zobrať / vymeniť magnet, Kubo unesie jeden. Magnet na stojane ťahá železo hneď, ako ho Kubo
+  položí; železo, ktoré sa dotýka magnetu, pri ňom ostane. **Stupnice** so železnou **sponkou** na meranie
+  dosahu, **tabuľa výsledkov** (zápis po nájdení hranice, otázka záveru otvorí mrežu), **zámok so závorou**
+  (magnet na stojane odtiahne závoru a mreža sa otvorí), **koľajnica**. Level môže mať rukavicu vypnutú.
+  Všetko sa dá vyskúšať v pravej časti `test_room`.
 - **Malé predmety** (kľúč, drevená kocka, plastová fľaša) – železné preletia k hráčovi do **inventára (6 slotov)**.
 - **Priepasť** – nedá sa na ňu vstúpiť, lúč rukavice cez ňu prejde.
 - **Dvere s kľúčom** (E), **tabuľa** (E), **spúšťacie oblasti** (dialóg pri vstupe).
@@ -62,12 +67,12 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
 - Grafika je zatiaľ **dočasná** (farebné tvary a placeholdery v `art/placeholders/`).
 
 ### 🔧 Robí sa
-- [DOPLNIŤ – čo sa práve robí, napr. podľa GitHub Issues]
+- Level A5 „Ktorý magnet je silnejší?“ – mechaniky sú hotové, miestnosť sa stavia.
 
 ### 📋 Ďalej
 1. **MVP:** miestnosti A2–A6 – A2 „Prekvapivé kovy“, A3 „Dva magnety“, A4 „Kam až siaha magnet?“,
    A5 „Ktorý magnet je silnejší?“, A6 „Tmavá miestnosť s kompasom“; držanie pritiahnutej bedne rukavicou,
-   tlačidlá na podlahe, kompas, železné piliny, stupnica a železná sponka na meranie dosahu magnetu, pauza,
+   tlačidlá na podlahe, kompas, železné piliny, pauza,
    finálna grafika a zvuky, export do `.exe`.
 2. **Záverečný test** – otázka ku každému bodu výkonového štandardu (overenie učenia), úvodná a záverečná scéna,
    testovanie s deťmi.
@@ -345,9 +350,16 @@ až bude jasná mechanika.
 | **Obrazovka na stene s Magnetónom** – podľa príbehu hovorí z obrazoviek na stenách | `wall_screen.png` | upresní sa (bude v zadnej stene podobne ako dvere) | `art/objects/` | nie | všetky |
 | **Magnetický kotúč** | `magnet_disc.png` | upresní sa (asi 32 × 32) | `art/objects/` | nie | A3 |
 | **Železné piliny** – ukazujú magnetické pole na podlahe | `iron_filings.png` (prípadne viac hustôt) | 64 × 32, kotva (32, 16) | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A4 |
-| **Magnet na podlahe** (pevne pripevnený, nehýbe sa) – dnes polygóny | `magnet.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A5 |
-| **Sponka** (železná) | `item_paperclip.png` | 32 × 32, kotva (16, 28) | `art/items/` | áno, `sablony/predmet_32x32.png` | A5 |
-| **Stupnica** na meranie dosahu magnetu | upresní sa | upresní sa (asi dlaždice 64 × 32 s dielikmi) | `art/objects/` | nie | A5 |
+| **Stojan na magnet** – prázdny (magnet sa kreslí zvlášť navrch) | `magnet_stand.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A5 |
+| **Megamagnet** – veľký magnet ležiaci na stojane, polovica S červená, polovica J modrá + písmená | `magnet_mega.png` | 64 × 64, kotva (32, 48); kreslite ho vo výške vrchu stojana | `art/objects/` | áno, `sablony/objekt_64x64.png` | A5 |
+| **Drobec** – malý magnet na stojane, rovnaké farby ako Megamagnet, len menší (asi 60 %) | `magnet_drobec.png` | 64 × 64, kotva (32, 48); vo výške vrchu stojana | `art/objects/` | áno, `sablony/objekt_64x64.png` | A5 |
+| **Ikony magnetov v inventári** – Megamagnet a Drobec (musia sa dať rozlíšiť) | `item_magnet_mega.png`, `item_magnet_drobec.png` | 32 × 32 | `art/items/` | áno, `sablony/predmet_32x32.png` | A5 |
+| **Sponka** (železná) – na zemi aj v inventári | `item_paperclip.png` | 32 × 32, kotva (16, 28) | `art/items/` | áno, `sablony/predmet_32x32.png` | A5 |
+| **Stupnica** – políčko na podlahe, čísla 1–5 dopisuje hra (nechajte stred voľný) | `scale_tile.png` | 64 × 32, kotva (32, 16) | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A5 |
+| **Žliabok zámku** – tmavé políčko, po ktorom sa posúva závora (čísla 1–2 dopisuje hra) | `groove_tile.png` | 64 × 32, kotva (32, 16) | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A5 |
+| **Závora** (železná, leží v žliabku) | `lock_bolt.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A5 |
+| **Koľajnica** – políčko, po ktorom prejde len bedňa; 2 smery („/“ a „\“) | `rail_slash.png`, `rail_backslash.png` | 64 × 32, kotva (32, 16) | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A5 |
+| **Tabuľa výsledkov** – nápisy „Megamagnet: ?“ / „Drobec: 2“ píše hra (voľná plocha asi 80 × 30 px) | `results_board.png` | 96 × 64, kotva (48, 48) | `art/objects/` | nie (širšia ako `sablony/objekt_64x64.png`) | A5 |
 | **Kompas** – predmet a jeho ukazovateľ | `item_compass.png`, ďalšie upresní sa | 32 × 32, kotva (16, 28) (predmet) | `art/items/` | áno, `sablony/predmet_32x32.png` | A6 |
 
 #### 3. UI a ostatné
