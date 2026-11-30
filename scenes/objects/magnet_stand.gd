@@ -20,8 +20,11 @@ signal magnet_taken(magnet: MagnetData)
 signal iron_held(target: GridObject)
 ## v rade je zatvorená mreža a za ňou železo, na ktoré by inak dosiahol,
 signal gate_blocked(target: GridObject)
-## v rade je železo bez steny a mreže medzi nimi, ale ďalej, ako magnet dosiahne.
+## v rade je železo bez steny a mreže medzi nimi, ale ďalej, ako magnet dosiahne,
 signal iron_too_far(target: GridObject)
+## v žiadnom smere nie je v rade nič železné – ani v dosahu, ani za mrežou, ani ďalej
+## (len stojan bez stupnice, pri meraní by to rušilo).
+signal nothing_in_line
 ## Meranie: sponka leží na stupnici stojana na čísle `number` a magnet ju pritiahol
 ## (`pulled`) alebo ostala ležať. `clip` je sponka (level podľa nej počká, kým dobehne).
 signal clip_measured(magnet: MagnetData, number: int, pulled: bool, clip: Item)
@@ -140,6 +143,16 @@ func _report_reactions() -> void:
 		var far: GridObject = GridManager.find_first_magnetic_object(cell, direction, FAR_SEARCH_DISTANCE)
 		if is_plain_iron(far) and not _is_clip_on_own_scale(far):
 			iron_too_far.emit(far)
+	if scales.is_empty() and not _has_iron_in_line():
+		nothing_in_line.emit()
+
+
+## Je v niektorom smere v rade železo (v akejkoľvek vzdialenosti, aj za zatvorenou mrežou)?
+func _has_iron_in_line() -> bool:
+	for direction: Vector2i in DIRECTIONS:
+		if is_plain_iron(GridManager.find_first_magnetic_object(cell, direction, FAR_SEARCH_DISTANCE, true)):
+			return true
+	return false
 
 
 func _is_clip_on_own_scale(target: GridObject) -> bool:

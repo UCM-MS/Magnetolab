@@ -21,6 +21,9 @@ enum GuessCheck {
 @export var guess_check_item: ItemData
 ## Spätná väzba podľa odpovede na otázku: index = číslo zvolenej možnosti (od 0).
 @export var guess_feedback: Array[DialogPage] = []
+## Dialóg hneď po spätnej väzbe, nech hráč odpovedal hocičo (A5: a5_how_to_measure –
+## ako merať). Prázdne = nič.
+@export var guess_feedback_after: DialogData
 ## Reakcie Magnetóna, keď rukavica zasiahne nemagnetický materiál (materiál -> dialóg).
 ## Každá sa v miestnosti ukáže len prvýkrát. Materiál bez textu = bez reakcie.
 @export var material_reactions: Dictionary[Magnetism.MaterialType, DialogData] = {}
@@ -51,11 +54,16 @@ enum GuessCheck {
 @export var magnet_held_dialog: DialogData
 ## v rade je zatvorená mreža a za ňou železo v dosahu (a5_gate_closed),
 @export var magnet_gate_blocked_dialog: DialogData
-## v rade je železo, ale ďalej, než magnet dosiahne (a5_too_far).
+## v rade je železo, ale ďalej, než magnet dosiahne (a5_too_far),
 @export var magnet_too_far_dialog: DialogData
+## stojan bez stupnice nemá v žiadnom smere v rade nič železné (a5_nothing_in_line).
+@export var magnet_nothing_in_line_dialog: DialogData
 ## Meranie sponkou: prvé „nepritiahol“ (a5_clip_stays) a prvé „pritiahol“ (a5_clip_pulled).
 @export var clip_stays_dialog: DialogData
 @export var clip_pulled_dialog: DialogData
+## Magnet sponku pritiahol, ale hranica ešte nie je nájdená – skús číslo o jedno ďalej
+## (a5_clip_pulled_go_further). Len prvýkrát; ak sa výsledok práve zapísal, nepríde.
+@export var clip_pulled_go_further_dialog: DialogData
 ## Dialóg, keď sa zapíše výsledok magnetu (A5: Megamagnet -> a5_measure_big, Drobec -> a5_measure_small).
 @export var measured_dialogs: Dictionary[MagnetData, DialogData] = {}
 ## Otázka záveru, keď sú zmerané všetky magnety (a5_conclusion). Správnu možnosť určuje

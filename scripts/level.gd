@@ -57,6 +57,7 @@ func _ready() -> void:
 	GridManager.setup(room_layer, wall_layer)
 	# Stupnice označia svoje políčka skôr, než sa magnety prvýkrát pozrú do radov.
 	get_tree().call_group(FloorScale.GROUP, "place_on_grid")
+	get_tree().call_group(FloorScale.GROUP, "add_numbers", player.get_parent())
 	# Objekty na hranách pred kreslením stien – RoomWalls na ich hranách stenu vynechá.
 	get_tree().call_group(EdgeObject.GROUP, "place_on_grid")
 	_add_room_walls()
@@ -135,6 +136,7 @@ func _connect_magnet_stands() -> void:
 		stand.iron_held.connect(_show_dialog_once.bind(level_data.magnet_held_dialog).unbind(1))
 		stand.gate_blocked.connect(_show_dialog_once.bind(level_data.magnet_gate_blocked_dialog).unbind(1))
 		stand.iron_too_far.connect(_show_dialog_once.bind(level_data.magnet_too_far_dialog).unbind(1))
+		stand.nothing_in_line.connect(_show_dialog_once.bind(level_data.magnet_nothing_in_line_dialog))
 		stand.clip_measured.connect(_on_clip_measured)
 	# Stupnica vie, ku ktorému stojanu patrí – stojan dostane jej políčka na meranie.
 	for node: Node in get_tree().get_nodes_in_group(FloorScale.GROUP):
@@ -286,6 +288,8 @@ func _show_guess_feedback() -> void:
 		return
 	_guess_checked = true
 	hud.show_dialog(DialogData.from_page(level_data.guess_feedback[_guess_option]))
+	if level_data.guess_feedback_after != null:
+		hud.show_dialog(level_data.guess_feedback_after)
 
 
 ## Prvé zatvorenie mreže: Magnetón vysvetlí, prečo sa zavrela (bez prezradenia riešenia).
@@ -328,11 +332,19 @@ func _once(dialog: DialogData) -> DialogData:
 
 ## Meranie sponkou (A5): prvé „nepritiahol“ / „pritiahol“, zápis výsledku na tabuľu
 ## (dialóg pre magnet) a keď sú zmerané všetky magnety, hneď otázka záveru.
+## Kým hranica nie je nájdená, Magnetón radí, kam sponku položiť: „ostala“ = o číslo bližšie,
+## „pritiahol“ = skús o číslo ďalej. Keď sa výsledok práve zapísal, rada by bola zbytočná.
 ## Ak sa sponka k magnetu posúva, dialógy počkajú, kým dobehne.
 func _on_clip_measured(magnet: MagnetData, number: int, pulled: bool, clip: Item) -> void:
+	var recorded: bool = _results_board != null and _results_board.record(magnet, number, pulled)
 	var dialogs: Array[DialogData] = []
-	dialogs.append(_once(level_data.clip_pulled_dialog if pulled else level_data.clip_stays_dialog))
-	if _results_board != null and _results_board.record(magnet, number, pulled):
+	if pulled:
+		dialogs.append(_once(level_data.clip_pulled_dialog))
+		if not recorded:
+			dialogs.append(_once(level_data.clip_pulled_go_further_dialog))
+	elif not recorded:
+		dialogs.append(_once(level_data.clip_stays_dialog))
+	if recorded:
 		dialogs.append(_once(level_data.measured_dialogs.get(magnet)))
 		if _results_board.is_complete():
 			dialogs.append(level_data.conclusion_dialog)

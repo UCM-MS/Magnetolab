@@ -28,6 +28,9 @@ const RAIL_LINE_WIDTH: float = 2.0
 const NUMBER_FONT_SIZE: int = 10
 const NUMBER_COLOR: Color = Color(0.15, 0.12, 0.1)
 const GROOVE_NUMBER_COLOR: Color = Color(0.9, 0.88, 0.8)
+## Čísla stoja v uzle s Y Sort o kúsok nad stredom políčka (px): kreslia sa nad podlahou
+## aj nad tlačidlom na stupnici, ale pod predmetom na tom istom políčku a pod stenou pred ním.
+const NUMBER_SORT_OFFSET: float = -1.0
 
 ## Políčka v poradí od stojana (relatívne k políčku uzla, (0, 0) = políčko uzla = číslo 1).
 @export var cells: Array[Vector2i] = [Vector2i.ZERO]
@@ -63,6 +66,21 @@ func get_cell(index: int) -> Vector2i:
 	return _origin + cells[index]
 
 
+## Čísla 1, 2, 3... ako samostatné uzly v uzle s Y Sort (kde sú objekty a steny). Keby sa
+## kreslili s dlaždicami stupnice, zakrylo by ich tlačidlo na stupnici (A5: tlačidlo zámku
+## na čísle 1 žliabku). Volá level po place_on_grid.
+func add_numbers(y_sort_parent: Node2D) -> void:
+	if not show_numbers:
+		return
+	for i: int in cells.size():
+		var number := Node2D.new()
+		number.name = "%sNumber%d" % [name, i + 1]
+		y_sort_parent.add_child(number)
+		number.global_position = GridManager.cell_to_world(get_cell(i)) + Vector2(0.0, NUMBER_SORT_OFFSET)
+		number.draw.connect(_draw_number.bind(number, i + 1))
+		number.queue_redraw()
+
+
 ## Index políčka, na ktorom leží sponka, alebo -1.
 func find_clip_index() -> int:
 	for i: int in cells.size():
@@ -94,7 +112,6 @@ func interact(player: Player) -> void:
 
 func _draw() -> void:
 	var half: Vector2 = Vector2(GridManager.get_tile_size()) * 0.5 * CELL_INSET
-	var font: Font = ThemeDB.fallback_font
 	for i: int in cells.size():
 		var center: Vector2 = to_local(GridManager.cell_to_world(get_cell(i)))
 		var diamond := PackedVector2Array([center + Vector2(-half.x, 0), center + Vector2(0, -half.y),
@@ -102,12 +119,16 @@ func _draw() -> void:
 		draw_colored_polygon(diamond, _get_color())
 		if not show_numbers:
 			_draw_rails(center)
-			continue
-		var text: String = str(i + 1)
-		var size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER_FONT_SIZE)
-		var color: Color = NUMBER_COLOR if allows_clip else GROOVE_NUMBER_COLOR
-		draw_string(font, center + Vector2(-size.x * 0.5, size.y * 0.35), text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER_FONT_SIZE, color)
+
+
+## Jedno číslo stupnice v uzle `node` (stojí v strede políčka, posunutý o NUMBER_SORT_OFFSET).
+func _draw_number(node: Node2D, value: int) -> void:
+	var font: Font = ThemeDB.fallback_font
+	var text: String = str(value)
+	var size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER_FONT_SIZE)
+	var color: Color = NUMBER_COLOR if allows_clip else GROOVE_NUMBER_COLOR
+	node.draw_string(font, Vector2(-size.x * 0.5, size.y * 0.35 - NUMBER_SORT_OFFSET), text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER_FONT_SIZE, color)
 
 
 func _get_color() -> Color:
