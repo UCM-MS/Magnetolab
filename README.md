@@ -31,7 +31,7 @@ Chlapec **Kubo** (10 rokov) zaspí pred testom z magnetizmu. V sne sa ocitne v l
 **profesora Magnetóna**. Profesor sa mu prihovára z obrazoviek na stenách – kladie otázky,
 dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píše test.
 
-**Miro mapa projektu:** [DOPLNIŤ – odkaz na Miro]
+**Miro mapa projektu:** <https://miro.com/app/board/uXjVEZtegoE=/>
 
 ---
 
@@ -89,10 +89,10 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
 
 | Člen | Rola | Na čom robí |
 |---|---|---|
-| Lubo | programátor | [DOPLNIŤ] |
-| Matej | programátor | [DOPLNIŤ] |
-| Katka | grafika | [DOPLNIŤ] |
-| Roberta | grafika | [DOPLNIŤ] |
+| Lubo | programátor | herné mechaniky (mriežka, rukavica, magnety, objekty), levely A1 – A5, export pre Windows, správa repozitára |
+| Matej | programátor, SCRUM master | menu a UI, záverečný test, hudba a dabing profesora Magnetóna, dokumentácia v Notione |
+| Katka | grafika | herná grafika: dlaždice, steny, bedne podľa materiálu, predmety |
+| Roberta | grafika | postavy Kubo a profesor Magnetón a ich animácie, cutscény, UI a logo |
 
 **Úlohy a chyby** evidujeme v **GitHub Issues**: <https://github.com/UCM-MS/Magnetolab/issues>
 
@@ -205,7 +205,7 @@ sú v `main_menu.tscn` (`Background`, `Title`) a ikonu zámku nastavíš v `Lock
    hľadá scénu podľa názvu: `A2` → `scenes/levels/level_a2.tscn`.
 6. Spusti scénu (F6) a skontroluj, či v konzole nie sú chyby.
 
-Po otvorení dverí a zatvorení kartičky sa hráč vráti do menu. Priamy prechod do ďalšej miestnosti zatiaľ neexistuje. [DOPLNIŤ, keď bude hotový]
+Po otvorení dverí a zatvorení kartičky sa hráč vráti do menu. Priamy prechod do ďalšej miestnosti zatiaľ neexistuje (`level.gd` po kartičke otvorí hlavné menu).
 
 ### Steny na hranách
 Stena nie je políčko, ale **hrana medzi dvoma susednými políčkami** (ako v hre The Sims).
@@ -277,9 +277,11 @@ chýba alebo sa má zmeniť ich vzhľad, otvor `tools/build_wall_markers.gd` a d
 ### Štýl a technické pravidlá
 - **Izometria 2:1** – jedna dlaždica podlahy je kosoštvorec **64 × 32 px** (2 px do šírky, 1 px do výšky).
 - **Formát: PNG s priehľadným pozadím** (bez bieleho pozadia okolo predmetu).
-- Pohľad zhora-zboku, rovnaký uhol pre všetky objekty. Svetlo [DOPLNIŤ – odkiaľ, napr. zľava hore].
-- Kresli v skutočnej veľkosti alebo v presnom násobku (2×, 4×) – dohodnúť s programátormi. [DOPLNIŤ]
-- Farebná paleta / štýl (kreslený, pixel art...): [DOPLNIŤ]
+- Pohľad zhora-zboku, rovnaký uhol pre všetky objekty. Svetlo **zľava hore**: vrch objektu najsvetlejší, ľavá stena stredná, pravá najtmavšia.
+- Kreslí sa **4× väčšie** (napr. dlaždica 256 × 128 px, postava 256 × 256 px) a pred exportom sa obrázok zmenší na rozmer pre hru.
+- Štýl: **kreslený 2D**, jednoduché čisté tvary, výrazný tmavý obrys, ploché farby s 2 – 3 odtieňmi, bez textúr.
+- Paleta materiálov a pólov (podrobne v ADD v Notione): drevo `#b9814a`, železo `#5b616c`, hliník `#cfd4da`,
+  meď `#d07a3e`, pól S `#d92b25`, pól J `#2457e6`.
 
 ### Čo treba nakresliť
 
@@ -288,22 +290,22 @@ chýba alebo sa má zmeniť ich vzhľad, otvor `tools/build_wall_markers.gd` a d
 | **Dlaždice podlahy** | 64 × 32 px | kosoštvorec presne na hranu, vzor musí nadväzovať na susedné dlaždice |
 | **Steny, dvere, mreža** | pozri nižšie | stoja na **hrane** medzi políčkami – [vlastné zadanie](#steny-dvere-a-mreža-na-hranách) |
 | **Priepasť** | 64 × 32 px | musí byť jasne odlíšená od podlahy (hráč na ňu nemôže vstúpiť) |
-| **Bedne** | šírka do 64 px, výška [DOPLNIŤ] | stoja na jednom políčku, spodok sedí na kosoštvorci 64 × 32 |
-| **Kubo** | šírka do 64 px, výška [DOPLNIŤ] | 4 diagonálne smery (pozri nižšie) |
+| **Bedne** | 64 × 64 px | stoja na jednom políčku, spodok sedí na kosoštvorci 64 × 32 |
+| **Kubo** | 64 × 64 px, chodidlá na strede políčka | 4 diagonálne smery (pozri nižšie) |
 | **Kľúč a malé predmety** | 32 × 32 px | ten istý obrázok sa použije na zemi aj v inventári |
 | **Portréty Magnetóna** | 128 × 128 px | 3 výrazy: neutral, happy, surprised |
 | **Ikony HUD / inventára** | 32 × 32 px (slot má 40 × 40) | čitateľné aj v malej veľkosti |
-| **Stavy rukavice** | [DOPLNIŤ] | vypnutá, zapnutá S, zapnutá J |
+| **Stavy rukavice** | 32 × 32 px (ikona v HUD) | vypnutá, zapnutá S, zapnutá J |
 
 **Bedne podľa materiálu** – musia sa dať na prvý pohľad rozlíšiť (hráč podľa toho rieši hádanky):
 - drevo (dá sa tlačiť rukou), železo, **magnet** (S na jednej strane, J na opačnej), hliník, meď,
   prípadne plast (v kóde existuje).
 - Póly: dohodnutá farba **S = červená, J = modrá** (tak sú aj v kóde) + písmeno S / J na bedni.
-- Hliník (svetlosivý) a železo (tmavosivé) sa nesmú pliesť – [DOPLNIŤ, čím ich odlíšime].
+- Hliník (svetlosivý `#cfd4da`) a železo (tmavosivé `#5b616c`) sa nesmú pliesť – odlišujú sa farbou z palety.
 
 **Kubo v 4 diagonálnych smeroch** – hráč sa na mriežke hýbe v 4 smeroch, ktoré na obrazovke
 vyzerajú šikmo: hore-vpravo, dole-vpravo, dole-vľavo, hore-vľavo. Každý smer = jeden obrázok
-(neskôr prípadne animácia chôdze – [DOPLNIŤ počet snímok]). Stačí nakresliť 2 smery doprava,
+(animácie státia, chôdze a použitia rukavice pripravuje Roberta). Stačí nakresliť 2 smery doprava,
 smery doľava sa zrkadlia (pozri zoznam nižšie).
 
 **Malé predmety, ktoré už sú v hre:** železný kľúč, drevená kocka, plastová fľaša.
@@ -495,7 +497,12 @@ ale nič v ňom neupravujte.
 ### Zvuky
 - Formát **OGG** (hudba, dlhšie zvuky) alebo **WAV** (krátke efekty).
 - Priečinok `audio/`, pomenovanie tiež `snake_case` (napr. `glove_on.wav`, `door_open.ogg`).
-- Zoznam potrebných zvukov: [DOPLNIŤ]
+- Zoznam potrebných zvukov (nahráva Matej, podrobne v GDD v časti Zvuk):
+  - hudba: hlavné menu, laboratórium, výsledok záverečného testu
+  - efekty: klik v menu a v dialógu, kartička „Čo si zistil“ / správna odpoveď, kroky Kuba,
+    zapnutie a vypnutie rukavice a prepnutie pólu, priťahovanie a odpudzovanie, tlačenie drevenej bedne,
+    náraz bedne, pokus tlačiť ťažkú kovovú bedňu, kľúč a otvorenie dverí, budík
+  - dabing profesora Magnetóna: `audio/voice/`, nahráva sa nástrojom `tools/dubbing/nahravac_dabingu.html`
 
 ---
 
@@ -587,7 +594,7 @@ V Godote pridaj do akejkoľvek scény uzol **NinePatchRect**, vlož mu svoj obr�
 2. **Po práci commit a push** – nenechávaj zmeny len u seba.
 3. **Malé commity s jasnou správou**, napr. `Pridana bedna box_iron.png` alebo `Level A2: rozmiestnenie objektov`.
 4. **Na jednej scéne `.tscn` naraz pracuje len jeden človek.** Kto ide upravovať scénu, napíše to
-   do chatu ([DOPLNIŤ – názov skupiny / kanála]) a po pushnutí ju „uvoľní“.
+   do súkromného Discord kanála tímu a po pushnutí ju „uvoľní“.
 5. **Nikdy necommituj priečinok `.godot/`** (je v `.gitignore`, Godot si ho vytvára sám).
 6. **Pri konflikte nič neprepisuj ani nemaž** – zastav sa a ozvi sa v chate, vyriešime to spolu.
 
