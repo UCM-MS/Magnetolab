@@ -112,7 +112,40 @@ let lines = [];              // all dialog pages found in the repo
 let manifest = { lines: {} };
 let current = 0;
 
-let audioCtx = null, stream = null, sourceNode = null, processor = null;
+let audioCtx = null, stream = null, sourceNode = null, captureNode = null;
+
+// Capture runs in an AudioWorklet on the audio thread. The old ScriptProcessorNode ran
+// on the page's main thread and clicked at its 4096-sample block edges whenever a block came late.
+const CAPTURE_WORKLET = `
+class Capture extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.size = 2048;
+    this.left = new Float32Array(this.size);
+    this.right = new Float32Array(this.size);
+    this.fill = 0;
+  }
+  process(inputs) {
+    const input = inputs[0];
+    if (input.length === 0) return true;
+    const l = input[0];
+    const r = input.length > 1 ? input[1] : l;
+    for (let i = 0; i < l.length; i++) {
+      this.left[this.fill] = l[i];
+      this.right[this.fill] = r[i];
+      this.fill++;
+      if (this.fill === this.size) {
+        this.port.postMessage({ left: this.left, right: this.right }, [this.left.buffer, this.right.buffer]);
+        this.left = new Float32Array(this.size);
+        this.right = new Float32Array(this.size);
+        this.fill = 0;
+      }
+    }
+    return true;
+  }
+}
+registerProcessor("capture", Capture);
+`;
 let recording = false, chunks = [];
 let inputRate = SAMPLE_RATE; // rate the sound card actually delivers
 
@@ -467,10 +500,12 @@ async function startInput() {
     sourceNode = audioCtx.createMediaStreamSource(stream);
   }
   inputRate = audioCtx.sampleRate;
-  processor = audioCtx.createScriptProcessor(4096, 2, 2);
-  processor.onaudioprocess = onAudio;
-  sourceNode.connect(processor);
-  processor.connect(audioCtx.destination); // needed for the processor to run; output stays silent
+  // a data: URL, because a page opened from file:// cannot load worklets from blob: URLs
+  await audioCtx.audioWorklet.addModule("data:text/javascript;charset=utf-8," + encodeURIComponent(CAPTURE_WORKLET));
+  captureNode = new AudioWorkletNode(audioCtx, "capture", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
+  captureNode.port.onmessage = e => onAudio(e.data.left, e.data.right);
+  sourceNode.connect(captureNode);
+  captureNode.connect(audioCtx.destination); // keeps the node running; its output is silent
 }
 
 async function startInputSafe() {
@@ -486,10 +521,7 @@ async function startInputSafe() {
 }
 $("device").onchange = startInputSafe;
 
-function onAudio(e) {
-  const input = e.inputBuffer;
-  const left = input.getChannelData(0);
-  const right = input.numberOfChannels > 1 ? input.getChannelData(1) : left;
+function onAudio(left, right) {
   setMeter("meterL", left);
   setMeter("meterR", right);
 
@@ -501,8 +533,6 @@ function onAudio(e) {
     }
     chunks.push(mono);
   }
-  e.outputBuffer.getChannelData(0).fill(0);
-  if (e.outputBuffer.numberOfChannels > 1) e.outputBuffer.getChannelData(1).fill(0);
 }
 
 function setMeter(id, data) {
