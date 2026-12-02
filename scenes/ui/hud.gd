@@ -2,10 +2,12 @@ class_name Hud
 extends CanvasLayer
 ## HUD: inventár (sloty s ikonami predmetov), dialógové okno profesora Magnetóna a pauza.
 
-## Hráč v pauze zvolil Hlavné menu.
+## Hráč v pauze alebo po dokončení miestnosti zvolil Hlavné menu.
 signal menu_requested
-## Hráč v pauze zvolil Reštartovať miestnosť.
+## Hráč v pauze alebo po dokončení miestnosti chce miestnosť odznova.
 signal restart_requested
+## Hráč po dokončení miestnosti zvolil Ďalšia miestnosť.
+signal next_level_requested
 
 ## Veľkosť jedného slotu inventára (px). Slot má v Theme okraj 4 px, ikona má teda presne
 ## 32 × 32 = svoju skutočnú veľkosť – pri 2× zväčšení okna ostane ostrá (celé pixely).
@@ -19,6 +21,7 @@ var _slot_icons: Array[TextureRect] = []
 @onready var dialog_box: DialogBox = $DialogBox
 @onready var _slots: Container = $InventoryPanel/Margin/Content/Slots
 @onready var _pause_menu: PauseMenu = $PauseMenu
+@onready var _complete_menu: LevelCompleteMenu = $LevelCompleteMenu
 
 
 func _ready() -> void:
@@ -28,12 +31,15 @@ func _ready() -> void:
 	_pause_menu.resume_requested.connect(_set_paused.bind(false))
 	_pause_menu.restart_requested.connect(restart_requested.emit)
 	_pause_menu.menu_requested.connect(menu_requested.emit)
+	_complete_menu.next_requested.connect(next_level_requested.emit)
+	_complete_menu.restart_requested.connect(restart_requested.emit)
+	_complete_menu.menu_requested.connect(menu_requested.emit)
 
 
 ## Esc riešime tu, lebo HUD beží stále – Esc tak funguje aj pri otvorenom dialógu,
 ## keď je zvyšok hry pozastavený.
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel"):
+	if event.is_action_pressed(&"ui_cancel") and not _complete_menu.visible:
 		_set_paused(not _pause_menu.visible)
 		get_viewport().set_input_as_handled()
 
@@ -68,6 +74,12 @@ func show_inventory(items: Array[ItemData]) -> void:
 		var has_item: bool = i < items.size()
 		_slot_icons[i].texture = items[i].icon if has_item else null
 		_slot_icons[i].tooltip_text = items[i].display_name if has_item else ""
+
+
+## Obrazovka výhry. Hra stojí, kým si hráč nevyberie, čo ďalej.
+func show_level_complete(has_next_level: bool) -> void:
+	get_tree().paused = true
+	_complete_menu.open(has_next_level)
 
 
 ## Všetky texty pre hráča idú cez dialógové okno.

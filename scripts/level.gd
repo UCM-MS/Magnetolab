@@ -104,6 +104,7 @@ func _connect_signals() -> void:
 	player.glove_locked_attempt.connect(_on_glove_locked_attempt)
 	hud.menu_requested.connect(_return_to_menu)
 	hud.restart_requested.connect(_restart)
+	hud.next_level_requested.connect(_go_to_next_level)
 	hud.dialog_box.question_answered.connect(_on_question_answered)
 	for source: Node in get_tree().get_nodes_in_group(DIALOG_SOURCES_GROUP):
 		source.dialog_requested.connect(hud.show_dialog)
@@ -304,11 +305,11 @@ func _on_gate_closed() -> void:
 
 
 ## Otvorené dvere = dokončený level: odomkne sa ďalšia miestnosť, ukáže sa kartička
-## a po jej zatvorení hráč pokračuje do ďalšej miestnosti.
+## a po jej zatvorení obrazovka výhry (ďalšia miestnosť / zopakovať / menu).
 func _on_door_opened() -> void:
 	if not level_data.next_level_id.is_empty():
 		SaveManager.unlock_level(level_data.next_level_id)
-	hud.dialog_box.closed.connect(_go_to_next_level, CONNECT_ONE_SHOT)
+	hud.dialog_box.closed.connect(_on_level_completed, CONNECT_ONE_SHOT)
 	hud.show_dialog(DialogData.from_page(level_data.info_card))
 
 
@@ -378,7 +379,11 @@ func _on_conclusion_answered(page: DialogPage, option_index: int) -> void:
 		hud.show_dialog(level_data.conclusion_wrong_dialog)
 
 
-## Ďalšia miestnosť sa načíta hneď. Ak ešte nie je hotová (napr. A6), hráč sa vráti do menu.
+func _on_level_completed() -> void:
+	hud.show_level_complete(SaveManager.level_exists(level_data.next_level_id))
+
+
+## Ak ďalšia miestnosť ešte nie je hotová (napr. A6), hráč sa vráti do menu.
 func _go_to_next_level() -> void:
 	var id: String = level_data.next_level_id
 	if not SaveManager.level_exists(id):
