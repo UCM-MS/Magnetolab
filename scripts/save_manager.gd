@@ -146,5 +146,7 @@ func _apply_bus_volume(bus: StringName, volume: float) -> void:
 
 
 func _apply_fullscreen(enabled: bool) -> void:
-	var mode: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_FULLSCREEN if enabled else DisplayServer.WINDOW_MODE_WINDOWED
+	# V okne štartujeme maximalizovaní: okno 1920 × 1080 sa na Full HD obrazovke s lištou
+	# a titulkom okna nezmestí, Windows ho oreže a obraz aj klikanie sa posunú.
+	var mode: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_FULLSCREEN if enabled else DisplayServer.WINDOW_MODE_MAXIMIZED
 	DisplayServer.window_set_mode(mode)
