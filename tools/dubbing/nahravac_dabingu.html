@@ -114,6 +114,7 @@ let current = 0;
 
 let audioCtx = null, stream = null, sourceNode = null, processor = null;
 let recording = false, chunks = [];
+let inputRate = SAMPLE_RATE; // rate the sound card actually delivers
 
 const $ = id => document.getElementById(id);
 
@@ -173,7 +174,7 @@ async function openRepo(dir) {
   $("studio").classList.remove("hidden");
   renderList();
   show(firstMissing());
-  await startInput();
+  await startInputSafe();
 }
 
 // ---------- reading dialogs from .tres files ----------
@@ -447,14 +448,35 @@ async function startInput() {
       autoGainControl: false,
     },
   });
-  audioCtx = new AudioContext({ sampleRate: SAMPLE_RATE });
-  sourceNode = audioCtx.createMediaStreamSource(stream);
+  // Chrome refuses to connect a 44.1 kHz device to a 48 kHz context,
+  // so fall back to the device's own rate and resample when saving.
+  try {
+    audioCtx = new AudioContext({ sampleRate: SAMPLE_RATE });
+    sourceNode = audioCtx.createMediaStreamSource(stream);
+  } catch (e) {
+    if (audioCtx) audioCtx.close();
+    audioCtx = new AudioContext();
+    sourceNode = audioCtx.createMediaStreamSource(stream);
+  }
+  inputRate = audioCtx.sampleRate;
   processor = audioCtx.createScriptProcessor(4096, 2, 2);
   processor.onaudioprocess = onAudio;
   sourceNode.connect(processor);
   processor.connect(audioCtx.destination); // needed for the processor to run; output stays silent
 }
-$("device").onchange = startInput;
+
+async function startInputSafe() {
+  try {
+    await startInput();
+    setStatus("Mikrofón pripravený (" + $("device").selectedOptions[0].textContent + ", " + inputRate + " Hz).", "ok");
+    return true;
+  } catch (e) {
+    audioCtx = null;
+    setStatus("Mikrofón sa nepodarilo otvoriť: " + e.name + " – " + e.message, "err");
+    return false;
+  }
+}
+$("device").onchange = startInputSafe;
 
 function onAudio(e) {
   const input = e.inputBuffer;
@@ -488,6 +510,7 @@ function setMeter(id, data) {
 async function toggleRecord() {
   if (!rootDir) return;
   if (!recording) {
+    if (!audioCtx && !(await startInputSafe())) return;
     if (audioCtx.state === "suspended") await audioCtx.resume();
     $("player").pause();
     chunks = [];
@@ -500,11 +523,15 @@ async function toggleRecord() {
   recording = false;
   $("btnRec").innerHTML = '● Nahrať<kbd style="color:#fff">medzerník</kbd>';
   $("btnRec").classList.remove("recording");
-  await saveTake();
+  try {
+    await saveTake();
+  } catch (e) {
+    setStatus("Nahrávku sa nepodarilo uložiť: " + e.name + " – " + e.message, "err");
+  }
 }
 
 async function saveTake() {
-  let samples = joinChunks(chunks);
+  let samples = resample(joinChunks(chunks), inputRate, SAMPLE_RATE);
   if ($("trim").checked) samples = trimSilence(samples);
   if (samples.length < SAMPLE_RATE * 0.2) {
     setStatus("Nahrávka je prázdna alebo príliš krátka – skús to znova.", "err");
@@ -534,6 +561,19 @@ async function saveTake() {
   show(current);
   setStatus(note, cls);
   if ($("autoplay").checked) play();
+}
+
+// Linear interpolation is fine for speech.
+function resample(samples, from, to) {
+  if (from === to) return samples;
+  const out = new Float32Array(Math.round(samples.length * to / from));
+  for (let i = 0; i < out.length; i++) {
+    const pos = i * from / to;
+    const j = Math.floor(pos);
+    const a = samples[j] || 0, b = samples[j + 1] || a;
+    out[i] = a + (b - a) * (pos - j);
+  }
+  return out;
 }
 
 function joinChunks(list) {
