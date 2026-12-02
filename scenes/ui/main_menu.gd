@@ -27,6 +27,7 @@ const LEVEL_BUTTON_SIZE: Vector2 = Vector2(90, 48)
 
 
 func _ready() -> void:
+	MusicPlayer.play_menu()
 	_continue_button.visible = SaveManager.has_save()
 	_build_level_grid()
 	_show_saved_settings()

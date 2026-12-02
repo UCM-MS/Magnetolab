@@ -51,6 +51,7 @@ var _conclusion_solved: bool = false
 
 
 func _ready() -> void:
+	MusicPlayer.play_level()
 	_add_glove_highlight()
 	_connect_signals()
 	player.glove.locked = level_data.glove_disabled
