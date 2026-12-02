@@ -438,9 +438,11 @@ async function startInput() {
   if (stream) stream.getTracks().forEach(t => t.stop());
   if (audioCtx) await audioCtx.close();
 
+  const wanted = $("device").value;
   stream = await navigator.mediaDevices.getUserMedia({
     audio: {
-      deviceId: { exact: $("device").value },
+      // plain deviceId (not exact): a stale or empty id falls back to another input instead of throwing
+      deviceId: wanted || undefined,
       channelCount: { ideal: 2 },
       sampleRate: { ideal: SAMPLE_RATE },
       echoCancellation: false,
@@ -448,6 +450,12 @@ async function startInput() {
       autoGainControl: false,
     },
   });
+  // show which input Chrome actually opened
+  const used = stream.getAudioTracks()[0].getSettings().deviceId;
+  if (used && used !== wanted) {
+    await listDevices();
+    $("device").value = used;
+  }
   // Chrome refuses to connect a 44.1 kHz device to a 48 kHz context,
   // so fall back to the device's own rate and resample when saving.
   try {
@@ -468,11 +476,11 @@ async function startInput() {
 async function startInputSafe() {
   try {
     await startInput();
-    setStatus("Mikrofón pripravený (" + $("device").selectedOptions[0].textContent + ", " + inputRate + " Hz).", "ok");
+    setStatus("Mikrofón pripravený (" + stream.getAudioTracks()[0].label + ", " + inputRate + " Hz).", "ok");
     return true;
   } catch (e) {
     audioCtx = null;
-    setStatus("Mikrofón sa nepodarilo otvoriť: " + e.name + " – " + e.message, "err");
+    setStatus("Mikrofón sa nepodarilo otvoriť: " + e.name + " – " + (e.constraint ? "obmedzenie " + e.constraint : e.message), "err");
     return false;
   }
 }
