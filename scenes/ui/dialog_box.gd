@@ -19,6 +19,8 @@ const FIRST_OPTION_KEY: Key = KEY_1
 var _queue: Array[DialogData] = []
 var _pages: Array[DialogPage] = []
 var _page_index: int = 0
+## Dabing profesora Magnetóna (zbernica Voice; počas reči sa stíši hudba).
+var _voice := AudioStreamPlayer.new()
 
 @onready var _portrait: TextureRect = $Margin/Row/PortraitFrame/Portrait
 @onready var _name: Label = $Margin/Row/Content/Name
@@ -31,6 +33,8 @@ var _page_index: int = 0
 func _ready() -> void:
 	visible = false
 	_name.text = speaker.display_name
+	_voice.bus = &"Voice"
+	add_child(_voice)
 
 
 ## Ak sa scéna zmení počas otvoreného dialógu, nesmie hra ostať navždy pozastavená.
@@ -54,6 +58,7 @@ func _start_next_dialog() -> void:
 	visible = not _queue.is_empty()
 	get_tree().paused = visible
 	if _queue.is_empty():
+		_voice.stop()
 		closed.emit()
 		return
 	_pages = _queue.pop_front().pages
@@ -67,12 +72,21 @@ func _show_page() -> void:
 	_title.text = page.title
 	_title.visible = not page.title.is_empty()
 	_text.text = page.text
+	_play_voice(page)
 	for button: Node in _options.get_children():
 		button.queue_free()
 	for i: int in page.options.size():
 		_options.add_child(_create_option_button(i, page.options[i]))
 	_options.visible = page.is_question()
 	_continue_hint.visible = not page.is_question()
+
+
+## Prehrá nahrávku strany. Rozhovorenú repliku predchádzajúcej strany preruší.
+func _play_voice(page: DialogPage) -> void:
+	_voice.stop()
+	_voice.stream = page.get_voice()
+	if _voice.stream != null:
+		_voice.play()
 
 
 func _create_option_button(index: int, option_text: String) -> Button:

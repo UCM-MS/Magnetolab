@@ -39,7 +39,16 @@ Keď sa text v hre zmení, pri riadku sa zobrazí ⚠ a treba ho nahrať znova.
 | `text`, `text_hash` | text v čase nahrávania; keď sa `text_hash` nezhoduje s aktuálnym textom, nahrávka je k starej verzii |
 | `status` | `recorded` alebo `skipped` |
 
-Cestu k nahrávke sa dá z `DialogPage` odvodiť bez manifestu: `resource_path` súboru
-+ `id` sub-resource. Jednoduché napojenie: v `DialogPage` pridať `@export var voice: AudioStream`
-a vyplniť ho podľa `voice_lines.json`, prípadne pri zobrazení strany nájsť súbor podľa vzoru vyššie
-a prehrať ho cez `AudioStreamPlayer` na zbernici pre hlas.
+## Ako hra nahrávky prehráva
+
+`DialogPage.get_voice()` odvodí cestu k nahrávke z `resource_path` strany
+(`res://resources/level_a1/dialog_intro.tres::Resource_p0` → `audio/voice/level_a1/dialog_intro__Resource_p0.wav`),
+manifest na to nepotrebuje. `DialogBox` pri každej strane prehrá jej nahrávku na zbernici **Voice**
+(posiela sa do SFX, takže hlasitosť riadi posuvník efektov) a pri ďalšej strane alebo zatvorení ju zastaví.
+Nová nahrávka sa v hre ozve sama, stačí ju uložiť týmto nástrojom.
+
+Kým hrá zbernica Voice, kompresor na zbernici Music (sidechain z Voice, `default_bus_layout.tres`)
+stíši hudbu asi o 13 dB.
+
+Po nahratí treba repliky zjednotiť na rovnakú hlasitosť (−18 LUFS, špička najviac −1,5 dBFS),
+nahrávač to zatiaľ nerobí sám.
