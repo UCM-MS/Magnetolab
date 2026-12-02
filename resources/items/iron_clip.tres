@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://1xilqrqu0w8b"]
 
-[ext_resource type="Script" path="res://scripts/item_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://bc52sxg2sg8da" path="res://scripts/item_data.gd" id="1_data"]
 
 [sub_resource type="Gradient" id="Gradient_icon"]
 interpolation_mode = 1
@@ -15,6 +15,4 @@ height = 6
 [resource]
 script = ExtResource("1_data")
 display_name = "železná sponka"
-material_type = 0
-is_key = false
 icon = SubResource("GradientTexture2D_icon")

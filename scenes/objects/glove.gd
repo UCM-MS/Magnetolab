@@ -21,6 +21,8 @@ signal acted_through_material(target: GridObject, moved: bool)
 ## Magnetický objekt je o políčko za okrajom dosahu a lúču po ceste nič nebráni
 ## (žiadna stena ani zatvorená mreža) – rukavica naň nepôsobí. Či Magnetón niečo povie, rozhodne level.
 signal target_out_of_range(target: GridObject)
+## Rukavica sa zapla / vypla alebo sa prepol pól. Počúva ho hráč (zafarbenie rukavice na Kubovi).
+signal state_changed
 
 ## Dosah rukavice v políčkach. Objekt ďalej nereaguje.
 const GLOVE_RANGE: int = 4
@@ -28,7 +30,7 @@ const GLOVE_RANGE: int = 4
 const OUT_OF_RANGE_DISTANCE: int = GLOVE_RANGE + 1
 
 ## Poloha a veľkosť ikonky nad hlavou hráča.
-const ICON_OFFSET: Vector2 = Vector2(0, -38)
+const ICON_OFFSET: Vector2 = Vector2(0, -52)
 const ICON_RADIUS: float = 5.0
 const ICON_OUTLINE_WIDTH: float = 2.0
 const OFF_COLOR: Color = Color(0.3, 0.3, 0.3)
@@ -45,11 +47,13 @@ var locked: bool = false
 func toggle() -> void:
 	is_on = not is_on
 	queue_redraw()
+	state_changed.emit()
 
 
 func switch_pole() -> void:
 	pole = Magnetism.Pole.J if pole == Magnetism.Pole.S else Magnetism.Pole.S
 	queue_redraw()
+	state_changed.emit()
 
 
 ## Zapnutá rukavica pôsobí z políčka `origin` smerom `direction` na PRVÝ MAGNETICKÝ objekt

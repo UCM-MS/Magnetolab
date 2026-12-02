@@ -3,9 +3,25 @@
 [ext_resource type="Script" path="res://scenes/objects/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scenes/objects/glove.gd" id="2_glove"]
 [ext_resource type="Script" path="res://scenes/objects/inventory.gd" id="3_inventory"]
+[ext_resource type="Texture2D" path="res://art/characters/kubo_down_right.png" id="4_down"]
+[ext_resource type="Texture2D" path="res://art/characters/kubo_up_right.png" id="5_up"]
+[ext_resource type="Texture2D" path="res://art/characters/kubo_glove_down_right.png" id="6_glove_down"]
+[ext_resource type="Texture2D" path="res://art/characters/kubo_glove_up_right.png" id="7_glove_up"]
+[ext_resource type="Texture2D" path="res://art/characters/kubo_down_left.png" id="8_down_left"]
+[ext_resource type="Texture2D" path="res://art/characters/kubo_up_left.png" id="9_up_left"]
+[ext_resource type="Texture2D" path="res://art/characters/kubo_glove_down_left.png" id="10_glove_down_left"]
+[ext_resource type="Texture2D" path="res://art/characters/kubo_glove_up_left.png" id="11_glove_up_left"]
 
 [node name="Player" type="Node2D"]
 script = ExtResource("1_player")
+texture_down_right = ExtResource("4_down")
+texture_up_right = ExtResource("5_up")
+glove_texture_down_right = ExtResource("6_glove_down")
+glove_texture_up_right = ExtResource("7_glove_up")
+texture_down_left = ExtResource("8_down_left")
+texture_up_left = ExtResource("9_up_left")
+glove_texture_down_left = ExtResource("10_glove_down_left")
+glove_texture_up_left = ExtResource("11_glove_up_left")
 
 [node name="Shadow" type="Polygon2D" parent="."]
 color = Color(0, 0, 0, 0.25)
@@ -15,9 +31,13 @@ polygon = PackedVector2Array(-12, 0, 0, -6, 12, 0, 0, 6)
 color = Color(1, 0.85, 0.2, 1)
 polygon = PackedVector2Array(10, -4, 18, 0, 10, 4)
 
-[node name="Body" type="Polygon2D" parent="."]
-color = Color(0.25, 0.5, 0.95, 1)
-polygon = PackedVector2Array(-7, 0, -10, -16, -6, -28, 6, -28, 10, -16, 7, 0)
+[node name="Body" type="Sprite2D" parent="."]
+texture = ExtResource("4_down")
+offset = Vector2(0, -16)
+
+[node name="GloveSprite" type="Sprite2D" parent="Body"]
+texture = ExtResource("6_glove_down")
+offset = Vector2(0, -16)
 
 [node name="Glove" type="Node2D" parent="."]
 script = ExtResource("2_glove")

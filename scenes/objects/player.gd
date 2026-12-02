@@ -23,6 +23,20 @@ const INPUT_DIRECTIONS: Dictionary[StringName, Vector2i] = {
 	&"move_left": Vector2i(-1, 0),
 }
 
+## Obrázky Kuba (64x64, chodidlá na (32, 48) – preto má Body v player.tscn offset (0, -16)).
+## Smery doľava sú nepovinné: ak chýbajú, použije sa zrkadlený smer doprava
+## (vtedy sa ale rukavica presunie na druhú ruku).
+@export var texture_down_right: Texture2D
+@export var texture_up_right: Texture2D
+@export var texture_down_left: Texture2D
+@export var texture_up_left: Texture2D
+## Samotná rukavica (svetlosivá, rovnaký rozmer a poloha ako obrázok Kuba).
+## Hra ju zafarbí podľa pólu: vypnutá = bez zafarbenia, S = červená, J = modrá.
+@export var glove_texture_down_right: Texture2D
+@export var glove_texture_up_right: Texture2D
+@export var glove_texture_down_left: Texture2D
+@export var glove_texture_up_left: Texture2D
+
 ## Smer, ktorým sa hráč pozerá (neskôr v ňom bude pôsobiť rukavica).
 var facing: Vector2i = Vector2i(1, 0)
 
@@ -32,6 +46,8 @@ var _is_moving: bool = false
 var _turn_timer: float = 0.0
 
 @onready var _facing_marker: Node2D = $FacingMarker
+@onready var _body: Sprite2D = $Body
+@onready var _glove_sprite: Sprite2D = $Body/GloveSprite
 @onready var glove: Glove = $Glove
 @onready var inventory: Inventory = $Inventory
 
@@ -39,6 +55,8 @@ var _turn_timer: float = 0.0
 func _ready() -> void:
 	super._ready()
 	glove.item_pulled.connect(collect)
+	glove.state_changed.connect(_update_glove_color)
+	_update_glove_color()
 
 
 func place_on_grid() -> void:
@@ -176,3 +194,26 @@ func _set_facing(direction: Vector2i) -> void:
 	facing = direction
 	var screen_dir: Vector2 = GridManager.cell_to_world(cell + direction) - GridManager.cell_to_world(cell)
 	_facing_marker.rotation = screen_dir.angle()
+	_update_body_sprite(screen_dir)
+
+
+## Vyberie obrázok Kuba a rukavice podľa smeru na obrazovke: hore = pohľad zozadu,
+## dole = spredu. Doľava sa použije vlastný obrázok, a ak nie je, zrkadlí sa smer doprava.
+func _update_body_sprite(screen_dir: Vector2) -> void:
+	var up: bool = screen_dir.y < 0.0
+	var left: bool = screen_dir.x < 0.0
+	var left_texture: Texture2D = texture_up_left if up else texture_down_left
+	var mirror: bool = left and left_texture == null
+	if left and not mirror:
+		_body.texture = left_texture
+		_glove_sprite.texture = glove_texture_up_left if up else glove_texture_down_left
+	else:
+		_body.texture = texture_up_right if up else texture_down_right
+		_glove_sprite.texture = glove_texture_up_right if up else glove_texture_down_right
+	_body.flip_h = mirror
+	_glove_sprite.flip_h = mirror
+
+
+## Zapnutá rukavica má farbu pólu (S červená, J modrá), vypnutá ostane sivá.
+func _update_glove_color() -> void:
+	_glove_sprite.modulate = Magnetism.POLE_COLORS[glove.pole] if glove.is_on else Color.WHITE
