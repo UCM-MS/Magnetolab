@@ -15,6 +15,8 @@ const KEY_FULLSCREEN: String = "fullscreen"
 
 ## Prvá miestnosť je odomknutá vždy.
 const FIRST_LEVEL_ID: String = "A1"
+## Cesta k scéne miestnosti podľa jej identifikátora ("A1" -> level_a1.tscn).
+const LEVEL_SCENE_FORMAT: String = "res://scenes/levels/level_%s.tscn"
 ## Hlasitosť je číslo od 0.0 (ticho) po 1.0 (naplno).
 const DEFAULT_VOLUME: float = 1.0
 const MUSIC_BUS: StringName = &"Music"
@@ -89,6 +91,15 @@ func unlock_level(id: String) -> void:
 
 func is_level_unlocked(id: String) -> bool:
 	return unlocked_levels.has(id)
+
+
+func level_scene_path(id: String) -> String:
+	return LEVEL_SCENE_FORMAT % id.to_lower()
+
+
+## Existuje už scéna miestnosti? (Odomknutá miestnosť ešte nemusí byť hotová, napr. A6.)
+func level_exists(id: String) -> bool:
+	return not id.is_empty() and ResourceLoader.exists(level_scene_path(id))
 
 
 ## Hráč vstupuje do miestnosti: zapamätáme si ju (tlačidlo Pokračovať).

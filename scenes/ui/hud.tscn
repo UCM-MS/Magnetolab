@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/ui/hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialog_box.tscn" id="2_dialog"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="3_pause"]
 
 [node name="HUD" type="CanvasLayer"]
 process_mode = 3
@@ -34,3 +35,5 @@ layout_mode = 2
 theme_override_constants/separation = 4
 
 [node name="DialogBox" parent="." instance=ExtResource("2_dialog")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("3_pause")]

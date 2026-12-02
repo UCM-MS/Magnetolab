@@ -1,9 +1,11 @@
 class_name Hud
 extends CanvasLayer
-## HUD: inventár (sloty s ikonami predmetov) a dialógové okno profesora Magnetóna.
+## HUD: inventár (sloty s ikonami predmetov), dialógové okno profesora Magnetóna a pauza.
 
-## Hráč stlačil Esc – chce sa vrátiť do hlavného menu.
+## Hráč v pauze zvolil Hlavné menu.
 signal menu_requested
+## Hráč v pauze zvolil Reštartovať miestnosť.
+signal restart_requested
 
 ## Veľkosť jedného slotu inventára (px). Slot má v Theme okraj 4 px, ikona má teda presne
 ## 32 × 32 = svoju skutočnú veľkosť – pri 2× zväčšení okna ostane ostrá (celé pixely).
@@ -16,19 +18,35 @@ var _slot_icons: Array[TextureRect] = []
 
 @onready var dialog_box: DialogBox = $DialogBox
 @onready var _slots: Container = $InventoryPanel/Margin/Content/Slots
+@onready var _pause_menu: PauseMenu = $PauseMenu
 
 
 func _ready() -> void:
 	for i: int in Inventory.MAX_SLOTS:
 		_slots.add_child(_create_slot())
 	show_inventory([])
+	_pause_menu.resume_requested.connect(_set_paused.bind(false))
+	_pause_menu.restart_requested.connect(restart_requested.emit)
+	_pause_menu.menu_requested.connect(menu_requested.emit)
 
 
 ## Esc riešime tu, lebo HUD beží stále – Esc tak funguje aj pri otvorenom dialógu,
 ## keď je zvyšok hry pozastavený.
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
-		menu_requested.emit()
+		_set_paused(not _pause_menu.visible)
+		get_viewport().set_input_as_handled()
+
+
+## Pauza zastaví hru aj otvorený dialóg (nereaguje na klávesy a jeho dabing stíchne).
+## Po pauze ostane hra stáť, ak je dialóg ešte otvorený – ten si pauzu riadi sám.
+func _set_paused(paused: bool) -> void:
+	if paused:
+		_pause_menu.open()
+	else:
+		_pause_menu.close()
+	dialog_box.process_mode = Node.PROCESS_MODE_PAUSABLE if paused else Node.PROCESS_MODE_ALWAYS
+	get_tree().paused = paused or dialog_box.is_open()
 
 
 ## Prázdny slot: rámček s miestom na ikonu.

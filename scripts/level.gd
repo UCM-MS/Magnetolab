@@ -79,7 +79,7 @@ func _add_room_walls() -> void:
 ## R = reštart miestnosti (načíta scénu znova od začiatku).
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"restart"):
-		get_tree().reload_current_scene()
+		_restart()
 
 
 ## Zvýraznenie vložíme hneď za vrstvu miestnosti: kreslí sa po podlahe,
@@ -103,6 +103,7 @@ func _connect_signals() -> void:
 	player.glove.target_out_of_range.connect(_on_target_out_of_range)
 	player.glove_locked_attempt.connect(_on_glove_locked_attempt)
 	hud.menu_requested.connect(_return_to_menu)
+	hud.restart_requested.connect(_restart)
 	hud.dialog_box.question_answered.connect(_on_question_answered)
 	for source: Node in get_tree().get_nodes_in_group(DIALOG_SOURCES_GROUP):
 		source.dialog_requested.connect(hud.show_dialog)
@@ -303,11 +304,11 @@ func _on_gate_closed() -> void:
 
 
 ## Otvorené dvere = dokončený level: odomkne sa ďalšia miestnosť, ukáže sa kartička
-## a po jej zatvorení sa hráč vráti do menu.
+## a po jej zatvorení hráč pokračuje do ďalšej miestnosti.
 func _on_door_opened() -> void:
 	if not level_data.next_level_id.is_empty():
 		SaveManager.unlock_level(level_data.next_level_id)
-	hud.dialog_box.closed.connect(_return_to_menu, CONNECT_ONE_SHOT)
+	hud.dialog_box.closed.connect(_go_to_next_level, CONNECT_ONE_SHOT)
 	hud.show_dialog(DialogData.from_page(level_data.info_card))
 
 
@@ -377,7 +378,29 @@ func _on_conclusion_answered(page: DialogPage, option_index: int) -> void:
 		hud.show_dialog(level_data.conclusion_wrong_dialog)
 
 
+## Ďalšia miestnosť sa načíta hneď. Ak ešte nie je hotová (napr. A6), hráč sa vráti do menu.
+func _go_to_next_level() -> void:
+	var id: String = level_data.next_level_id
+	if not SaveManager.level_exists(id):
+		_return_to_menu()
+		return
+	SaveManager.set_current_level(id)
+	_change_scene(SaveManager.level_scene_path(id))
+
+
+func _return_to_menu() -> void:
+	_change_scene(MAIN_MENU_SCENE)
+
+
+## R alebo Reštartovať miestnosť v pauze.
+func _restart() -> void:
+	get_tree().paused = false
+	get_tree().reload_current_scene.call_deferred()
+
+
 ## Scénu meníme až na konci snímku (call_deferred): volá sa to počas spracovania
 ## klávesu a uzly, ktoré ho spracúvajú, musia dovtedy ostať v strome.
-func _return_to_menu() -> void:
-	get_tree().change_scene_to_file.call_deferred(MAIN_MENU_SCENE)
+## Pauzu zrušíme, inak by nová scéna ostala zastavená.
+func _change_scene(path: String) -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file.call_deferred(path)

@@ -2,8 +2,6 @@ extends Control
 ## Hlavné menu: podobrazovky sú panely v jednej scéne a vždy je viditeľný len jeden.
 ## Vzhľad určuje Theme (resources/ui_theme.tres), texty sú v scéne main_menu.tscn.
 
-## Cesta k scéne miestnosti podľa jej identifikátora ("A1" -> level_a1.tscn).
-const LEVEL_SCENE_FORMAT: String = "res://scenes/levels/level_%s.tscn"
 ## Veľkosť tlačidla miestnosti vo Výbere miestnosti (px).
 const LEVEL_BUTTON_SIZE: Vector2 = Vector2(90, 48)
 
@@ -85,18 +83,14 @@ func _find_first_active(parent: Node) -> Control:
 ## začneme radšej od prvej miestnosti, než aby hra skončila chybou.
 func _on_continue_pressed() -> void:
 	var id: String = SaveManager.last_level
-	if not ResourceLoader.exists(_level_scene_path(id)):
+	if not SaveManager.level_exists(id):
 		id = SaveManager.FIRST_LEVEL_ID
 	_start_level(id)
 
 
 func _start_level(id: String) -> void:
 	SaveManager.set_current_level(id)
-	get_tree().change_scene_to_file(_level_scene_path(id))
-
-
-func _level_scene_path(id: String) -> String:
-	return LEVEL_SCENE_FORMAT % id.to_lower()
+	get_tree().change_scene_to_file(SaveManager.level_scene_path(id))
 
 
 func _on_quit_pressed() -> void:
@@ -126,7 +120,7 @@ func _create_level_button(id: String) -> Button:
 
 ## Odomknutá miestnosť ešte nemusí existovať – vtedy len ukážeme oznam.
 func _on_level_pressed(id: String) -> void:
-	if ResourceLoader.exists(_level_scene_path(id)):
+	if SaveManager.level_exists(id):
 		_start_level(id)
 	else:
 		_level_notice.visible = true
