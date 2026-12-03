@@ -90,7 +90,7 @@ func _on_continue_pressed() -> void:
 
 func _start_level(id: String) -> void:
 	SaveManager.set_current_level(id)
-	get_tree().change_scene_to_file(SaveManager.level_scene_path(id))
+	get_tree().change_scene_to_file(SaveManager.start_scene_path(id))
 
 
 func _on_quit_pressed() -> void:

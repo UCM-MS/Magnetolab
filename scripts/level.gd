@@ -390,7 +390,7 @@ func _go_to_next_level() -> void:
 		_return_to_menu()
 		return
 	SaveManager.set_current_level(id)
-	_change_scene(SaveManager.level_scene_path(id))
+	_change_scene(SaveManager.start_scene_path(id))
 
 
 func _return_to_menu() -> void:

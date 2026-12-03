@@ -15,6 +15,8 @@ const KEY_FULLSCREEN: String = "fullscreen"
 
 ## Prvá miestnosť je odomknutá vždy.
 const FIRST_LEVEL_ID: String = "A1"
+## Úvodná animácia pred prvou miestnosťou (prehrá sa raz za spustenie hry).
+const INTRO_SCENE: String = "res://scenes/ui/intro_cutscene.tscn"
 ## Cesta k scéne miestnosti podľa jej identifikátora ("A1" -> level_a1.tscn).
 const LEVEL_SCENE_FORMAT: String = "res://scenes/levels/level_%s.tscn"
 ## Hlasitosť je číslo od 0.0 (ticho) po 1.0 (naplno).
@@ -29,6 +31,9 @@ var last_level: String = ""
 var music_volume: float = DEFAULT_VOLUME
 var sfx_volume: float = DEFAULT_VOLUME
 var fullscreen: bool = false
+## Úvodná animácia sa už v tomto spustení hry prehrala. Neukladá sa do súboru –
+## po vypnutí a zapnutí hry sa pred A1 prehrá znova.
+var intro_played: bool = false
 
 
 ## Autoload sa spustí pri štarte hry – hneď načítame uložené údaje.
@@ -95,6 +100,14 @@ func is_level_unlocked(id: String) -> bool:
 
 func level_scene_path(id: String) -> String:
 	return LEVEL_SCENE_FORMAT % id.to_lower()
+
+
+## Scéna, ktorou sa miestnosť spúšťa: pred prvou miestnosťou je raz za spustenie hry
+## úvodná animácia (tá potom sama spustí A1), inak rovno scéna miestnosti.
+func start_scene_path(id: String) -> String:
+	if id == FIRST_LEVEL_ID and not intro_played:
+		return INTRO_SCENE
+	return level_scene_path(id)
 
 
 ## Existuje už scéna miestnosti? (Odomknutá miestnosť ešte nemusí byť hotová, napr. A6.)
