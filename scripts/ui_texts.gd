@@ -8,3 +8,5 @@ extends Resource
 @export var locked_door: DialogData
 ## Kubo chce položiť sponku na stupnicu so zapnutou rukavicou (ukáže sa vždy).
 @export var clip_glove_on: DialogData
+## Kubo sa zasekol tak, že z miestnosti nevyjde bez reštartu (najviac raz za pokus).
+@export var stuck_restart: DialogData

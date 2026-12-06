@@ -48,6 +48,8 @@ var _shown_once: Array[DialogData] = []
 var _results_board: ResultsBoard
 ## Kubo už správne odpovedal na otázku záveru (E pri tabuli potom len ukáže výsledky).
 var _conclusion_solved: bool = false
+## Rada „stlač R“ pri zaseknutí sa ukáže najviac raz za pokus (R načíta scénu nanovo).
+var _stuck_hint_shown: bool = false
 
 
 func _ready() -> void:
@@ -106,6 +108,8 @@ func _connect_signals() -> void:
 	hud.restart_requested.connect(_restart)
 	hud.next_level_requested.connect(_go_to_next_level)
 	hud.dialog_box.question_answered.connect(_on_question_answered)
+	# Zaseknutie sa zisťuje po každom dobehnutom posune (krok Kuba, bedňa).
+	GridManager.object_entered_cell.connect(_on_object_entered_cell)
 	for source: Node in get_tree().get_nodes_in_group(DIALOG_SOURCES_GROUP):
 		source.dialog_requested.connect(hud.show_dialog)
 	# Dvere a mreže stoja na hranách medzi políčkami.
@@ -116,7 +120,7 @@ func _connect_signals() -> void:
 			node.locked_arrival.connect(_show_dialog_once.bind(UI_TEXTS.locked_door))
 			node.opened.connect(_on_door_opened)
 			# Kľúč pribudol, kým Kubo stojí pred dverami (napr. ho pritiahol) – dvere sa otvoria.
-			player.inventory.item_added.connect(node.check_player_in_front.bind(player).unbind(1))
+			player.inventory.item_added.connect(node.on_item_added.bind(player))
 		elif node is Gate:
 			node.closed.connect(_on_gate_closed)
 			# Otvorená / zatvorená mreža mení, kam magnety dosiahnu – hneď sa pozrú znova.
@@ -385,6 +389,34 @@ func _on_conclusion_answered(page: DialogPage, option_index: int) -> void:
 
 func _on_level_completed() -> void:
 	hud.show_level_complete(SaveManager.level_exists(level_data.next_level_id))
+
+
+## Niečo sa pohlo – keď to dobehne, pozrieme sa, či sa Kubo nezasekol. Predmety sa
+## nepočítajú: zdvihnutie ani prelet predmetu zaseknutie nespôsobí. Logika kroku sa mení
+## skôr než animácia, preto až na konci snímku (rovnako ako TriggerZone s `target`).
+func _on_object_entered_cell(obj: GridObject, _cell: Vector2i) -> void:
+	if _stuck_hint_shown or obj is Item:
+		return
+	_check_stuck_after_move.call_deferred(obj)
+
+
+func _check_stuck_after_move(obj: GridObject) -> void:
+	if obj.is_sliding():
+		await obj.slide_finished
+	_check_stuck()
+
+
+## Zaseknutie = Kubo sa nemôže pohnúť žiadnym smerom, alebo platí niektoré známe zaseknutie
+## miestnosti (StuckWatch, nájdené prehľadaním stavov). Magnetón vtedy poradí R.
+func _check_stuck() -> void:
+	if _stuck_hint_shown:
+		return
+	var stuck: bool = not player.can_move_anywhere()
+	for node: Node in get_tree().get_nodes_in_group(StuckWatch.GROUP):
+		stuck = stuck or (node as StuckWatch).is_met(player)
+	if stuck:
+		_stuck_hint_shown = true
+		hud.show_dialog(UI_TEXTS.stuck_restart)
 
 
 ## Ak ďalšia miestnosť ešte nie je hotová (napr. A6), hráč sa vráti do menu.

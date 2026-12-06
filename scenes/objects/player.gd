@@ -191,6 +191,27 @@ func try_step(direction: Vector2i) -> void:
 	_use_glove()
 
 
+## Môže Kubo ešte niekam ísť? Áno, ak môže vstúpiť na niektoré susedné políčko alebo
+## odtlačiť drevenú bedňu. Ak nie, je uväznený (napr. na moste so železnou bedňou za sebou)
+## a level poradí reštart. (Prehľadaním stavov A1–A5 overené: keď sa nemôže pohnúť
+## žiadnym smerom, z miestnosti sa už nedostane.)
+func can_move_anywhere() -> bool:
+	for direction: Vector2i in INPUT_DIRECTIONS.values():
+		if GridManager.can_enter(cell, direction) or _can_push(cell + direction, direction):
+			return true
+	return false
+
+
+## Dá sa bedňa na `target` odtlačiť rukou smerom `direction`? (bez steny pred ňou, drevená,
+## za ňou voľno alebo jama)
+func _can_push(target: Vector2i, direction: Vector2i) -> bool:
+	if GridManager.has_wall_between(cell, target):
+		return false
+	var box: Box = GridManager.get_object_at(target) as Box
+	return box != null and box.can_be_pushed() \
+		and GridManager.can_slide_into(target, direction, box.can_fall_into_abyss())
+
+
 ## Tlačenie rukou (ako Sokoban): bedňu na `target` posunie o 1 políčko, ak je za ňou voľno.
 ## Len drevené bedne; pri kovovej sa vyšle signál push_blocked (level ukáže hlášku).
 ## Ak je za bedňou priepasť, bedňa do nej spadne a vyplní ju. Stena za bedňou ju zastaví.

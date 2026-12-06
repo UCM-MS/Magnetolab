@@ -30,8 +30,17 @@ text = "Dvere sú zamknuté, Kubo. Najprv potrebuješ kľúč."
 script = ExtResource("1_dialog")
 pages = Array[ExtResource("2_page")]([SubResource("Resource_locked_door_page")])
 
+[sub_resource type="Resource" id="Resource_stuck_restart_page"]
+script = ExtResource("2_page")
+text = "[Kubo, takto sa už ďalej nedostaneš. Stlač R a skús to znova.]"
+
+[sub_resource type="Resource" id="Resource_stuck_restart"]
+script = ExtResource("1_dialog")
+pages = Array[ExtResource("2_page")]([SubResource("Resource_stuck_restart_page")])
+
 [resource]
 script = ExtResource("3_texts")
 heavy_box = SubResource("Resource_heavy_box")
 locked_door = SubResource("Resource_locked_door")
 clip_glove_on = SubResource("Resource_clip_glove_on")
+stuck_restart = SubResource("Resource_stuck_restart")

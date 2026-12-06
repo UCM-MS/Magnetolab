@@ -42,6 +42,11 @@ func place_on_grid() -> void:
 	GridManager.register_object(self, start_cell)
 
 
+## Stojí objekt na mriežke? Nie, ak spadol do jamy (bedňa ju vyplnila) alebo letí do inventára.
+func is_on_grid() -> bool:
+	return GridManager.get_object_at(cell) == self
+
+
 ## Hráč stojí pred objektom, pozerá sa naň a stlačil E. Predvolene sa nestane nič –
 ## objekty, ktoré niečo robia (napr. tabuľa), túto funkciu prepíšu.
 func interact(_player: Player) -> void:

@@ -66,7 +66,8 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
   s otázkou záveru, zámok s kockou a tlačidlom v žliabku, tabuľa Nápoveda; rukavica je vypnutá.
   Magnetón vedie dieťa krok za krokom (ako merať, kam položiť sponku, prečo magnet bedňu drží).
   Texty dialógov sú dočasné.
-- **R** = reštart miestnosti, **Esc** = späť do hlavného menu.
+- **R** = reštart miestnosti, **Esc** = späť do hlavného menu. Prehrať sa nedá; keď sa Kubo zasekne
+  (nemôže sa pohnúť alebo nastalo známe zaseknutie miestnosti), Magnetón raz poradí stlačiť R.
 - **Hlavné menu** – Pokračovať, Hrať (spustí A1), Výber miestnosti, Nastavenia, Autori, Ukončiť; ovláda sa myšou aj klávesnicou.
 - **Ukladanie** (`SaveManager`) – postup a nastavenia v `user://save.cfg`. Po dokončení A1 sa odomkne A2.
 - **Jednotný vzhľad UI** – `resources/ui_theme.tres`.
@@ -134,7 +135,7 @@ git clone https://github.com/UCM-MS/Magnetolab.git
 | E | interakcia (tabuľa, zdvihnutie predmetu pred sebou, stojan), v dialógu pokračovať; dvere s kľúčom sa otvoria samy |
 | Enter | v dialógu pokračovať |
 | 1–3 | výber odpovede |
-| R | reštart miestnosti |
+| R | reštart miestnosti (pri zaseknutí ho poradí Magnetón) |
 | Esc | späť do hlavného menu |
 | F11 | celá obrazovka zap / vyp |
 | Šípky + Enter | ovládanie menu (funguje aj myš) |
@@ -205,6 +206,12 @@ sú v `main_menu.tscn` (`Background`, `Title`) a ikonu zámku nastavíš v `Lock
 5. V `LevelData` nastav `next_level_id` (miestnosť, ktorá sa po dokončení odomkne). Výber miestnosti
    hľadá scénu podľa názvu: `A2` → `scenes/levels/level_a2.tscn`.
 6. Spusti scénu (F6) a skontroluj, či v konzole nie sú chyby.
+7. **Zaseknutia:** ak sa miestnosť dá dostať do stavu, z ktorého sa nedá vyjsť bez R, pridaj pod uzol
+   `StuckWatches` (obyčajný `Node`) inštanciu `scenes/objects/stuck_watch.tscn` a pod ňu podmienky
+   `stuck_condition.tscn` (objekt `target` – prázdny = Kubo – na políčkach `cells`, prípadne `in_pit` =
+   bedňa spadla do jamy). Rada príde, keď platia **všetky** podmienky jedného `StuckWatch`. Uväzneného
+   Kuba (nemôže kráčať ani tlačiť) netreba zapisovať – to level zistí sám. Podmienky musia platiť len
+   v naozaj zaseknutých stavoch – overujú sa prehľadaním stavov (pozri A1, A2, A4).
 
 Po otvorení dverí a zatvorení kartičky sa hráč vráti do menu. Priamy prechod do ďalšej miestnosti zatiaľ neexistuje (`level.gd` po kartičke otvorí hlavné menu).
 

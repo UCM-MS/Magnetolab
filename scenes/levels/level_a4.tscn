@@ -17,6 +17,8 @@
 [ext_resource type="Resource" path="res://resources/level_a4/dialog_sign.tres" id="15_sign_text"]
 [ext_resource type="TileSet" path="res://resources/wall_edges_tileset.tres" id="16_wall_edges"]
 
+[ext_resource type="PackedScene" path="res://scenes/objects/stuck_watch.tscn" id="90_stuck_watch"]
+[ext_resource type="PackedScene" path="res://scenes/objects/stuck_condition.tscn" id="91_stuck_condition"]
 [node name="LevelA4" type="Node2D" node_paths=PackedStringArray("room_layer", "wall_layer", "player", "hud")]
 script = ExtResource("1_level")
 room_layer = NodePath("Room")
@@ -98,6 +100,33 @@ position = Vector2(384, 224)
 [node name="IntroZone" parent="Triggers" instance=ExtResource("12_trigger")]
 position = Vector2(-160, 144)
 dialog = ExtResource("14_intro")
+
+[node name="StuckWatches" type="Node" parent="."]
+
+[node name="CubeInCorridor" parent="StuckWatches" instance=ExtResource("90_stuck_watch")]
+
+[node name="CubeInCorridor" parent="StuckWatches/CubeInCorridor" node_paths=PackedStringArray("target") instance=ExtResource("91_stuck_condition")]
+target = NodePath("../../../Objects/SmallIron")
+cells = Array[Vector2i]([Vector2i(7, 5), Vector2i(8, 5), Vector2i(9, 5), Vector2i(10, 5), Vector2i(11, 5)])
+
+[node name="CubeBehindLowWall" parent="StuckWatches" instance=ExtResource("90_stuck_watch")]
+
+[node name="CubeAt15_8" parent="StuckWatches/CubeBehindLowWall" node_paths=PackedStringArray("target") instance=ExtResource("91_stuck_condition")]
+target = NodePath("../../../Objects/SmallIron")
+cells = Array[Vector2i]([Vector2i(15, 8)])
+
+[node name="KeyNotTaken" parent="StuckWatches/CubeBehindLowWall" node_paths=PackedStringArray("target") instance=ExtResource("91_stuck_condition")]
+target = NodePath("../../../Objects/IronKey")
+cells = Array[Vector2i]([Vector2i(15, 1)])
+
+[node name="KuboLockedIn" parent="StuckWatches" instance=ExtResource("90_stuck_watch")]
+
+[node name="CubeAt15_6" parent="StuckWatches/KuboLockedIn" node_paths=PackedStringArray("target") instance=ExtResource("91_stuck_condition")]
+target = NodePath("../../../Objects/SmallIron")
+cells = Array[Vector2i]([Vector2i(15, 6)])
+
+[node name="KuboInside" parent="StuckWatches/KuboLockedIn" instance=ExtResource("91_stuck_condition")]
+cells = Array[Vector2i]([Vector2i(16, 4), Vector2i(16, 5), Vector2i(16, 6), Vector2i(17, 4)])
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(144, 192)

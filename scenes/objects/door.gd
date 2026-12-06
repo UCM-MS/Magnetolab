@@ -54,8 +54,15 @@ func interact(player: Player) -> void:
 	_open_with_key(player)
 
 
-## Kubo stojí na políčku pred dverami (dokončil krok alebo mu pribudol predmet – level to
-## napojí na Inventory.item_added). S kľúčom sa dvere otvoria, bez neho príde locked_arrival.
+## Kubovi pribudol predmet (level napojí Inventory.item_added). Reaguje sa len na kľúč –
+## zdvihnutie iného predmetu pred dverami nemá vyvolať hlášku o zamknutých dverách.
+func on_item_added(item: ItemData, player: Player) -> void:
+	if item.is_key:
+		check_player_in_front(player)
+
+
+## Kubo stojí na políčku pred dverami (dokončil krok alebo dostal kľúč).
+## S kľúčom sa dvere otvoria, bez neho príde locked_arrival.
 func check_player_in_front(player: Player) -> void:
 	if is_open or _opening or player.cell != cell:
 		return

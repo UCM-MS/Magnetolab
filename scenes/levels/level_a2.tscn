@@ -19,6 +19,8 @@
 [ext_resource type="Resource" path="res://resources/level_a2/dialog_button.tres" id="17_button"]
 [ext_resource type="TileSet" path="res://resources/wall_edges_tileset.tres" id="18_wall_edges"]
 
+[ext_resource type="PackedScene" path="res://scenes/objects/stuck_watch.tscn" id="90_stuck_watch"]
+[ext_resource type="PackedScene" path="res://scenes/objects/stuck_condition.tscn" id="91_stuck_condition"]
 [node name="LevelA2" type="Node2D" node_paths=PackedStringArray("room_layer", "wall_layer", "player", "hud")]
 script = ExtResource("1_level")
 room_layer = NodePath("Room")
@@ -99,6 +101,22 @@ dialog = ExtResource("16_pit")
 position = Vector2(224, 144)
 size = Vector2i(1, 7)
 dialog = ExtResource("17_button")
+
+[node name="StuckWatches" type="Node" parent="."]
+
+[node name="BothIronInPits" parent="StuckWatches" instance=ExtResource("90_stuck_watch")]
+
+[node name="SmallIronInPit" parent="StuckWatches/BothIronInPits" node_paths=PackedStringArray("target") instance=ExtResource("91_stuck_condition")]
+target = NodePath("../../../Objects/SmallIron")
+in_pit = true
+
+[node name="IronBoxInPit" parent="StuckWatches/BothIronInPits" node_paths=PackedStringArray("target") instance=ExtResource("91_stuck_condition")]
+target = NodePath("../../../Objects/IronBox")
+in_pit = true
+
+[node name="KeyNotTaken" parent="StuckWatches/BothIronInPits" node_paths=PackedStringArray("target") instance=ExtResource("91_stuck_condition")]
+target = NodePath("../../../Objects/IronKey")
+cells = Array[Vector2i]([Vector2i(13, 1)])
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(128, 184)
