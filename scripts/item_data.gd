@@ -9,3 +9,5 @@ extends Resource
 @export var is_key: bool = false
 ## Obrázok predmetu na zemi aj v HUD.
 @export var icon: Texture2D
+## Je to kompas? Kým ho Kubo nesie, HUD ukazuje kompas (ručička podľa magnetického poľa).
+@export var is_compass: bool = false

@@ -13,6 +13,19 @@
 [ext_resource type="Texture2D" path="res://art/characters/kubo_glove_up_left.png" id="11_glove_up_left"]
 [ext_resource type="Script" path="res://scenes/objects/player_animator.gd" id="12_animator"]
 
+[sub_resource type="Gradient" id="Gradient_lamp"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.45, 0.7, 0.85)
+colors = PackedColorArray(1, 0.95, 0.8, 1, 0.7, 0.66, 0.55, 1, 0.35, 0.33, 0.28, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_lamp"]
+gradient = SubResource("Gradient_lamp")
+width = 224
+height = 112
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [node name="Player" type="Node2D"]
 script = ExtResource("1_player")
 texture_down_right = ExtResource("4_down")
@@ -39,6 +52,10 @@ offset = Vector2(0, -16)
 [node name="GloveSprite" type="Sprite2D" parent="Body"]
 texture = ExtResource("6_glove_down")
 offset = Vector2(0, -16)
+
+[node name="Lamp" type="PointLight2D" parent="."]
+enabled = false
+texture = SubResource("GradientTexture2D_lamp")
 
 [node name="Glove" type="Node2D" parent="."]
 script = ExtResource("2_glove")

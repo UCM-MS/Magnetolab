@@ -11,6 +11,7 @@ enum GuessCheck {
 	FIRST_REPEL, ## rukavica prvýkrát odpudí bedňu-magnet (A3)
 	THROUGH_MATERIAL, ## rukavica prvýkrát pohne / zatrasie magnetickým objektom cez nemagnetickú vec (A4)
 	PICKUP_QUESTION, ## spätná väzba hneď po odpovedi na otázku pickup_question_dialog (A5)
+	COMPASS_DEFLECTED, ## ručička kompasu sa prvýkrát výrazne odkloní od severu – pri magnete (A6)
 }
 
 @export var level_name: String = ""
@@ -73,3 +74,12 @@ enum GuessCheck {
 ## otázka sa dá zopakovať klávesom E pri tabuli).
 @export var conclusion_ok_dialog: DialogData
 @export var conclusion_wrong_dialog: DialogData
+
+@export_group("Kompas a tma (A6)")
+## Smer na mriežke, ktorý je v miestnosti sever (UP (0,-1) = kláves W, RIGHT (1,0) = D...).
+## Podľa neho ukazuje ručička kompasu, kým pri nej nie je magnet.
+@export var north_direction: Vector2i = Vector2i(0, -1)
+## Dialóg, keď Kubo prvýkrát otočí kompas tak, že písmeno S je pri ručičke (zorientovaný kompas).
+@export var compass_oriented_dialog: DialogData
+## Dialóg po prvom rozsvietení ističom (prázdne = bez dialógu).
+@export var lights_on_dialog: DialogData

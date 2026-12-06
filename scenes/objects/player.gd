@@ -53,6 +53,7 @@ var _hold_tween: Tween
 @onready var glove: Glove = $Glove
 @onready var inventory: Inventory = $Inventory
 @onready var _animator: PlayerAnimator = $Animator
+@onready var _lamp: PointLight2D = $Lamp
 
 
 func _ready() -> void:
@@ -145,6 +146,12 @@ func switch_glove_pole() -> void:
 func hold_during(tween: Tween) -> void:
 	_hold_tween = tween
 	tween.finished.connect(func() -> void: _hold_tween = null)
+
+
+## V tme (A6) svieti okolo Kuba lampa – vidí len kúsok okolo seba. Zapína ju level.
+## Kosoštvorcový tvar svetla (2 : 1) sedí na izometrické políčka.
+func set_lamp(on: bool) -> void:
+	_lamp.enabled = on
 
 
 ## Beží animácia, počas ktorej Kubo stojí?

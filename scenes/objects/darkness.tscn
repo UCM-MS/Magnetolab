@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/objects/darkness.gd" id="1_darkness"]
+
+[node name="Darkness" type="CanvasModulate"]
+script = ExtResource("1_darkness")

@@ -22,6 +22,9 @@
 [ext_resource type="Resource" path="res://resources/magnets/drobec.tres" id="19_drobec"]
 [ext_resource type="Resource" path="res://resources/items/iron_clip.tres" id="20_clip"]
 [ext_resource type="Script" path="res://scripts/magnet_data.gd" id="21_mdata"]
+[ext_resource type="Resource" path="res://resources/items/compass.tres" id="22_compass"]
+[ext_resource type="PackedScene" path="res://scenes/objects/circuit_breaker.tscn" id="23_breaker"]
+[ext_resource type="PackedScene" path="res://scenes/objects/darkness.tscn" id="24_darkness"]
 
 [sub_resource type="Resource" id="Resource_react_aluminium_page"]
 script = ExtResource("9_page")
@@ -373,6 +376,17 @@ position = Vector2(224, 240)
 
 [node name="A5IronB" parent="Objects" instance=ExtResource("3_box")]
 position = Vector2(224, 400)
+
+[node name="A6Compass" parent="Objects" instance=ExtResource("12_item")]
+position = Vector2(160, 112)
+data = ExtResource("22_compass")
+
+[node name="A6Breaker" parent="Objects" instance=ExtResource("23_breaker")]
+position = Vector2(224, 144)
+is_on = true
+
+[node name="A6Darkness" parent="." instance=ExtResource("24_darkness")]
+start_dark = false
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1099788993]
 position = Vector2(-48, 160)

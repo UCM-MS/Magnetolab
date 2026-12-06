@@ -50,6 +50,8 @@ var _results_board: ResultsBoard
 var _conclusion_solved: bool = false
 ## Rada „stlač R“ pri zaseknutí sa ukáže najviac raz za pokus (R načíta scénu nanovo).
 var _stuck_hint_shown: bool = false
+## Tma v miestnosti (A6), ak ju level má.
+var _darkness: Darkness
 
 
 func _ready() -> void:
@@ -136,6 +138,55 @@ func _connect_signals() -> void:
 		plate.pressed.connect(_on_plate_pressed.bind(plate))
 		plate.released.connect(plate.gate.close)
 	_connect_magnet_stands()
+	_connect_compass_and_darkness()
+
+
+## A6: kompas v HUD meria pole tam, kde stojí Kubo. Tma: kým nesvieti, Kubovi svieti lampa;
+## istič svetlo zapne a zhasne.
+func _connect_compass_and_darkness() -> void:
+	hud.compass.track(player, level_data.north_direction)
+	hud.compass.deflection_changed.connect(_on_compass_deflection_changed)
+	hud.compass.oriented_changed.connect(_on_compass_oriented_changed)
+	_darkness = get_tree().get_first_node_in_group(Darkness.GROUP) as Darkness
+	if _darkness != null:
+		player.set_lamp(not _darkness.is_lit())
+		_darkness.lights_changed.connect(_on_lights_changed)
+	for node: Node in get_tree().get_nodes_in_group(GridObject.GROUP):
+		var breaker: CircuitBreaker = node as CircuitBreaker
+		if breaker == null:
+			continue
+		if _darkness != null:
+			breaker.switched.connect(_darkness.set_lights)
+		if breaker.gate != null:
+			breaker.switched.connect(_on_breaker_switched.bind(breaker.gate))
+			# Mreža na elektrinu je na začiatku zatvorená; otvorená, len ak je istič už zapnutý.
+			if breaker.is_on:
+				breaker.gate.open.call_deferred()
+
+
+func _on_breaker_switched(on: bool, gate: Gate) -> void:
+	if on:
+		gate.open()
+	else:
+		gate.close()
+
+
+func _on_lights_changed(lit: bool) -> void:
+	player.set_lamp(not lit)
+	if lit:
+		_show_dialog_once(level_data.lights_on_dialog)
+
+
+## Pokus v A6: ručička sa prvýkrát výrazne odklonila od severu (Kubo je pri magnete).
+func _on_compass_deflection_changed(deflected: bool) -> void:
+	if deflected and level_data.guess_check == LevelData.GuessCheck.COMPASS_DEFLECTED:
+		_show_guess_feedback()
+
+
+## Kubo prvýkrát otočil ciferník tak, že písmeno S je pri ručičke.
+func _on_compass_oriented_changed(oriented: bool) -> void:
+	if oriented:
+		_show_dialog_once(level_data.compass_oriented_dialog)
 
 
 ## A5: stojany na magnety, stupnice, zámky so závorou a tabuľa výsledkov.

@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/dialog_box.tscn" id="2_dialog"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="3_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/level_complete_menu.tscn" id="4_complete"]
+[ext_resource type="PackedScene" path="res://scenes/ui/compass.tscn" id="5_compass"]
 
 [node name="HUD" type="CanvasLayer"]
 process_mode = 3
@@ -34,6 +35,8 @@ text = "Inventár"
 [node name="Slots" type="HBoxContainer" parent="InventoryPanel/Margin/Content"]
 layout_mode = 2
 theme_override_constants/separation = 4
+
+[node name="Compass" parent="." instance=ExtResource("5_compass")]
 
 [node name="DialogBox" parent="." instance=ExtResource("2_dialog")]
 

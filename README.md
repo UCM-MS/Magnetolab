@@ -134,6 +134,7 @@ git clone https://github.com/UCM-MS/Magnetolab.git
 | WASD / šípky | pohyb (iný smer = najprv len otočenie) |
 | Medzerník | rukavica zap / vyp |
 | Q | prepnúť pól S / J |
+| C | otočiť ciferník kompasu (keď ho Kubo nesie) |
 | E | interakcia (tabuľa, zdvihnutie predmetu pred sebou, stojan), v dialógu pokračovať; dvere s kľúčom sa otvoria samy |
 | Enter | v dialógu pokračovať |
 | 1–3 | výber odpovede |

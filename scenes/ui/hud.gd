@@ -1,6 +1,6 @@
 class_name Hud
 extends CanvasLayer
-## HUD: inventár (sloty s ikonami predmetov), dialógové okno profesora Magnetóna a pauza.
+## HUD: inventár (sloty s ikonami predmetov), kompas, dialógové okno profesora Magnetóna a pauza.
 
 ## Hráč v pauze alebo po dokončení miestnosti zvolil Hlavné menu.
 signal menu_requested
@@ -22,6 +22,7 @@ var _slot_panels: Array[PanelContainer] = []
 var _slot_icons: Array[TextureRect] = []
 
 @onready var dialog_box: DialogBox = $DialogBox
+@onready var compass: CompassView = $Compass
 @onready var _slots: Container = $InventoryPanel/Margin/Content/Slots
 @onready var _pause_menu: PauseMenu = $PauseMenu
 @onready var _complete_menu: LevelCompleteMenu = $LevelCompleteMenu
@@ -81,6 +82,8 @@ func show_inventory(items: Array[ItemData]) -> void:
 		_slot_icons[i].texture = items[i].icon if has_item else null
 		_slot_icons[i].tooltip_text = items[i].display_name if has_item else ""
 		_slot_panels[i].theme_type_variation = NEXT_SLOT_THEME_TYPE if i == next_magnet else SLOT_THEME_TYPE
+	# Kompas v rohu obrazovky, kým ho Kubo nesie.
+	compass.visible = items.any(func(item: ItemData) -> bool: return item.is_compass)
 
 
 ## Obrazovka výhry. Hra stojí, kým si hráč nevyberie, čo ďalej.
