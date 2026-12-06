@@ -59,6 +59,8 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
 - **Priepasť** – nedá sa na ňu vstúpiť, lúč rukavice cez ňu prejde.
 - **Dvere s kľúčom** – keď Kubo s kľúčom príde pred dvere, kľúč preletí do zámky a dvere sa otvoria samy
   (funguje aj E); **tabuľa** (E), **spúšťacie oblasti** (dialóg pri vstupe).
+- **Animácia Kuba** – poskok pri kroku, dýchanie, opretie do bedne, spätný ráz a záblesk rukavice
+  (`scenes/objects/player_animator.gd`); snímky od grafičiek sú nepovinné (pozri Animácia Kuba).
 - **Dialógové okno** s portrétom Magnetóna (neutral / happy / surprised), otázky s možnosťami (1–3 alebo myš).
 - **HUD** s panelom inventára.
 - **Level A1 „Železo alebo nie?“** – celý bádateľský postup (otázka, spätná väzba po pokuse, kartička po otvorení dverí).
@@ -211,7 +213,8 @@ sú v `main_menu.tscn` (`Background`, `Title`) a ikonu zámku nastavíš v `Lock
    `stuck_condition.tscn` (objekt `target` – prázdny = Kubo – na políčkach `cells`, prípadne `in_pit` =
    bedňa spadla do jamy). Rada príde, keď platia **všetky** podmienky jedného `StuckWatch`. Uväzneného
    Kuba (nemôže kráčať ani tlačiť) netreba zapisovať – to level zistí sám. Podmienky musia platiť len
-   v naozaj zaseknutých stavoch – overujú sa prehľadaním stavov (pozri A1, A2, A4).
+   v naozaj zaseknutých stavoch – overujú sa prehľadaním stavov (pozri A1, A4). Ak sa dá, je lepšie
+   zaseknutie odstrániť úpravou mapy (A2: priečky okolo výklenku železnej bedne).
 
 Po otvorení dverí a zatvorení kartičky sa hráč vráti do menu. Priamy prechod do ďalšej miestnosti zatiaľ neexistuje (`level.gd` po kartičke otvorí hlavné menu).
 
@@ -259,7 +262,7 @@ Obvod miestnosti sa nekreslí (dopočíta sa z podlahy) – značky len pre **pr
      hore (kláves W),
    - 3. (obe čiary) = **roh** – obe hrany naraz,
    - 4.–6. (prerušovaná čiara) = to isté pre **nízku priečku** – vysoká ako predný lem (8 px),
-     nezakryje, čo je za ňou (v A5 žliabok s kockou a tlačidlom). **Nízka priečka sa správa ako stena**
+     nezakryje, čo je za ňou (v A5 žliabok s kockou a tlačidlom, v A2 železnú bedňu vo výklenku). **Nízka priečka sa správa ako stena**
      (Kubo, bedne ani pole magnetu cez ňu neprejdú), preto ju dávaj len tam, kde cez ňu nemá
      nič viditeľne prechádzať – inak by hráč čakal, že ju prekročí.
 3. Hore v paneli zvoľ nástroj **Paint** (ceruzka, kláves D) a klikni na políčko.
@@ -348,7 +351,7 @@ Hotové obrázky sú na konci zoznamu.
 | **Dvere** zatvorené / otvorené | `door_closed.png`, `door_open.png` | 32 × 64, kotva (16, 56) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
 | **Mreža** zatvorená / otvorená | `gate_closed.png`, `gate_open.png` | 32 × 64, kotva (16, 56) | `art/objects/` | áno, `art/placeholders/steny/` | A2, A3 |
 | **Zadná stena** „/“ a „\“ | `wall_back_slash.png`, `wall_back_backslash.png` | 36 × 82, kotva (16, 74) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
-| **Lem** (nízka predná stena); rovnaký obrázok použije aj **nízka priečka** (A5, hra ju posunie na stred hrany, „/“ zrkadlí ako lem) – nový obrázok netreba | `wall_trim.png` | 36 × 26, kotva (20, 16) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3, A5 |
+| **Lem** (nízka predná stena); rovnaký obrázok použije aj **nízka priečka** (A2, A5, hra ju posunie na stred hrany, „/“ zrkadlí ako lem) – nový obrázok netreba | `wall_trim.png` | 36 × 26, kotva (20, 16) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3, A5 |
 | **Priečka** „/“ a „\“ | `wall_partition_slash.png`, `wall_partition_backslash.png` | 36 × 42, kotva (18, 33) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
 | **Stĺpiky** vysoký, nízky, k priečke | `post_high.png`, `post_low.png`, `post_partition.png` | 16 × 74 / 16 × 18 / 16 × 34 | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
 | **Bedňa-magnet** – tyčový magnet: polovica S červená, polovica J modrá + písmená; 4 natočenia podľa strany s pólom S (písmená sa nesmú zrkadliť) | `box_magnet_s_up.png`, `box_magnet_s_right.png`, `box_magnet_s_down.png`, `box_magnet_s_left.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A3 |
@@ -359,6 +362,26 @@ Podrobnosti k stenám, dverám a mreži sú v časti [Steny, dvere a mreža](#st
 **Kubo – stačia 2 smery:** nakreslite `kubo_up_right.png` a `kubo_down_right.png`, smery doľava
 hra vyrobí zrkadlením. Zrkadlenie ale presunie rukavicu na druhú ruku (pri pohybe doľava bude
 na ľavej ruke). Rozhodnite, či vám to vadí – ak áno, nakreslite všetky 4 smery.
+
+#### Animácia Kuba (nepovinné snímky)
+Kubo sa hýbe aj bez ďalších obrázkov: pri kroku poskočí (3 px, tieň sa zmenší), pri státí dýcha
+(o 1 px hore a späť), pri otočení a zdvihnutí predmetu poskočí, do bedne sa oprie a pri pôsobení
+rukavice ho magnet trochu potiahne dopredu (priťahovanie) alebo odtlačí dozadu (odpudzovanie);
+rukavica pri zapnutí a prepnutí pólu zablikne. Hra posúva celý obrázok len o celé pixely.
+
+Kto chce, môže dokresliť **snímky** – hra ich nájde sama podľa mena, programátor nič nemení:
+
+| Čo | Súbory | Poznámka |
+|---|---|---|
+| Chôdza | `kubo_<smer>_walk_1.png`, `kubo_<smer>_walk_2.png`... | prehráva sa 12 snímok/s, kým Kubo kráča |
+| Státie (dýchanie, žmurknutie) | `kubo_<smer>_idle_1.png`, `_idle_2.png`... | 3 snímky/s, keď Kubo chvíľu stojí; vtedy sa obrázok už neposúva o pixel |
+| Rukavica k snímkam | `kubo_glove_<smer>_walk_1.png`... (rovnaké čísla) | ak ruka s rukavicou na snímke inde, nakreslite aj tú; chýbajúca = základná rukavica smeru |
+
+- `<smer>` = `down_right`, `up_right`, `down_left`, `up_left` (ako základné obrázky). Smer doľava bez
+  vlastných obrázkov sa zrkadlí z doprava – aj so snímkami.
+- Rozmer a kotva rovnaké ako základný obrázok (64 × 64, chodidlá na (32, 48)), čísla od 1 bez
+  medzier (hra skončí pri prvom chýbajúcom čísle), najviac 16 snímok. Priečinok `art/characters/`.
+- Poskok pri kroku robí hra, na snímkach chôdze nechajte chodidlá na rovnakej výške.
 
 #### 2. Neskôr – A4 až A6 a doplnky
 Tieto miestnosti a prvky sa ešte navrhujú. Kde je rozmer „upresní sa“, dohodnite ho s programátorom,

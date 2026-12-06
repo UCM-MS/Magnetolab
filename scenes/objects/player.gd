@@ -52,12 +52,14 @@ var _hold_tween: Tween
 @onready var _glove_sprite: Sprite2D = $Body/GloveSprite
 @onready var glove: Glove = $Glove
 @onready var inventory: Inventory = $Inventory
+@onready var _animator: PlayerAnimator = $Animator
 
 
 func _ready() -> void:
 	super._ready()
 	glove.item_pulled.connect(collect)
 	glove.state_changed.connect(_update_glove_color)
+	glove.force_applied.connect(_on_glove_force_applied)
 	_update_glove_color()
 
 
@@ -79,6 +81,7 @@ func _process(delta: float) -> void:
 	elif direction != facing:
 		_set_facing(direction)
 		_turn_timer = TURN_DELAY
+		_animator.play_turn()
 		_use_glove()
 	elif _turn_timer == 0.0:
 		try_step(direction)
@@ -122,6 +125,8 @@ func toggle_glove() -> void:
 		glove_locked_attempt.emit()
 		return
 	glove.toggle()
+	if glove.is_on:
+		_animator.flash_glove()
 	_use_glove()
 
 
@@ -130,6 +135,8 @@ func switch_glove_pole() -> void:
 		glove_locked_attempt.emit()
 		return
 	glove.switch_pole()
+	if glove.is_on:
+		_animator.flash_glove()
 	_use_glove()
 
 
@@ -157,6 +164,12 @@ func collect(item: Item) -> void:
 func _store_in_inventory(item: Item) -> void:
 	inventory.add(item.data)
 	item.queue_free()
+	_animator.play_pickup()
+
+
+## Rukavica pohla objektom alebo ho zatriasla – Kubo pocíti spätný ráz (len vzhľad).
+func _on_glove_force_applied(_target: GridObject, attract: bool) -> void:
+	_animator.play_recoil(_screen_direction(facing), attract)
 
 
 ## Elektromagnet pôsobí stále, kým je zapnutý – preto ho „použijeme“ po každej zmene
@@ -181,14 +194,20 @@ func try_step(direction: Vector2i) -> void:
 	var target: Vector2i = cell + direction
 	if GridManager.has_wall_between(cell, target):
 		return
-	_try_push(target, direction)
+	var pushed: bool = _try_push(target, direction)
 	if not GridManager.can_enter(cell, direction):
 		return
 	# Najprv sa zmení logika (okamžite), animácia ju len dobehne.
 	_is_moving = true
 	var tween: Tween = slide_to(target, STEP_DURATION)
-	tween.finished.connect(func() -> void: _is_moving = false)
+	tween.finished.connect(_on_step_finished)
+	_animator.play_step(STEP_DURATION, pushed, _screen_direction(direction))
 	_use_glove()
+
+
+func _on_step_finished() -> void:
+	_is_moving = false
+	_animator.step_finished()
 
 
 ## Môže Kubo ešte niekam ísť? Áno, ak môže vstúpiť na niektoré susedné políčko alebo
@@ -215,27 +234,37 @@ func _can_push(target: Vector2i, direction: Vector2i) -> bool:
 ## Tlačenie rukou (ako Sokoban): bedňu na `target` posunie o 1 políčko, ak je za ňou voľno.
 ## Len drevené bedne; pri kovovej sa vyšle signál push_blocked (level ukáže hlášku).
 ## Ak je za bedňou priepasť, bedňa do nej spadne a vyplní ju. Stena za bedňou ju zastaví.
-func _try_push(target: Vector2i, direction: Vector2i) -> void:
+## Vráti, či sa bedňa pohla.
+func _try_push(target: Vector2i, direction: Vector2i) -> bool:
 	var box: Box = GridManager.get_object_at(target) as Box
 	if box == null:
-		return
+		return false
 	if not box.can_be_pushed():
+		_animator.play_push_blocked(_screen_direction(direction))
 		push_blocked.emit(box)
-		return
+		return false
 	if GridManager.can_slide_into(target, direction, box.can_fall_into_abyss()):
 		box.slide_to(target + direction, STEP_DURATION)
+		return true
+	return false
 
 
 ## Uloží smer pohľadu a natočí šípku pod hráčom na obrazovke.
 func _set_facing(direction: Vector2i) -> void:
 	facing = direction
-	var screen_dir: Vector2 = GridManager.cell_to_world(cell + direction) - GridManager.cell_to_world(cell)
+	var screen_dir: Vector2 = _screen_direction(direction)
 	_facing_marker.rotation = screen_dir.angle()
 	_update_body_sprite(screen_dir)
 
 
+## Smer na mriežke prevedený na smer na obrazovke (jednotkový vektor po uhlopriečke).
+func _screen_direction(direction: Vector2i) -> Vector2:
+	return (GridManager.cell_to_world(cell + direction) - GridManager.cell_to_world(cell)).normalized()
+
+
 ## Vyberie obrázok Kuba a rukavice podľa smeru na obrazovke: hore = pohľad zozadu,
 ## dole = spredu. Doľava sa použije vlastný obrázok, a ak nie je, zrkadlí sa smer doprava.
+## Animátor dostane meno smeru (down_right...), podľa neho hľadá snímky chôdze a státia.
 func _update_body_sprite(screen_dir: Vector2) -> void:
 	var up: bool = screen_dir.y < 0.0
 	var left: bool = screen_dir.x < 0.0
@@ -249,6 +278,8 @@ func _update_body_sprite(screen_dir: Vector2) -> void:
 		_glove_sprite.texture = glove_texture_up_right if up else glove_texture_down_right
 	_body.flip_h = mirror
 	_glove_sprite.flip_h = mirror
+	var direction_name: String = ("up_" if up else "down_") + ("left" if left and not mirror else "right")
+	_animator.set_direction(direction_name)
 
 
 ## Zapnutá rukavica má farbu pólu (S červená, J modrá), vypnutá ostane sivá.

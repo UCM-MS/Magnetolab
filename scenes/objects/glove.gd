@@ -21,6 +21,9 @@ signal acted_through_material(target: GridObject, moved: bool)
 ## Magnetický objekt je o políčko za okrajom dosahu a lúču po ceste nič nebráni
 ## (žiadna stena ani zatvorená mreža) – rukavica naň nepôsobí. Či Magnetón niečo povie, rozhodne level.
 signal target_out_of_range(target: GridObject)
+## Rukavica pohla objektom alebo ho zatriasla (`attract` = priťahuje ho). Počúva ho hráč –
+## spätný ráz je len vzhľad. Zásah zboku ho nevyšle: bedňu otáča, neťahá ani netlačí.
+signal force_applied(target: GridObject, attract: bool)
 ## Rukavica sa zapla / vypla alebo sa prepol pól. Počúva ho hráč (zafarbenie rukavice na Kubovi).
 signal state_changed
 
@@ -126,6 +129,7 @@ func _act_on_box(box: Box, origin: Vector2i, direction: Vector2i, through_materi
 	var moved: bool = box.slide_until_blocked(move_direction, max_steps) > 0
 	if not moved:
 		box.shake(move_direction)
+	force_applied.emit(box, move_direction != direction)
 	if through_material:
 		acted_through_material.emit(box, moved)
 	if move_direction == direction:
@@ -154,6 +158,7 @@ func _act_on_item(item: Item, direction: Vector2i, path_blocked: bool) -> void:
 		acted_through_material.emit(item, false)
 	else:
 		item_pulled.emit(item)
+	force_applied.emit(item, true)
 
 
 ## V dosahu nie je nič magnetické: je magnetický objekt hneď za okrajom dosahu? Hľadá sa
