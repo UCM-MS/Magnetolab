@@ -112,7 +112,11 @@ func _connect_signals() -> void:
 	for node: Node in get_tree().get_nodes_in_group(EdgeObject.GROUP):
 		if node is Door:
 			node.locked_attempt.connect(hud.show_dialog.bind(UI_TEXTS.locked_door))
+			# Príchod pred dvere bez kľúča: hláška len prvýkrát v miestnosti (E ju povie vždy).
+			node.locked_arrival.connect(_show_dialog_once.bind(UI_TEXTS.locked_door))
 			node.opened.connect(_on_door_opened)
+			# Kľúč pribudol, kým Kubo stojí pred dverami (napr. ho pritiahol) – dvere sa otvoria.
+			player.inventory.item_added.connect(node.check_player_in_front.bind(player).unbind(1))
 		elif node is Gate:
 			node.closed.connect(_on_gate_closed)
 			# Otvorená / zatvorená mreža mení, kam magnety dosiahnu – hneď sa pozrú znova.

@@ -44,6 +44,8 @@ var facing: Vector2i = Vector2i(1, 0)
 var _is_moving: bool = false
 ## Zostávajúci čas pauzy po otočení; kým je > 0, hráč nekráča.
 var _turn_timer: float = 0.0
+## Animácia iného objektu, počas ktorej Kubo stojí (kľúč letí do dverí) – pozri hold_during.
+var _hold_tween: Tween
 
 @onready var _facing_marker: Node2D = $FacingMarker
 @onready var _body: Sprite2D = $Body
@@ -67,7 +69,7 @@ func place_on_grid() -> void:
 ## Iný smer než facing = len otočenie na mieste. Rovnaký smer = krok
 ## (pri držaní klávesu až po uplynutí pauzy TURN_DELAY od otočenia).
 func _process(delta: float) -> void:
-	if _is_moving:
+	if _is_moving or is_held():
 		return
 	_turn_timer = maxf(_turn_timer - delta, 0.0)
 	var direction: Vector2i = _read_input_direction()
@@ -84,6 +86,8 @@ func _process(delta: float) -> void:
 
 ## Medzerník = rukavica zap/vyp, Q = prepnutie pólu, E = interakcia s objektom pred hráčom.
 func _unhandled_input(event: InputEvent) -> void:
+	if is_held():
+		return
 	if event.is_action_pressed(&"glove_toggle"):
 		toggle_glove()
 	elif event.is_action_pressed(&"glove_pole"):
@@ -127,6 +131,18 @@ func switch_glove_pole() -> void:
 		return
 	glove.switch_pole()
 	_use_glove()
+
+
+## Kubo stojí (nekráča, nepoužíva rukavicu ani E), kým beží animácia `tween` iného objektu
+## (dvere: kľúč letí do zámky). Logika sa tým nemení, len sa nečíta vstup.
+func hold_during(tween: Tween) -> void:
+	_hold_tween = tween
+	tween.finished.connect(func() -> void: _hold_tween = null)
+
+
+## Beží animácia, počas ktorej Kubo stojí?
+func is_held() -> bool:
+	return _hold_tween != null
 
 
 ## Malý predmet (pritiahnutý rukavicou alebo zdvihnutý klávesom E) preletí k hráčovi

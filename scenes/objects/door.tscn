@@ -21,6 +21,9 @@ polygon = PackedVector2Array(-12, -6, 12, 6, 12, -38, -12, -50)
 color = Color(0.95, 0.78, 0.2, 1)
 polygon = PackedVector2Array(5, -18, 8, -16, 8, -22, 5, -24)
 
+[node name="KeyHole" type="Marker2D" parent="Look"]
+position = Vector2(6, -20)
+
 [node name="Open" type="Node2D" parent="Look"]
 visible = false
 

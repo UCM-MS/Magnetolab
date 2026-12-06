@@ -57,7 +57,8 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
   Všetko sa dá vyskúšať v pravej časti `test_room`.
 - **Malé predmety** (kľúč, drevená kocka, plastová fľaša) – železné preletia k hráčovi do **inventára (6 slotov)**.
 - **Priepasť** – nedá sa na ňu vstúpiť, lúč rukavice cez ňu prejde.
-- **Dvere s kľúčom** (E), **tabuľa** (E), **spúšťacie oblasti** (dialóg pri vstupe).
+- **Dvere s kľúčom** – keď Kubo s kľúčom príde pred dvere, kľúč preletí do zámky a dvere sa otvoria samy
+  (funguje aj E); **tabuľa** (E), **spúšťacie oblasti** (dialóg pri vstupe).
 - **Dialógové okno** s portrétom Magnetóna (neutral / happy / surprised), otázky s možnosťami (1–3 alebo myš).
 - **HUD** s panelom inventára.
 - **Level A1 „Železo alebo nie?“** – celý bádateľský postup (otázka, spätná väzba po pokuse, kartička po otvorení dverí).
@@ -130,7 +131,7 @@ git clone https://github.com/UCM-MS/Magnetolab.git
 | WASD / šípky | pohyb (iný smer = najprv len otočenie) |
 | Medzerník | rukavica zap / vyp |
 | Q | prepnúť pól S / J |
-| E | interakcia (dvere, tabuľa, zdvihnutie predmetu pred sebou), v dialógu pokračovať |
+| E | interakcia (tabuľa, zdvihnutie predmetu pred sebou, stojan), v dialógu pokračovať; dvere s kľúčom sa otvoria samy |
 | Enter | v dialógu pokračovať |
 | 1–3 | výber odpovede |
 | R | reštart miestnosti |
