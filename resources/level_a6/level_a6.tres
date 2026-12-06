@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialog_page.gd" id="1_page"]
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="2_level"]
+[ext_resource type="Resource" path="res://resources/level_a6/dialog_glove_off.tres" id="3_glove_off"]
+[ext_resource type="Resource" path="res://resources/items/compass.tres" id="4_compass"]
+[ext_resource type="Resource" path="res://resources/level_a6/dialog_compass.tres" id="5_compass_dialog"]
+[ext_resource type="Resource" path="res://resources/level_a6/dialog_feedback_after.tres" id="6_after"]
+[ext_resource type="Resource" path="res://resources/level_a6/dialog_oriented.tres" id="7_oriented"]
+[ext_resource type="Resource" path="res://resources/level_a6/dialog_lights.tres" id="8_lights"]
+
+[sub_resource type="Resource" id="Resource_feedback0"]
+script = ExtResource("1_page")
+text = "Ručička neukazovala stále na sever, odklonila sa. Aj ručička kompasu je malý magnet. Jej červený koniec je pól S. Pól J magnetu ho priťahuje a pól S odpudzuje."
+mood = 2
+
+[sub_resource type="Resource" id="Resource_feedback1"]
+script = ExtResource("1_page")
+text = "Presne tak, Kubo! Ručička sa odklonila. Aj ona je malý magnet. Jej červený koniec je pól S. Pól J magnetu ho priťahuje a pól S odpudzuje."
+mood = 1
+
+[sub_resource type="Resource" id="Resource_feedback2"]
+script = ExtResource("1_page")
+text = "Ručička sa hýbala ďalej, len sa odklonila od severu. Aj ona je malý magnet. Jej červený koniec je pól S. Pól J magnetu ho priťahuje a pól S odpudzuje."
+mood = 2
+
+[sub_resource type="Resource" id="Resource_card"]
+script = ExtResource("1_page")
+title = "Čo si zistil"
+text = "Kompas ukazuje na sever. Podľa neho určíš aj ostatné svetové strany. Pri magnete sa ručička odkloní, lebo aj ona je magnet."
+mood = 1
+
+[resource]
+script = ExtResource("2_level")
+level_name = "Tmavá miestnosť s kompasom"
+guess_check = 5
+guess_feedback = Array[ExtResource("1_page")]([SubResource("Resource_feedback0"), SubResource("Resource_feedback1"), SubResource("Resource_feedback2")])
+guess_feedback_after = ExtResource("6_after")
+info_card = SubResource("Resource_card")
+glove_disabled = true
+glove_disabled_dialog = ExtResource("3_glove_off")
+pickup_question_item = ExtResource("4_compass")
+pickup_question_dialog = ExtResource("5_compass_dialog")
+north_direction = Vector2i(1, 0)
+compass_oriented_dialog = ExtResource("7_oriented")
+lights_on_dialog = ExtResource("8_lights")

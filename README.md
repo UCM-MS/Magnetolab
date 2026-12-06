@@ -62,12 +62,19 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
 - **Animácia Kuba** – poskok pri kroku, dýchanie, opretie do bedne, spätný ráz a záblesk rukavice
   (`scenes/objects/player_animator.gd`); snímky od grafičiek sú nepovinné (pozri Animácia Kuba).
 - **Dialógové okno** s portrétom Magnetóna (neutral / happy / surprised), otázky s možnosťami (1–3 alebo myš).
-- **Dabing** profesora Magnetóna – texty A1–A5 sú finálne a nahrané (chýba len `ui_texts/stuck_restart`).
+- **Dabing** profesora Magnetóna – texty A1–A5 sú finálne a nahrané (chýba len `ui_texts/stuck_restart`);
+  texty A6 sú finálne, ale ešte nenahrané.
 - **HUD** s panelom inventára.
 - **Level A1 „Železo alebo nie?“** – celý bádateľský postup (otázka, spätná väzba po pokuse, kartička po otvorení dverí).
 - **Level A5 „Ktorý magnet je silnejší?“** – meranie Megamagnetu a Drobca sponkou na stupniciach, tabuľa výsledkov
   s otázkou záveru, zámok s kockou a tlačidlom v žliabku, tabuľa Nápoveda; rukavica je vypnutá.
   Magnetón vedie dieťa krok za krokom (ako merať, kam položiť sponku, prečo magnet bedňu drží).
+- **Level A6 „Tmavá miestnosť s kompasom“** – vypadol prúd: Kubo zdvihne kompas, otočí ciferník (C) tak,
+  aby S bolo pri červenom konci ručičky, a podľa pokynov Magnetóna (sever, západ, juh, východ) prejde
+  tmavým bludiskom k ističu. Svetlo otvorí mrežu, pri dverách je magnet – ručička sa pri ňom odkloní
+  (odhad, spätná väzba, kartička). Rukavica je vypnutá. Mapa a overenie sú v CLAUDE.md a `poznamky/a6_navrh.md`.
+- **Kompas, tma a istič** – kompas v rohu obrazovky počíta pole Zeme a magnetov (`scripts/compass_field.gd`),
+  tma s lampou okolo Kuba (`scenes/objects/darkness.tscn`), istič zapína svetlo a mrežu (`circuit_breaker.tscn`).
 - **R** = reštart miestnosti, **Esc** = späť do hlavného menu. Prehrať sa nedá; keď sa Kubo zasekne
   (nemôže sa pohnúť alebo nastalo známe zaseknutie miestnosti), Magnetón raz poradí stlačiť R.
 - **Hlavné menu** – Pokračovať, Hrať (spustí A1), Výber miestnosti, Nastavenia, Autori, Ukončiť; ovláda sa myšou aj klávesnicou.
@@ -76,12 +83,10 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
 - Grafika je zatiaľ **dočasná** (farebné tvary a placeholdery v `art/placeholders/`).
 
 ### 🔧 Robí sa
-- Dabing nových textov: `ui_texts/stuck_restart` (rada „stlač R“).
+- Dabing nových textov: `ui_texts/stuck_restart` (rada „stlač R“) a všetky strany A6 (`resources/level_a6/`).
 
 ### 📋 Ďalej
-1. **MVP:** miestnosti A2–A6 – A2 „Prekvapivé kovy“, A3 „Dva magnety“, A4 „Kam až siaha magnet?“,
-   A5 „Ktorý magnet je silnejší?“, A6 „Tmavá miestnosť s kompasom“; držanie pritiahnutej bedne rukavicou,
-   tlačidlá na podlahe, kompas, železné piliny, pauza,
+1. **MVP:** miestnosti A1–A6 sú hotové; ďalej držanie pritiahnutej bedne rukavicou, železné piliny, pauza,
    finálna grafika a zvuky, export do `.exe`.
 2. **Záverečný test** – otázka ku každému bodu výkonového štandardu (overenie učenia), úvodná a záverečná scéna,
    testovanie s deťmi.
@@ -93,7 +98,7 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
 
 | Člen | Rola | Na čom robí |
 |---|---|---|
-| Lubo | programátor | herné mechaniky (mriežka, rukavica, magnety, objekty), levely A1 – A5, export pre Windows, správa repozitára |
+| Lubo | programátor | herné mechaniky (mriežka, rukavica, magnety, objekty), levely A1 – A6, export pre Windows, správa repozitára |
 | Matej | programátor, SCRUM master | menu a UI, záverečný test, hudba a dabing profesora Magnetóna, dokumentácia v Notione |
 | Katka | grafika | herná grafika: dlaždice, steny, bedne podľa materiálu, predmety |
 | Roberta | grafika | postavy Kubo a profesor Magnetón a ich animácie, cutscény, UI a logo |
@@ -397,6 +402,9 @@ až bude jasná mechanika.
 |---|---|---|---|---|---|
 | **Obrazovka na stene s Magnetónom** – podľa príbehu hovorí z obrazoviek na stenách | `wall_screen.png` | upresní sa (bude v zadnej stene podobne ako dvere) | `art/objects/` | nie | všetky |
 | **Magnetický kotúč** | `magnet_disc.png` | upresní sa (asi 32 × 32) | `art/objects/` | nie | A3 |
+| **Istič** – skrinka na stene s pákou (zapnutý / vypnutý, hra zatiaľ kreslí zelené a červené svetielko) | `circuit_breaker_on.png`, `circuit_breaker_off.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A6 |
+| **Plagát** mladého profesora Magnetóna (vtipný, „viac vlasov, menej magnetov“) – zatiaľ ho kreslí tabuľa | `poster_magneton.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A6 |
+| **Ciferník kompasu v HUD** – elipsa 2 : 1 s písmenami S, V, J, Z a ručička (červený a modrý koniec); hra ho otáča | upresní sa | asi 128 × 64 | `art/ui/` | nie | A6 |
 | **Železné piliny** – ukazujú magnetické pole na podlahe | `iron_filings.png` (prípadne viac hustôt) | 64 × 32, kotva (32, 16) | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A4 |
 | **Stojan na magnet** – prázdny (magnet sa kreslí zvlášť navrch) | `magnet_stand.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A5 |
 | **Megamagnet** – veľký magnet ležiaci na stojane, polovica S červená, polovica J modrá + písmená | `magnet_mega.png` | 64 × 64, kotva (32, 48); kreslite ho vo výške vrchu stojana | `art/objects/` | áno, `sablony/objekt_64x64.png` | A5 |

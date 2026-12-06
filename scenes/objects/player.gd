@@ -217,15 +217,24 @@ func _on_step_finished() -> void:
 	_animator.step_finished()
 
 
-## Môže Kubo ešte niekam ísť? Áno, ak môže vstúpiť na niektoré susedné políčko alebo
-## odtlačiť drevenú bedňu. Ak nie, je uväznený (napr. na moste so železnou bedňou za sebou)
-## a level poradí reštart. (Prehľadaním stavov A1–A5 overené: keď sa nemôže pohnúť
+## Môže Kubo ešte niekam ísť? Áno, ak môže vstúpiť na niektoré susedné políčko, odtlačiť
+## drevenú bedňu alebo zdvihnúť predmet vedľa seba (políčko sa tým uvoľní – A6: kompas pred
+## Kubom na štarte). Ak nie, je uväznený (napr. na moste so železnou bedňou za sebou)
+## a level poradí reštart. (Prehľadaním stavov A1–A6 overené: keď sa nemôže pohnúť
 ## žiadnym smerom, z miestnosti sa už nedostane.)
 func can_move_anywhere() -> bool:
 	for direction: Vector2i in INPUT_DIRECTIONS.values():
-		if GridManager.can_enter(cell, direction) or _can_push(cell + direction, direction):
+		var target: Vector2i = cell + direction
+		if GridManager.can_enter(cell, direction) or _can_push(target, direction) or _can_pick_up(target):
 			return true
 	return false
+
+
+## Dá sa predmet na `target` zdvihnúť rukou (E)? Rovnaké podmienky ako Item.interact.
+func _can_pick_up(target: Vector2i) -> bool:
+	if GridManager.has_wall_between(cell, target) or inventory.is_full():
+		return false
+	return GridManager.get_object_at(target) is Item
 
 
 ## Dá sa bedňa na `target` odtlačiť rukou smerom `direction`? (bez steny pred ňou, drevená,

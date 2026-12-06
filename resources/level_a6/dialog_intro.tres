@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DialogData" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialog_data.gd" id="1_dialog"]
+[ext_resource type="Script" path="res://scripts/dialog_page.gd" id="2_page"]
+
+[sub_resource type="Resource" id="Resource_p0"]
+script = ExtResource("2_page")
+title = "Miestnosť A6: Tmavá miestnosť s kompasom"
+text = "Kubo, vypadol prúd a v laboratóriu je tma! Svetlo zapneš ističom, ten je však niekde v tme."
+mood = 2
+
+[sub_resource type="Resource" id="Resource_p1"]
+script = ExtResource("2_page")
+text = "Nájsť ho ti pomôže kompas. Toto je stará časť laboratória a steny tu nie sú obložené plechom, takže tu kompas funguje."
+
+[sub_resource type="Resource" id="Resource_p2"]
+script = ExtResource("2_page")
+text = "Kompas leží na zemi pred tebou. Zdvihni ho klávesom E."
+
+[resource]
+script = ExtResource("1_dialog")
+pages = Array[ExtResource("2_page")]([SubResource("Resource_p0"), SubResource("Resource_p1"), SubResource("Resource_p2")])

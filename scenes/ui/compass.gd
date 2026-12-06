@@ -43,6 +43,9 @@ var _needle_ready: bool = false
 ## Smer na mriežke, kde je na ciferníku písmeno S, a jeho uhol pre animáciu otočenia.
 var _dial_north: Vector2i = Vector2i(0, -1)
 var _dial_angle: float = 0.0
+## Uhol ciferníka na začiatku a počet otočení o štvrť otáčky (C).
+var _dial_start_angle: float = 0.0
+var _dial_turns: int = 0
 var _dial_tween: Tween
 var _deflected: bool = false
 var _oriented: bool = false
@@ -52,6 +55,7 @@ func _ready() -> void:
 	# Kompas stojí, keď hra stojí (dialóg, pauza).
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	_dial_angle = Vector2(_dial_north).angle()
+	_dial_start_angle = _dial_angle
 
 
 ## Level: kompas meria pole v mieste `target` (Kubo), sever je smer `north` na mriežke.
@@ -62,6 +66,8 @@ func track(target: Node2D, north: Vector2i) -> void:
 	_needle_ready = false
 	_dial_north = Vector2i(-north.y, north.x)
 	_dial_angle = Vector2(_dial_north).angle()
+	_dial_start_angle = _dial_angle
+	_dial_turns = 0
 
 
 func _process(delta: float) -> void:
@@ -78,12 +84,21 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed(&"compass_rotate"):
 		_dial_north = Vector2i(-_dial_north.y, _dial_north.x)
+		_dial_turns += 1
 		if _dial_tween:
 			_dial_tween.kill()
-		_dial_tween = create_tween()
-		var target_angle: float = _dial_angle + PI / 2.0
-		_dial_tween.tween_property(self, "_dial_angle", target_angle, DIAL_TURN_DURATION)
+		# Cieľ sa počíta z počtu otočení (nie z rozbehnutého uhla), aby rýchle stláčanie C
+		# nenechalo ciferník nakrivo. Dotočí sa aj počas dialógu (napr. a6_oriented hneď po otočení).
+		_dial_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		var target_angle: float = _dial_start_angle + _dial_turns * PI / 2.0
+		_dial_tween.tween_method(_set_dial_angle, _dial_angle, target_angle, DIAL_TURN_DURATION)
 		get_viewport().set_input_as_handled()
+
+
+## Počas dialógu (pauza) _process nebeží – ciferník sa prekreslí sám.
+func _set_dial_angle(angle: float) -> void:
+	_dial_angle = angle
+	queue_redraw()
 
 
 ## Ručička sa k smeru poľa dotočí ako na pružine (najkratšou cestou), pri prvom zobrazení hneď.

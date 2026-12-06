@@ -52,6 +52,7 @@ func set_lights(lit: bool) -> void:
 	_lit = lit
 	if _tween:
 		_tween.kill()
-	_tween = create_tween()
+	# Svetlo sa rozsvieti aj počas dialógu, ktorý sa pri rozsvietení ukáže (dialóg pozastaví hru).
+	_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_tween.tween_method(_set_color, color, Color.WHITE if lit else DARK_COLOR, FADE_DURATION)
 	lights_changed.emit(lit)

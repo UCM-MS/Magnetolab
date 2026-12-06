@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DialogData" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialog_data.gd" id="1_dialog"]
+[ext_resource type="Script" path="res://scripts/dialog_page.gd" id="2_page"]
+
+[sub_resource type="Resource" id="Resource_p0"]
+script = ExtResource("2_page")
+text = "Výborne! Kompas máš v rohu obrazovky. Červený koniec ručičky ukazuje vždy na sever."
+mood = 1
+
+[sub_resource type="Resource" id="Resource_p1"]
+script = ExtResource("2_page")
+text = "Klávesom C otáčaš ciferník. Otoč ho tak, aby bolo písmeno S pri červenom konci ručičky. Potom ti kompas ukáže aj východ, juh a západ."
+
+[sub_resource type="Resource" id="Resource_step_1"]
+script = ExtResource("2_page")
+text = "Istič nájdeš podľa mojich pokynov. Najprv choď na sever, kým neprídeš na križovatku, kde sa chodba rozdvojí."
+
+[resource]
+script = ExtResource("1_dialog")
+pages = Array[ExtResource("2_page")]([SubResource("Resource_p0"), SubResource("Resource_p1"), SubResource("Resource_step_1")])
