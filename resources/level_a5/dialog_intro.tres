@@ -6,22 +6,22 @@
 [sub_resource type="Resource" id="Resource_p0"]
 script = ExtResource("2_page")
 title = "Miestnosť A5: Ktorý magnet je silnejší?"
-text = "[Vitaj v meracej miestnosti! Rukavicu som ti vypol, tu ju nebudeš potrebovať – aj ona je magnet a pri meraní by prekážala.]"
+text = "Vitaj v meracej miestnosti! Rukavicu som ti vypol, tu ju nebudeš potrebovať – aj ona je magnet a pri meraní by prekážala."
 mood = 1
 
 [sub_resource type="Resource" id="Resource_p1"]
 script = ExtResource("2_page")
-text = "[Pozri sa na tieto dva magnety. Ten veľký je Megamagnet, ten malý Drobec.]"
+text = "Pozri sa na tieto dva magnety. Ten veľký je Megamagnet, ten malý Drobec."
 
 [sub_resource type="Resource" id="Resource_p2"]
 script = ExtResource("2_page")
 title = "Odhadni"
-text = "[Ktorý z nich je podľa teba silnejší?]"
+text = "Ktorý z nich je podľa teba silnejší?"
 options = PackedStringArray("Megamagnet, veď je väčší", "Drobec", "Sú rovnako silné")
 
 [sub_resource type="Resource" id="Resource_p3"]
 script = ExtResource("2_page")
-text = "[To je tvoj odhad. Overíme ho pokusom. Na zemi leží železná sponka – zdvihni ju klávesom E.]"
+text = "To je tvoj odhad. Overíme ho pokusom. Na zemi leží železná sponka – zdvihni ju klávesom E."
 mood = 1
 
 [resource]

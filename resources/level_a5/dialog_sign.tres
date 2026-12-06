@@ -6,18 +6,18 @@
 [sub_resource type="Resource" id="Resource_p0"]
 script = ExtResource("2_page")
 title = "Ovládanie"
-text = "[E – zdvihni alebo polož sponku
+text = "E – zdvihni alebo polož sponku
 E – vezmi, polož alebo vymeň magnet na stojane
 Unesieš len jeden magnet.
-R – skús miestnosť znova]"
+R – skús miestnosť znova"
 
 [sub_resource type="Resource" id="Resource_p1"]
 script = ExtResource("2_page")
 title = "Čo už vieš"
-text = "[A1: Magnet priťahuje predmety zo železa. Drevo ani plast nepriťahuje. Magnet pôsobí aj na diaľku, bez dotyku.
+text = "A1: Magnet priťahuje predmety zo železa. Drevo ani plast nepriťahuje. Magnet pôsobí aj na diaľku, bez dotyku.
 A2: Magnet priťahuje len niektoré kovy. Nekovové predmety nepriťahuje nikdy.
 A3: Opačné póly sa priťahujú, rovnaké odpudzujú. Železo priťahujú oba póly.
-A4: Magnet pôsobí len do určitej vzdialenosti. Priestor okolo neho, kde pôsobí, je magnetické pole.]"
+A4: Magnet pôsobí len do určitej vzdialenosti. Priestor okolo neho, kde pôsobí, je magnetické pole."
 
 [resource]
 script = ExtResource("1_dialog")

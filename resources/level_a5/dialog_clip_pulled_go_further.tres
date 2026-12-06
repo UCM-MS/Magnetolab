@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="Resource_p0"]
 script = ExtResource("2_page")
-text = "[Odtiaľto ju pritiahol. Pritiahne ju aj z čísla o jedno ďalej? Skús to.]"
+text = "Odtiaľto ju pritiahol. Pritiahne ju aj z čísla o jedno ďalej? Skús to."
 mood = 1
 
 [resource]

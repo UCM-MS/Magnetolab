@@ -6,13 +6,13 @@
 [sub_resource type="Resource" id="Resource_p0"]
 script = ExtResource("2_page")
 title = "Miestnosť A4: Kam až siaha magnet?"
-text = "[Kubo, dnes zistíme, kam až siaha magnet.]"
+text = "Kubo, dnes zistíme, kam až siaha magnet."
 mood = 1
 
 [sub_resource type="Resource" id="Resource_p1"]
 script = ExtResource("2_page")
 title = "Odhadni"
-text = "[Za medenou bedňou je magnet. Odtlačíš ho rukavicou cez meď?]"
+text = "Za medenou bedňou je magnet. Odtlačíš ho rukavicou cez meď?"
 options = PackedStringArray("nie, meď magnet zastaví", "áno, ale slabšie", "áno, meď magnetu nevadí")
 correct_option = 2
 

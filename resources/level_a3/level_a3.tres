@@ -7,16 +7,16 @@
 
 [sub_resource type="Resource" id="Resource_feedback0"]
 script = ExtResource("2_page")
-text = "[Bedňa sa nepritiahla, ale odtlačila – rovnaké póly sa odpudzujú.]"
+text = "Bedňa sa nepritiahla, ale odtlačila – rovnaké póly sa odpudzujú."
 
 [sub_resource type="Resource" id="Resource_feedback1"]
 script = ExtResource("2_page")
-text = "[Správne, Kubo! Rovnaké póly sa odpudzujú, preto sa bedňa odtlačila.]"
+text = "Správne, Kubo! Rovnaké póly sa odpudzujú, preto sa bedňa odtlačila."
 mood = 1
 
 [sub_resource type="Resource" id="Resource_feedback2"]
 script = ExtResource("2_page")
-text = "[Bedňa sa odtlačila – rovnaké póly sa odpudzujú. Magnet na magnet pôsobí.]"
+text = "Bedňa sa odtlačila – rovnaké póly sa odpudzujú. Magnet na magnet pôsobí."
 
 [sub_resource type="Resource" id="Resource_card"]
 script = ExtResource("2_page")

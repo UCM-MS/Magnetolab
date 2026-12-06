@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Resource_p0"]
 script = ExtResource("2_page")
 title = "Ako merať"
-text = "[Pred každým magnetom je stupnica s číslami. Polož sponku (E) na číslo 5. Ak ju magnet nepritiahne, zdvihni ju a polož o číslo bližšie. Hľadáme najvzdialenejšie číslo, z ktorého ju magnet ešte pritiahne.]"
+text = "Pred každým magnetom je stupnica s číslami. Polož sponku (E) na číslo 5. Ak ju magnet nepritiahne, zdvihni ju a polož o číslo bližšie. Hľadáme najvzdialenejšie číslo, z ktorého ju magnet ešte pritiahne."
 
 [resource]
 script = ExtResource("1_dialog")

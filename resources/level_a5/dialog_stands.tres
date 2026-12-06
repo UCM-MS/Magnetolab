@@ -5,11 +5,11 @@
 
 [sub_resource type="Resource" id="Resource_p0"]
 script = ExtResource("2_page")
-text = "[Tu sú stojany na magnety. Magnet zoberieš aj položíš klávesom E, unesieš len jeden.]"
+text = "Tu sú stojany na magnety. Magnet zoberieš aj položíš klávesom E, unesieš len jeden."
 
 [sub_resource type="Resource" id="Resource_p1"]
 script = ExtResource("2_page")
-text = "[Železnú bedňu treba dostať na tlačidlo za mrežou – otvorí mrežu ku kľúču. Magnet na stojane pritiahne železo, ktoré je s ním v rade a na ktoré dosiahne.]"
+text = "Železnú bedňu treba dostať na tlačidlo za mrežou – otvorí mrežu ku kľúču. Magnet na stojane pritiahne železo, ktoré je s ním v rade a na ktoré dosiahne."
 
 [resource]
 script = ExtResource("1_dialog")

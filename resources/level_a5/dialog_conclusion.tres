@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Resource_p0"]
 script = ExtResource("2_page")
 title = "Záver"
-text = "[Ktorý magnet je teda silnejší?]"
+text = "Ktorý magnet je teda silnejší?"
 options = PackedStringArray("Megamagnet", "Drobec", "Sú rovnako silné")
 correct_option = 1
 

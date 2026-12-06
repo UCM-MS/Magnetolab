@@ -5,13 +5,13 @@
 
 [sub_resource type="Resource" id="Resource_p0"]
 script = ExtResource("2_page")
-text = "[Aha, Kubo, tlačidlo! A tu sú malé kocky.]"
+text = "Aha, Kubo, tlačidlo! A tu sú malé kocky."
 mood = 2
 
 [sub_resource type="Resource" id="Resource_p1"]
 script = ExtResource("2_page")
 title = "Odhadni"
-text = "[Ktorú kocku dostaneš magnetom na tlačidlo?]"
+text = "Ktorú kocku dostaneš magnetom na tlačidlo?"
 options = PackedStringArray("zlatú", "medenú", "železnú")
 correct_option = 2
 

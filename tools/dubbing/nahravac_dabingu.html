@@ -261,8 +261,9 @@ function parseTres(text) {
   return sections;
 }
 
+// \b: atribút id="..." sa nesmie nájsť ako koniec uid="..." (Godot píše uid pred id).
 function attr(header, name) {
-  const m = header.match(new RegExp(name + '="([^"]*)"'));
+  const m = header.match(new RegExp("\\b" + name + '="([^"]*)"'));
   return m ? m[1] : null;
 }
 

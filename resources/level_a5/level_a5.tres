@@ -25,21 +25,21 @@
 
 [sub_resource type="Resource" id="Resource_feedback0"]
 script = ExtResource("2_page")
-text = "[Podľa veľkosti sa to spoľahlivo zistiť nedá. Skús radšej merať.]"
+text = "Podľa veľkosti sa to spoľahlivo zistiť nedá. Skús radšej merať."
 
 [sub_resource type="Resource" id="Resource_feedback1"]
 script = ExtResource("2_page")
-text = "[Farba je len náter, o sile magnetu nič nepovie. Skús radšej merať.]"
+text = "Farba je len náter, o sile magnetu nič nepovie. Skús radšej merať."
 
 [sub_resource type="Resource" id="Resource_feedback2"]
 script = ExtResource("2_page")
-text = "[Výborne! Polož sponku na stupnicu ďaleko od magnetu a posúvaj ju bližšie, kým ju magnet nepritiahne.]"
+text = "Výborne! Polož sponku na stupnicu ďaleko od magnetu a posúvaj ju bližšie, kým ju magnet nepritiahne."
 mood = 1
 
 [sub_resource type="Resource" id="Resource_card"]
 script = ExtResource("2_page")
 title = "Čo si zistil"
-text = "[Magnety majú rôznu silu. Silnejší magnet pritiahne železo z väčšej diaľky, má väčšie magnetické pole. Sila magnetu závisí najmä od materiálu, nielen od veľkosti. Zistíš ju meraním.]"
+text = "Magnety majú rôznu silu. Silnejší magnet pritiahne železo z väčšej diaľky, má väčšie magnetické pole. Sila magnetu závisí najmä od materiálu, nielen od veľkosti. Zistíš ju meraním."
 mood = 1
 
 [resource]

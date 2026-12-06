@@ -10,15 +10,15 @@
 
 [sub_resource type="Resource" id="Resource_feedback0"]
 script = ExtResource("2_page")
-text = "[Zlatá kocka sa nepohla – zlato magnet nepriťahuje. Na tlačidlo sa dostala železná kocka, lebo magnet priťahuje železo.]"
+text = "Zlatá kocka sa nepohla – zlato magnet nepriťahuje. Na tlačidlo sa dostala železná kocka, lebo magnet priťahuje železo."
 
 [sub_resource type="Resource" id="Resource_feedback1"]
 script = ExtResource("2_page")
-text = "[Medená kocka sa nepohla – meď magnet nepriťahuje. Na tlačidlo sa dostala železná kocka, lebo magnet priťahuje železo.]"
+text = "Medená kocka sa nepohla – meď magnet nepriťahuje. Na tlačidlo sa dostala železná kocka, lebo magnet priťahuje železo."
 
 [sub_resource type="Resource" id="Resource_feedback2"]
 script = ExtResource("2_page")
-text = "[Správne, Kubo! Magnet priťahuje železo, preto sa železná kocka pohla až na tlačidlo.]"
+text = "Správne, Kubo! Magnet priťahuje železo, preto sa železná kocka pohla až na tlačidlo."
 mood = 1
 
 [sub_resource type="Resource" id="Resource_card"]

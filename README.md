@@ -62,12 +62,12 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
 - **Animácia Kuba** – poskok pri kroku, dýchanie, opretie do bedne, spätný ráz a záblesk rukavice
   (`scenes/objects/player_animator.gd`); snímky od grafičiek sú nepovinné (pozri Animácia Kuba).
 - **Dialógové okno** s portrétom Magnetóna (neutral / happy / surprised), otázky s možnosťami (1–3 alebo myš).
+- **Dabing** profesora Magnetóna – texty A1–A5 sú finálne a nahrané (chýba len `ui_texts/stuck_restart`).
 - **HUD** s panelom inventára.
 - **Level A1 „Železo alebo nie?“** – celý bádateľský postup (otázka, spätná väzba po pokuse, kartička po otvorení dverí).
 - **Level A5 „Ktorý magnet je silnejší?“** – meranie Megamagnetu a Drobca sponkou na stupniciach, tabuľa výsledkov
   s otázkou záveru, zámok s kockou a tlačidlom v žliabku, tabuľa Nápoveda; rukavica je vypnutá.
   Magnetón vedie dieťa krok za krokom (ako merať, kam položiť sponku, prečo magnet bedňu drží).
-  Texty dialógov sú dočasné.
 - **R** = reštart miestnosti, **Esc** = späť do hlavného menu. Prehrať sa nedá; keď sa Kubo zasekne
   (nemôže sa pohnúť alebo nastalo známe zaseknutie miestnosti), Magnetón raz poradí stlačiť R.
 - **Hlavné menu** – Pokračovať, Hrať (spustí A1), Výber miestnosti, Nastavenia, Autori, Ukončiť; ovláda sa myšou aj klávesnicou.
@@ -76,7 +76,7 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
 - Grafika je zatiaľ **dočasná** (farebné tvary a placeholdery v `art/placeholders/`).
 
 ### 🔧 Robí sa
-- Level A5 – finálne texty dialógov.
+- Dabing nových textov: `ui_texts/stuck_restart` (rada „stlač R“).
 
 ### 📋 Ďalej
 1. **MVP:** miestnosti A2–A6 – A2 „Prekvapivé kovy“, A3 „Dva magnety“, A4 „Kam až siaha magnet?“,
@@ -192,6 +192,11 @@ sú v `main_menu.tscn` (`Background`, `Title`) a ikonu zámku nastavíš v `Lock
 - `@export` pre veci, ktoré sa nastavujú v editore (materiál, pól...).
 - Objekty spolu komunikujú cez **signály**, nie cez pevné cesty k uzlom.
 - Texty pre hráča **nikdy natvrdo v kóde** – patria do `.tres` súborov.
+- **Texty sa píšu rovno ako finálne** – spisovná slovenčina, pre deti 4. ročníka, hlasom profesora
+  Magnetóna (krátko, jednoducho, oslovuje Kuba), **bez hranatých zátvoriek** a označenia „dočasný“.
+  Matej ich nahrá presne tak, ako sú. **Zmena textu, ktorý už má nahrávku, = nahrať ho znova**
+  (nahrávač ukáže ⚠) – preto ju vždy napíš do správy k commitu / do Issue. Id strany (`sub_resource`)
+  ani názov `.tres` nemeň, podľa nich hra nájde nahrávku.
 - Viac v TDD v Notione.
 
 ### Ako sa robí nový level

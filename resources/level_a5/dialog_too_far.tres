@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="Resource_p0"]
 script = ExtResource("2_page")
-text = "[Na toľko políčok tento magnet nedosiahne. Pozri sa na tabuľu – ktorý dosiahne ďalej?]"
+text = "Na toľko políčok tento magnet nedosiahne. Pozri sa na tabuľu – ktorý dosiahne ďalej?"
 mood = 2
 
 [resource]

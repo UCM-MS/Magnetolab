@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Resource_p0"]
 script = ExtResource("2_page")
 title = "Miestnosť A2: Prekvapivé kovy"
-text = "[Tu sú samé kovy, Kubo. Pritiahne magnet všetky?]"
+text = "Tu sú samé kovy, Kubo. Pritiahne magnet všetky?"
 mood = 1
 
 [resource]

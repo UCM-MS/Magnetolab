@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="Resource_p0"]
 script = ExtResource("2_page")
-text = "[Sponka ostala ležať – sem pole magnetu nesiaha. Zdvihni ju a polož o číslo bližšie.]"
+text = "Sponka ostala ležať – sem pole magnetu nesiaha. Zdvihni ju a polož o číslo bližšie."
 
 [resource]
 script = ExtResource("1_dialog")

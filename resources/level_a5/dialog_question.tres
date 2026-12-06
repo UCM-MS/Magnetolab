@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Resource_p0"]
 script = ExtResource("2_page")
 title = "Navrhni postup"
-text = "[Ako zistíš, ktorý magnet je silnejší?]"
+text = "Ako zistíš, ktorý magnet je silnejší?"
 options = PackedStringArray("Podľa veľkosti", "Podľa farby", "Zmeriam, z koľkých políčok pritiahne sponku")
 
 [resource]
