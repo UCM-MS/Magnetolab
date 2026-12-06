@@ -49,7 +49,7 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
   zboku nepôsobí. Dosah 4 políčka,
   políčka v dosahu sa po zapnutí jemne zvýraznia.
 - **Magnety na stojanoch** (pre A5) – prenosné magnety Megamagnet (dosah 2) a Drobec (dosah 4) a stojany:
-  E = položiť / zobrať / vymeniť magnet, Kubo unesie jeden. Magnet na stojane ťahá železo hneď, ako ho Kubo
+  E = zobrať magnet zo stojana / položiť ho na prázdny stojan, Kubo unesie oba (položí ten, ktorý zobral skôr – v inventári má žltý rámček). Magnet na stojane ťahá železo hneď, ako ho Kubo
   položí; železo, ktoré sa dotýka magnetu, pri ňom ostane. **Stupnice** so železnou **sponkou** na meranie
   dosahu, **tabuľa výsledkov** (zápis po nájdení hranice, otázka záveru otvorí mrežu), **zámok**
   (magnet na stojane pritiahne kocku na tlačidlo v žliabku a mreža sa otvorí; v test_room aj závora

@@ -7,8 +7,8 @@
 script = ExtResource("2_page")
 title = "Ovládanie"
 text = "E – zdvihni alebo polož sponku
-E – vezmi, polož alebo vymeň magnet na stojane
-Unesieš len jeden magnet.
+E – vezmi magnet zo stojana alebo ho polož na prázdny stojan
+Unesieš oba magnety. Položíš ten, ktorý si zobral skôr – v inventári má žltý rámček.
 R – skús miestnosť znova"
 
 [sub_resource type="Resource" id="Resource_p1"]

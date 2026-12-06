@@ -5,14 +5,15 @@ extends Magnet
 ## položí, a prestane, keď ho zoberie (nič sa nezapína). Pôsobí ako Magnet s dosahom
 ## z údajov položeného magnetu (MagnetData).
 ##
-## E pri stojane: prázdny stojan + Kubo nesie magnet = položí; plný stojan + Kubo nič
-## nenesie = zoberie; plný stojan + Kubo nesie magnet = vymení. Kubo unesie najviac jeden.
+## E pri stojane: plný stojan = Kubo magnet zoberie (pridá sa na koniec inventára, aj keď
+## už jeden nesie); prázdny stojan = položí magnet, ktorý zobral najskôr (Inventory.find_magnet).
+## Kubo unesie oba magnety. Výmena sú dve stlačenia E: zober, potom polož ten, čo nesieš.
 ##
 ## Meranie: stupnice (FloorScale), ktoré patria k stojanu, mu priradí level (`scales`).
 ## Po položení magnetu alebo sponky stojan zistí, či magnet na sponku dosiahne, a pošle
 ## `clip_measured`. Zapisuje a vyhodnocuje to tabuľa výsledkov (ResultsBoard).
 
-## Kubo položil na stojan magnet / zobral ho (pri výmene najprv zobral, potom položil).
+## Kubo položil na stojan magnet / zobral ho.
 signal magnet_placed(magnet: MagnetData)
 signal magnet_taken(magnet: MagnetData)
 ## Reakcie pre dialógy (vyhodnotia sa po položení magnetu, rozhodne o nich level):
@@ -54,18 +55,15 @@ func get_range() -> int:
 	return magnet.range_cells if magnet != null else 0
 
 
-## E: položiť, zobrať alebo vymeniť magnet (pozri popis triedy).
+## E: plný stojan = zobrať magnet, prázdny = položiť prvý zobraný (pozri popis triedy).
 func interact(player: Player) -> void:
+	if magnet != null:
+		if not player.inventory.is_full():
+			player.inventory.add(_take_magnet())
+		return
 	var carried: MagnetData = player.inventory.find_magnet()
-	if magnet == null and carried == null:
-		return
-	if magnet != null and carried == null and player.inventory.is_full():
-		return
 	if carried != null:
 		player.inventory.remove(carried)
-	if magnet != null:
-		player.inventory.add(_take_magnet())
-	if carried != null:
 		_place_magnet(carried)
 
 

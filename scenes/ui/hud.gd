@@ -14,8 +14,11 @@ signal next_level_requested
 const SLOT_SIZE: Vector2 = Vector2(40, 40)
 ## Vzhľad slotu je v Theme (resources/ui_theme.tres) pod týmto názvom.
 const SLOT_THEME_TYPE: StringName = &"InventorySlot"
+## Slot s magnetom, ktorý Kubo položí na stojan ako ďalší (žltý rámček, A5).
+const NEXT_SLOT_THEME_TYPE: StringName = &"InventorySlotNext"
 
-## Ikony v slotoch (v poradí zľava).
+## Sloty a ich ikony (v poradí zľava).
+var _slot_panels: Array[PanelContainer] = []
 var _slot_icons: Array[TextureRect] = []
 
 @onready var dialog_box: DialogBox = $DialogBox
@@ -64,16 +67,20 @@ func _create_slot() -> Control:
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	slot.add_child(icon)
+	_slot_panels.append(slot)
 	_slot_icons.append(icon)
 	return slot
 
 
-## Prekreslí sloty podľa obsahu inventára (prázdne sloty ostanú prázdne).
+## Prekreslí sloty podľa obsahu inventára (prázdne sloty ostanú prázdne). Magnet, ktorý
+## Kubo položí na stojan ako ďalší, má zvýraznený slot.
 func show_inventory(items: Array[ItemData]) -> void:
+	var next_magnet: int = Inventory.next_magnet_index(items)
 	for i: int in _slot_icons.size():
 		var has_item: bool = i < items.size()
 		_slot_icons[i].texture = items[i].icon if has_item else null
 		_slot_icons[i].tooltip_text = items[i].display_name if has_item else ""
+		_slot_panels[i].theme_type_variation = NEXT_SLOT_THEME_TYPE if i == next_magnet else SLOT_THEME_TYPE
 
 
 ## Obrazovka výhry. Hra stojí, kým si hráč nevyberie, čo ďalej.

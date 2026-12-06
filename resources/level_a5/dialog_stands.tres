@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="Resource_p0"]
 script = ExtResource("2_page")
-text = "Tu sú stojany na magnety. Magnet zoberieš aj položíš klávesom E, unesieš len jeden."
+text = "Tu sú stojany na magnety. Klávesom E magnet zo stojana zoberieš a na prázdny stojan ho položíš. Unesieš aj oba naraz – položíš ten, ktorý si zobral skôr."
 
 [sub_resource type="Resource" id="Resource_p1"]
 script = ExtResource("2_page")

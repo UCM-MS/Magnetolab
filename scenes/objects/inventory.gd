@@ -33,12 +33,21 @@ func has_item(item: ItemData) -> bool:
 	return items.has(item)
 
 
-## Prenosný magnet, ktorý Kubo nesie (unesie najviac jeden – stojan ho len vymení), alebo null.
+## Magnet, ktorý Kubo položí na prázdny stojan ako ďalší, alebo null. Kubo unesie viac
+## magnetov (A5: oba) a kladie ich v poradí, v akom ich zobral – zobraný magnet sa pridá
+## na koniec inventára, takže ďalší na položenie je prvý magnet zľava.
 func find_magnet() -> MagnetData:
-	for item: ItemData in items:
-		if item is MagnetData:
-			return item
-	return null
+	var index: int = next_magnet_index(items)
+	return items[index] as MagnetData if index >= 0 else null
+
+
+## Index magnetu, ktorý sa položí ako ďalší (-1 = Kubo nenesie magnet). Statická, aby
+## HUD zvýraznil ten istý slot podľa rovnakého pravidla ako stojan.
+static func next_magnet_index(list: Array[ItemData]) -> int:
+	for i: int in list.size():
+		if list[i] is MagnetData:
+			return i
+	return -1
 
 
 ## Prvý kľúč v inventári, alebo null.
