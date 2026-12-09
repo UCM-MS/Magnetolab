@@ -10,6 +10,8 @@ extends EditorScript
 ## Rozloženie atlasu (bunka = 64x32 px, vysoká dlaždica zaberie viac buniek pod sebou):
 ##   (0,0) podlaha (floor_2.png)   (1,0) vysoká stena   (2,0) priepasť
 ##   (3,0) podlaha s magnetom      (4,0) lem – nízka stena 64 x 40 (wall_low.png)
+##   (5,0) podlaha A2 (floor_a2.png, šachovnica)   (6,0) podlaha A3 (floor_a3.png, drevo)
+##   Nová dlaždica ide vždy na koniec (ďalšie x), aby sa existujúce súradnice neposunuli.
 ##   Steny (1,0) a (4,0) ostávajú v atlase (súradnice sa nesmú meniť), ale levely ich
 ##   už nepoužívajú – steny stoja na hranách a kreslí ich scenes/objects/room_walls.gd.
 ##
@@ -37,6 +39,8 @@ const FIXED_TILES: Dictionary[String, Vector2i] = {
 	"res://art/tiles/wall.png": Vector2i(1, 0),
 	"res://art/tiles/abyss.png": Vector2i(2, 0),
 	"res://art/tiles/floor.png": Vector2i(3, 0),
+	"res://art/tiles/floor_a2.png": Vector2i(5, 0),
+	"res://art/tiles/floor_a3.png": Vector2i(6, 0),
 }
 ## Lem (nízka stena) 64 x 40 od grafičky.
 const LOW_WALL_PATH: String = "res://art/tiles/wall_low.png"
@@ -126,7 +130,7 @@ static func build_atlas() -> Error:
 
 ## Nastaví v TileSete veľkosť (size_in_atlas) a posun (texture_origin) každej dlaždice
 ## podľa výšky jej obrázka a TileSet uloží. Dlaždicu, ktorá v TileSete ešte nie je
-## (nízka stena), vytvorí. Custom data existujúcich dlaždíc (solid, abyss) sa nemenia.
+## (nízka stena, nové podlahy), vytvorí. Custom data existujúcich dlaždíc (solid, abyss) sa nemenia.
 static func update_tileset() -> Error:
 	var tileset: TileSet = load(TILESET_PATH)
 	var source: TileSetAtlasSource = tileset.get_source(SOURCE_ID)

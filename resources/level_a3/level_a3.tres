@@ -33,3 +33,4 @@ guess_feedback = Array[ExtResource("2_page")]([SubResource("Resource_feedback0")
 key_pulled_dialog = ExtResource("5_key")
 magnet_side_dialog = ExtResource("4_side")
 info_card = SubResource("Resource_card")
+wall_art_set = "lvl3"

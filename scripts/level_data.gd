@@ -83,3 +83,8 @@ enum GuessCheck {
 @export var compass_oriented_dialog: DialogData
 ## Dialóg po prvom rozsvietení ističom (prázdne = bez dialógu).
 @export var lights_on_dialog: DialogData
+
+@export_group("Grafika")
+## Sada obrázkov stien: priečinok art/tiles/steny/<sada>/ (A1 = "lvl1"...). Prázdne = steny
+## sa kreslia dočasnými polygónmi (aj keď v sade niektorý obrázok chýba, kreslí sa polygón).
+@export var wall_art_set: String = ""

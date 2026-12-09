@@ -76,6 +76,7 @@ func _add_room_walls() -> void:
 	if wall_layer != null:
 		wall_layer.visible = false
 	var walls: RoomWalls = ROOM_WALLS_SCENE.instantiate()
+	walls.art_set = level_data.wall_art_set
 	player.add_sibling(walls)
 	walls.build()
 

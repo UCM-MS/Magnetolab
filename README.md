@@ -80,7 +80,8 @@ dáva nápovedy a vysvetľuje, čo Kubo zistil. Na konci sa Kubo zobudí a píš
 - **Hlavné menu** – Pokračovať, Hrať (spustí A1), Výber miestnosti, Nastavenia, Autori, Ukončiť; ovláda sa myšou aj klávesnicou.
 - **Ukladanie** (`SaveManager`) – postup a nastavenia v `user://save.cfg`. Po dokončení A1 sa odomkne A2.
 - **Jednotný vzhľad UI** – `resources/ui_theme.tres`.
-- Grafika je zatiaľ **dočasná** (farebné tvary a placeholdery v `art/placeholders/`).
+- Grafika: steny a podlahy A1–A3, bedne (drevo, železo, meď, hliník, magnet), malé kocky
+  a tabuľa sú od grafičky; ostatné je zatiaľ **dočasné** (farebné tvary a placeholdery v `art/placeholders/`).
 
 ### 🔧 Robí sa
 - Dabing nových textov: `ui_texts/stuck_restart` (rada „stlač R“) a všetky strany A6 (`resources/level_a6/`).
@@ -247,8 +248,10 @@ Stena nie je políčko, ale **hrana medzi dvoma susednými políčkami** (ako v 
   - Mreža môže byť na **ľubovoľnej hrane**, aj v priečke vo vnútri miestnosti.
     Tlačidlu (`PressurePlate`) nastav v Inspectore pole `Gate`.
   - Zatvorené dvere a mreža sú ako stena, otvorené pustia hráča aj lúč.
-- Steny sa zatiaľ kreslia dočasnými tvarmi v `scenes/objects/room_walls.gd`. Výšky stien
-  (zadná, lem, priečka) sú konštanty na začiatku toho súboru.
+- Steny kreslí `scenes/objects/room_walls.gd`: obrázkami zo sady miestnosti
+  (`LevelData.wall_art_set`, napr. `lvl1` = `art/tiles/steny/lvl1/`), kus bez obrázka
+  (a miestnosti bez sady, zatiaľ A4–A6) dočasnými tvarmi. Výšky stien (zadná, lem, priečka)
+  sú konštanty na začiatku toho súboru.
 
 ### Ako nakresliť stenu v editore
 Stena stojí na **hrane** medzi dvoma políčkami. Kreslí sa značkou do vrstvy `Walls`.
@@ -352,20 +355,20 @@ Hotové obrázky sú na konci zoznamu.
 | Čo | Súbory | Rozmer, kotva | Kam | Šablóna | Miestnosť |
 |---|---|---|---|---|---|
 | **Kubo** – dnes modrá postavička so žltou šípkou smeru; stačia 2 smery (pozri pod tabuľkou) | `kubo_up_right.png`, `kubo_down_right.png` (prípadne aj `kubo_down_left.png`, `kubo_up_left.png`) | 64 × 64, kotva (32, 48) = medzi chodidlami | `art/characters/` | áno, `sablony/objekt_64x64.png` | všetky |
-| **Medená bedňa** | `box_copper.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` (tvar ako `box_iron.png`) | A2 |
-| **Hliníková bedňa** – nesmie sa pliesť so železnou | `box_aluminium.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` (tvar ako `box_iron.png`) | A2 |
+| ✅ **Medená bedňa** (hotová) | `box_copper.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` (tvar ako `box_iron.png`) | A2 |
+| ✅ **Hliníková bedňa** (hotová) – nesmie sa pliesť so železnou | `box_aluminium.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` (tvar ako `box_iron.png`) | A2 |
 | **Zlatá bedňa** – jasne žltá, nie ako meď | `box_gold.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` (tvar ako `box_iron.png`) | A4 |
-| **Malé kocky** – medená, zlatá, železná (zlatá jasne žltá, nie ako meď) | `cube_copper.png`, `cube_gold.png`, `cube_iron.png` | 64 × 64, kocka polovičná (asi 32 px široká), kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A2 |
+| **Malé kocky** – medená, zlatá, železná (zlatá jasne žltá, nie ako meď). ✅ medená, železná a hliníková sú hotové, ale v 128 × 128 (hra ich zmenšuje na polovicu) – prosíme ešte verziu 64 × 64; **zlatá chýba** | `cube_copper.png`, `cube_gold.png`, `cube_iron.png`, `cube_aluminium.png` | 64 × 64, kocka polovičná (asi 32 px široká), kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A2 |
 | **Tlačidlo na podlahe** – nestlačené a stlačené | `pressure_plate.png`, `pressure_plate_pressed.png` | 64 × 32, kotva (32, 16); leží na podlahe, nesmie prečnievať z kosoštvorca | `art/objects/` | áno, `sablony/dlazdica_64x32.png` | A2, A3 |
-| **Tabuľa** (E ukáže text) | `info_sign.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A1, A2, A3 |
+| ✅ **Tabuľa** (hotová; zatiaľ ju používa aj plagát v A6) | `info_sign.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A1, A2, A3 |
 | **Oprava priepasti** – medzi susednými políčkami priepasti sú biele okraje (vidno v A1 aj pri jamách v A2) | `abyss.png` | 64 × 32, kotva (32, 16); okraj kosoštvorca bez bieleho lemu, aby susedné políčka splynuli | `art/tiles/` | áno, `sablony/dlazdica_64x32.png` (alebo prekresliť existujúci) | A1, A2, A3 |
 | **Dvere** zatvorené / otvorené | `door_closed.png`, `door_open.png` | 32 × 64, kotva (16, 56) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
 | **Mreža** zatvorená / otvorená | `gate_closed.png`, `gate_open.png` | 32 × 64, kotva (16, 56) | `art/objects/` | áno, `art/placeholders/steny/` | A2, A3 |
-| **Zadná stena** „/“ a „\“ | `wall_back_slash.png`, `wall_back_backslash.png` | 36 × 82, kotva (16, 74) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
-| **Lem** (nízka predná stena); rovnaký obrázok použije aj **nízka priečka** (A2, A5, hra ju posunie na stred hrany, „/“ zrkadlí ako lem) – nový obrázok netreba | `wall_trim.png` | 36 × 26, kotva (20, 16) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3, A5 |
-| **Priečka** „/“ a „\“ | `wall_partition_slash.png`, `wall_partition_backslash.png` | 36 × 42, kotva (18, 33) | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
-| **Stĺpiky** vysoký, nízky, k priečke | `post_high.png`, `post_low.png`, `post_partition.png` | 16 × 74 / 16 × 18 / 16 × 34 | `art/objects/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
-| **Bedňa-magnet** – tyčový magnet: polovica S červená, polovica J modrá + písmená; 4 natočenia podľa strany s pólom S (písmená sa nesmú zrkadliť) | `box_magnet_s_up.png`, `box_magnet_s_right.png`, `box_magnet_s_down.png`, `box_magnet_s_left.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A3 |
+| ✅ **Zadná stena** „/“ a „\“ (hotová pre A1–A3, sady `lvl1`–`lvl3`; A4–A6 ešte nie) | `wall_back_slash_lvlN.png`, `wall_back_backslash_lvlN.png` | 36 × 82, kotva „/“ (20, 74), „\“ (16, 74) | `art/tiles/steny/lvlN/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
+| ✅ **Lem** (hotový pre A1–A3) (nízka predná stena); rovnaký obrázok použije aj **nízka priečka** (A2, A5, hra ju posunie na stred hrany, „/“ zrkadlí ako lem) – nový obrázok netreba | `wall_trim_lvlN.png` | 36 × 26, kotva (20, 16) | `art/tiles/steny/lvlN/` | áno, `art/placeholders/steny/` | A1, A2, A3, A5 |
+| ✅ **Priečka** „/“ a „\“ (hotová pre A1–A3) | `wall_partition_slash_lvlN.png`, `wall_partition_backslash_lvlN.png` | 36 × 42, kotva (18, 33) | `art/tiles/steny/lvlN/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
+| ✅ **Stĺpiky** vysoký, nízky, k priečke (hotové pre A1–A3) | `post_high_lvlN.png`, `post_low_lvlN.png`, `post_partition_lvlN.png` | 16 × 74 / 16 × 18 / 16 × 34 | `art/tiles/steny/lvlN/` | áno, `art/placeholders/steny/` | A1, A2, A3 |
+| ✅ **Bedňa-magnet** (hotová) – tyčový magnet: polovica S červená, polovica J modrá + písmená; 4 natočenia podľa strany s pólom S (písmená sa nesmú zrkadliť) | `box_magnet_s_up.png`, `box_magnet_s_right.png`, `box_magnet_s_down.png`, `box_magnet_s_left.png` | 64 × 64, kotva (32, 48) | `art/objects/` | áno, `sablony/objekt_64x64.png` | A3 |
 | *Voliteľné:* **nápis VÝCHOD alebo svetlo nad dverami**, aby boli dvere vidieť aj spoza bedne | `exit_sign.png` | upresní sa (patrí na zadnú stenu nad dvere, nie na krídlo – nezrkadlí sa) | `art/objects/` | nie | A1, A2 |
 
 Podrobnosti k stenám, dverám a mreži sú v časti [Steny, dvere a mreža](#steny-dvere-a-mreža-na-hranách).
@@ -449,8 +452,15 @@ padajúcej do jamy. Spúšťacie oblasti dialógov sú v hre neviditeľné.
 | `art/tiles/floor_2.png` – podlaha | 64 × 32 | A1, A2 |
 | `art/tiles/abyss.png` – priepasť a jama | 64 × 32 | A1, A2 |
 | `art/tiles/floor.png` – podlaha s magnetom | 64 × 32 | pripravená (zatiaľ ju nepoužíva žiadna miestnosť) |
+| `art/tiles/floor_a2.png` – podlaha A2 (šachovnica) | 64 × 32 | A2 |
+| `art/tiles/floor_a3.png` – podlaha A3 (drevo) | 64 × 32 | A3 |
+| `art/tiles/steny/lvl1/` – `lvl3/` – steny a stĺpiky (sady po miestnostiach, pozri [Sady stien](#sady-stien-po-miestnostiach)) | podľa tabuľky stien | A1, A2, A3 |
 | `art/objects/box_wood.png` – drevená bedňa | 64 × 64 | A1 |
 | `art/objects/box_iron.png` – železná bedňa | 64 × 64 | A1, A2 (len veľká bedňa bez pólu) |
+| `art/objects/box_copper.png`, `box_aluminium.png` – medená a hliníková bedňa | 64 × 64 | A2, A4 |
+| `art/objects/box_magnet_s_up.png` ... `box_magnet_s_left.png` – bedňa-magnet (4 natočenia) | 64 × 64 | A3, A4, A6 |
+| `art/objects/cube_copper.png`, `cube_iron.png`, `cube_aluminium.png` – malé kocky (zatiaľ 128 × 128, hra ich zmenšuje na polovicu) | 128 × 128 | A2, A4, A5 (hliníková zatiaľ nikde) |
+| `art/objects/info_sign.png` – tabuľa | 64 × 64 | všetky (aj plagát v A6) |
 | `art/items/item_key.png` – železný kľúč | 32 × 32 | A1, A2 (na zemi aj v inventári) |
 | `art/items/item_wood_cube.png` – drevená kocka | 32 × 32 | A1 |
 | `art/items/item_bottle.png` – plastová fľaša | 32 × 32 | A1 |
@@ -491,7 +501,30 @@ Stena má hrúbku 4 px do šírky a 2 px do výšky (vidno ju na vrchu steny).
   stačí otvoriť a prekresliť – **rozmer obrázka a poloha kotvy sa nesmú zmeniť**. Kotva je
   vyznačená jedným purpurovým pixelom; pred odovzdaním ho premaľujte farbou okolia
   (alebo zmažte, ak je mimo tvaru).
-- Hotové obrázky stien, stĺpikov, dverí a mreže ukladajte do `art/objects/` (názvy pozri nižšie).
+- Hotové obrázky **stien a stĺpikov** ukladajte do sady miestnosti `art/tiles/steny/lvlN/`
+  (pozri [Sady stien po miestnostiach](#sady-stien-po-miestnostiach)), **dvere a mrežu**
+  do `art/objects/` (názvy pozri nižšie).
+
+### Sady stien po miestnostiach
+Každá miestnosť môže mať vlastný vzhľad stien. Sada je priečinok `art/tiles/steny/lvlN/`
+(N = číslo miestnosti: `lvl1` = A1, `lvl2` = A2...) a **meno súboru obsahuje aj sadu**:
+`<kus>_lvlN.png`. Kusy (rozmery a kotvy podľa tabuľky vyššie):
+
+| Kus | Súbor (napr. sada `lvl1`) |
+|---|---|
+| zadná stena „/“ a „\“ | `wall_back_slash_lvl1.png`, `wall_back_backslash_lvl1.png` |
+| priečka „/“ a „\“ | `wall_partition_slash_lvl1.png`, `wall_partition_backslash_lvl1.png` |
+| lem (aj nízka priečka; „/“ hra zrkadlí) | `wall_trim_lvl1.png` |
+| stĺpiky vysoký, k priečke, nízky | `post_high_lvl1.png`, `post_partition_lvl1.png`, `post_low_lvl1.png` |
+
+- Hotové sady: `lvl1` (A1), `lvl2` (A2), `lvl3` (A3). A4–A6 zatiaľ kreslí hra dočasnými tvarmi.
+- Chýbajúci kus (alebo obrázok v inom rozmere) hra nakreslí dočasným tvarom, nič sa nepokazí.
+- **Ozdobné zadné steny** (kresby, plagáty): `<kus>_lvlN_extraX.png`, X = 1, 2, 3...
+  (napr. `wall_back_slash_lvl3_extra1.png`, `wall_back_backslash_lvl3_extra1.png`, najviac extra9). Len zadná
+  stena, rovnaký rozmer a kotva ako obyčajná. Hra ich nájde sama podľa mena a v miestnosti
+  použije **najviac 2** (každý variant najviac raz, nie vedľa seba, nie pri dverách ani nad nimi).
+  Ktorý úsek ozdobu dostane, je pevné – pri každom spustení rovnaký.
+- Sadu miestnosti nastavuje programátor (`wall_art_set` v `resources/level_xx/level_xx.tres`).
 
 **Otvorené body pre grafičky:**
 1. **Výška priečky.** Pri 24 px priečka v A2 prekrýva spodný roh jám, ktoré sú hneď za
@@ -501,19 +534,23 @@ Stena má hrúbku 4 px do šírky a 2 px do výšky (vidno ju na vrchu steny).
    Nápis patrí na zadnú stenu nad dvere, nie na krídlo dverí (to sa zrkadlí).
 
 ### Kam ukladať a ako pomenovať
-Názvy súborov: **malé písmená, bez diakritiky a medzier, slová oddelené podčiarkovníkom** (`snake_case`).
+Názvy súborov: **malé písmená, bez diakritiky a medzier, slová oddelené podčiarkovníkom** (`snake_case`),
+**prípona `.png` malými písmenami** (nie `.PNG`). Meno musí byť **presne podľa zoznamu** – hra hľadá
+obrázky podľa mena, `cedula.PNG` alebo `wall_partion_slash1.PNG` nenájde.
 
 ```
 art/
-  tiles/        floor.png, abyss.png
+  tiles/        floor.png, floor_2.png (A1), floor_a2.png, floor_a3.png, abyss.png
+                (podlaha ďalšej miestnosti: floor_a4.png...)
+    steny/lvlN/ steny a stĺpiky miestnosti AN: wall_back_slash_lvlN.png, ...,
+                ozdoby wall_back_slash_lvlN_extra1.png (pozri Sady stien po miestnostiach)
                 (wall.png a wall_low.png sa v leveloch už nepoužívajú – steny stoja na hranách;
                 netreba ich ďalej kresliť, ostávajú len kvôli atlasu)
   objects/      box_wood.png, box_iron.png, box_magnet_s_up.png ... box_magnet_s_left.png,
-                box_aluminium.png, box_copper.png, door_closed.png, door_open.png,
-                gate_closed.png, gate_open.png,
-                wall_back_slash.png, wall_back_backslash.png (zadná stena „/“ a „\“),
-                wall_trim.png (lem), wall_partition_slash.png, wall_partition_backslash.png,
-                post_high.png, post_low.png, post_partition.png
+                box_aluminium.png, box_copper.png, box_gold.png,
+                cube_iron.png, cube_copper.png, cube_gold.png, cube_aluminium.png,
+                info_sign.png, door_closed.png, door_open.png,
+                gate_closed.png, gate_open.png
   characters/   kubo_up_right.png, kubo_down_right.png, kubo_down_left.png, kubo_up_left.png
   items/        item_key.png, item_wood_cube.png, item_bottle.png ...
   portraits/    magneton_neutral.png, magneton_happy.png, magneton_surprised.png
@@ -531,7 +568,9 @@ ale jeden poskladaný obrázok `art/tiles/tileset_atlas.png`. Po zmene ktorejko�
    a TileSet sa sám prispôsobí výške steny),
 2. commitni a pushni aj **`tileset_atlas.png`** (spolu s tvojimi obrázkami).
 
-Bedne a predmety (`art/objects/`, `art/items/`) sa načítajú priamo, tam to netreba.
+Nová podlaha (napr. `floor_a4.png`) sa pridá do atlasu na koniec (programátor ju dopíše do
+`tools/build_tileset_atlas.gd`). Bedne, predmety a steny (`art/objects/`, `art/items/`,
+`art/tiles/steny/`) sa načítajú priamo, tam atlas netreba.
 
 ### Odporúčanie: nainštalujte si Godot
 Stiahnite si **Godot 4.7.2** (pozri [Inštalácia](#inštalácia)) a otvorte projekt. Po uložení PNG do

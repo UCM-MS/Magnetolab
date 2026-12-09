@@ -40,3 +40,4 @@ material_reactions = Dictionary[int, ExtResource("4_dialog")]({
 })
 gate_closed_dialog = ExtResource("8_gate_closed")
 info_card = SubResource("Resource_card")
+wall_art_set = "lvl2"

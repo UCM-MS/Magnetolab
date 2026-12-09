@@ -1,8 +1,10 @@
 class_name RoomWalls
 extends Node2D
-## Kreslí steny miestnosti na hranách medzi políčkami (štýl The Sims) – zatiaľ dočasnými
-## polygónmi, kým grafičky nenakreslia obrázky. KDE steny sú, rozhoduje GridManager
-## (obvod miestnosti z podlahy + nakreslené priečky); tento uzol ich len nakreslí.
+## Kreslí steny miestnosti na hranách medzi políčkami (štýl The Sims). KDE steny sú, rozhoduje
+## GridManager (obvod miestnosti z podlahy + nakreslené priečky); tento uzol ich len nakreslí.
+## Vzhľad: obrázky zo sady `art_set` (art/tiles/steny/<sada>/<kus>_<sada>.png, sadu vyberá
+## LevelData.wall_art_set). Kus, ktorý v sade chýba (alebo prázdna sada), sa kreslí dočasnými
+## polygónmi – obrázok sedí presne na polygón, ktorý nahrádza.
 ##
 ## Každý úsek steny (jedna hrana) a každý stĺpik je samostatný uzol. Uzol stojí v strede
 ## hrany, takže ho Y Sort zaradí medzi objekty: objekt na políčku ZA stenou sa kreslí
@@ -46,6 +48,51 @@ const FACE_SLASH_COLOR: Color = Color(0.66, 0.68, 0.74)
 const FACE_BACKSLASH_COLOR: Color = Color(0.83, 0.85, 0.9)
 const TOP_COLOR: Color = Color(0.45, 0.47, 0.53)
 
+## --- Obrázky stien od grafičiek ---
+## Priečinok a meno súboru: art/tiles/steny/lvl1/wall_back_slash_lvl1.png (kus, sada).
+const ART_PATH: String = "res://art/tiles/steny/%s/%s_%s.png"
+## Ozdobný variant zadnej steny: wall_back_slash_lvl3_extra1.png (kus, sada, číslo od 1).
+const DECORATION_PATH: String = "res://art/tiles/steny/%s/%s_%s_extra%d.png"
+## Najviac toľko ozdobných stien (s kresbami) v jednej miestnosti.
+const MAX_DECORATIONS_PER_ROOM: int = 2
+## Ozdobné varianty sa hľadajú podľa mena od extra1 po toto číslo.
+const MAX_DECORATION_VARIANTS: int = 9
+
+## Kus steny podľa výšky. Obrázok kreslí stenu so zvislou stranou a vrchom presne ako polygón:
+## `size` = rozmer obrázka, `anchor` = bod na stred hrany na podlahe (pre orientáciu „\“),
+## `center` = kde leží stred hrúbky steny v obrázku (v hrúbkach od hrany smerom ku kamere,
+## +x / +y): zadná stena je za hranou (−½), priečka na hrane (0), lem pred hranou (+½).
+## Výška obrázka = výška steny + 18 px (vrch steny a spodný roh hrany).
+## Nízka priečka má výšku lemu, preto použije obrázok lemu, len ho hra posunie na stred hrany.
+const WALL_PIECES: Dictionary[float, Dictionary] = {
+	BACK_WALL_HEIGHT: {
+		"slash": "wall_back_slash", "backslash": "wall_back_backslash", "size": Vector2i(36, 82),
+		"anchor_slash": Vector2i(20, 74), "anchor_backslash": Vector2i(16, 74), "center": -0.5,
+	},
+	PARTITION_HEIGHT: {
+		"slash": "wall_partition_slash", "backslash": "wall_partition_backslash", "size": Vector2i(36, 42),
+		"anchor_slash": Vector2i(18, 33), "anchor_backslash": Vector2i(18, 33), "center": 0.0,
+	},
+	# Lem má jeden obrázok („\“), „/“ je zrkadlený (prázdne meno = zrkadliť „\“).
+	FRONT_WALL_HEIGHT: {
+		"slash": "", "backslash": "wall_trim", "size": Vector2i(36, 26),
+		"anchor_slash": Vector2i(16, 16), "anchor_backslash": Vector2i(20, 16), "center": 0.5,
+	},
+}
+## Stĺpik podľa najvyššej steny, ktorá v rohu končí: kus, rozmer, kotva (stred kosoštvorca na spodku).
+const POST_PIECES: Dictionary[float, Dictionary] = {
+	BACK_WALL_HEIGHT: {"name": "post_high", "size": Vector2i(16, 74), "anchor": Vector2i(8, 70)},
+	PARTITION_HEIGHT: {"name": "post_partition", "size": Vector2i(16, 34), "anchor": Vector2i(8, 30)},
+	FRONT_WALL_HEIGHT: {"name": "post_low", "size": Vector2i(16, 18), "anchor": Vector2i(8, 14)},
+}
+
+## Sada obrázkov stien (LevelData.wall_art_set, napr. "lvl1"). Prázdne = len polygóny.
+var art_set: String = ""
+## Načítané obrázky sady (meno kusu -> textúra, null = obrázok nie je).
+var _art_cache: Dictionary[String, Texture2D] = {}
+## Ozdobné zadné steny: hrana (stred v dvojnásobných súradniciach) -> obrázok s kresbou.
+var _decorations: Dictionary[Vector2i, Texture2D] = {}
+
 ## Údaje o vrcholoch (rohy políčok), kde končia steny – podľa nich sa postavia stĺpiky.
 ## Kľúč = vrchol v dvojnásobných súradniciach mriežky (aby bol celočíselný).
 var _vertex_heights: Dictionary[Vector2i, float] = {}
@@ -59,6 +106,7 @@ var _jamb_sort_y: Dictionary[Vector2i, float] = {}
 ## Postaví všetky steny a stĺpiky. Volá level po načítaní mriežky (GridManager.setup)
 ## a po umiestnení objektov na hranách.
 func build() -> void:
+	_choose_decorations()
 	_build_perimeter()
 	_build_partitions()
 	_collect_edge_object_ends()
@@ -69,19 +117,23 @@ func build() -> void:
 ## nekreslí – dopočíta sa z podlahy. Hrúbka ide von z miestnosti, aby nezakrývala podlahu.
 func _build_perimeter() -> void:
 	var open_cells: Array[Vector2i] = GridManager.get_open_cells()
-	# Obdĺžnik, v ktorom sú všetky otvorené políčka levelu (prázdno mimo neho je „vonku“).
-	var low: Vector2i = open_cells[0]
-	var high: Vector2i = open_cells[0]
-	for cell: Vector2i in open_cells:
-		low = low.min(cell)
-		high = high.max(cell)
-	var bounds := Rect2i(low, high - low + Vector2i.ONE)
+	var bounds: Rect2i = _open_bounds(open_cells)
 	for cell: Vector2i in open_cells:
 		for direction: Vector2i in DIRECTIONS:
 			if GridManager.is_open(cell + direction):
 				continue
 			var height: float = _perimeter_height(cell, direction, bounds)
 			_add_wall(cell, direction, height, 0.0, WALL_THICKNESS, _get_wall_bottom(cell, direction))
+
+
+## Obdĺžnik, v ktorom sú všetky otvorené políčka levelu (prázdno mimo neho je „vonku“).
+func _open_bounds(open_cells: Array[Vector2i]) -> Rect2i:
+	var low: Vector2i = open_cells[0]
+	var high: Vector2i = open_cells[0]
+	for cell: Vector2i in open_cells:
+		low = low.min(cell)
+		high = high.max(cell)
+	return Rect2i(low, high - low + Vector2i.ONE)
 
 
 ## Výška obvodovej steny na hrane políčka `cell` v smere `direction` (za hranou je prázdno).
@@ -159,13 +211,14 @@ func _add_wall(cell: Vector2i, direction: Vector2i, height: float, near: float, 
 	var up := Vector2(0.0, -height)
 	var base := Vector2(0.0, -bottom)
 
-	_add_polygon(segment, [front_line[0] + base, front_line[1] + base, front_line[1] + up,
-		front_line[0] + up], face_color)
-	_add_polygon(segment, [near_line[0] + up, near_line[1] + up, far_line[1] + up, far_line[0] + up],
-		TOP_COLOR)
+	var doubled_center: Vector2i = cell * 2 + direction
+	if not _add_wall_sprite(segment, doubled_center, direction, height, (near + far) / 2.0, bottom):
+		_add_polygon(segment, [front_line[0] + base, front_line[1] + base, front_line[1] + up,
+			front_line[0] + up], face_color)
+		_add_polygon(segment, [near_line[0] + up, near_line[1] + up, far_line[1] + up, far_line[0] + up],
+			TOP_COLOR)
 
 	# Zapamätáme si oba konce hrany (rohy políčka) pre stĺpiky.
-	var doubled_center: Vector2i = cell * 2 + direction
 	var doubled_along: Vector2i = Vector2i(direction.y, direction.x)
 	_register_vertex(doubled_center + doubled_along, axis, height)
 	_register_vertex(doubled_center - doubled_along, axis, height)
@@ -207,12 +260,14 @@ func _build_posts() -> void:
 		var is_straight: bool = _vertex_wall_counts[vertex] == 2 \
 			and _vertex_axes[vertex] != (AXIS_SLASH | AXIS_BACKSLASH)
 		if not is_straight:
-			_add_post(vertex, _vertex_heights[vertex] + POST_EXTRA_HEIGHT)
+			_add_post(vertex, _vertex_heights[vertex])
 
 
 ## Stĺpik = malý hranol so štvorcovým pôdorysom (na obrazovke kosoštvorec) okolo rohu.
 ## Je široký ako dve hrúbky steny, takže prekryje konce všetkých stien v rohu.
-func _add_post(doubled_vertex: Vector2i, height: float) -> void:
+## `wall_height` = najvyššia stena, ktorá v rohu končí; stĺpik je o POST_EXTRA_HEIGHT vyšší.
+func _add_post(doubled_vertex: Vector2i, wall_height: float) -> void:
+	var height: float = wall_height + POST_EXTRA_HEIGHT
 	var center: Vector2 = Vector2(doubled_vertex) * 0.5
 	var size: float = WALL_THICKNESS
 	var post := Node2D.new()
@@ -227,6 +282,8 @@ func _add_post(doubled_vertex: Vector2i, height: float) -> void:
 	add_child(post)
 
 	var origin: Vector2 = post.position
+	if _add_post_sprite(post, _grid_to_local(center) - origin, wall_height):
+		return
 	var corner := func(dx: float, dy: float) -> Vector2:
 		return _grid_to_local(center + Vector2(dx, dy) * size) - origin
 	var up := Vector2(0.0, -height)
@@ -237,6 +294,154 @@ func _add_post(doubled_vertex: Vector2i, height: float) -> void:
 		corner.call(-1, 1) + up], FACE_BACKSLASH_COLOR)
 	_add_polygon(post, [corner.call(-1, -1) + up, corner.call(1, -1) + up, corner.call(1, 1) + up,
 		corner.call(-1, 1) + up], TOP_COLOR)
+
+
+## Úsek steny z obrázka sady. Vráti false, ak obrázok nie je (vtedy sa nakreslí polygón).
+## `doubled_center` = stred hrany v dvojnásobných súradniciach, `thickness_center` = kde je
+## stred hrúbky steny (v políčkach v smere `direction` od hrany), `bottom` > 0 = nadpražie.
+func _add_wall_sprite(segment: Node2D, doubled_center: Vector2i, direction: Vector2i, height: float,
+		thickness_center: float, bottom: float) -> bool:
+	if not WALL_PIECES.has(height):
+		return false
+	var piece: Dictionary = WALL_PIECES[height]
+	var is_slash: bool = direction.x != 0
+	var flip: bool = is_slash and piece["slash"] == ""
+	var texture: Texture2D = _get_art(piece["backslash"] if not is_slash or flip else piece["slash"])
+	if bottom == 0.0 and _decorations.has(doubled_center):
+		texture = _decorations[doubled_center]
+	if texture == null or Vector2i(texture.get_size()) != piece["size"]:
+		return false
+
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.centered = false
+	sprite.flip_h = flip
+	var anchor: Vector2i = piece["anchor_slash"] if is_slash else piece["anchor_backslash"]
+	sprite.offset = -Vector2(anchor)
+	# Obrázok má hrúbku steny na mieste `center`; stena môže byť inde (lem vzadu pri prázdne
+	# v strede levelu, nízka priečka na strede hrany) – obrázok posunieme o rozdiel.
+	var normal := Vector2(absi(direction.x), absi(direction.y)) # +x pre „/“, +y pre „\“
+	var actual: float = thickness_center * float(direction.x + direction.y) / WALL_THICKNESS
+	var shift: Vector2 = normal * (actual - float(piece["center"])) * WALL_THICKNESS
+	sprite.position = _grid_to_local(shift) - _grid_to_local(Vector2.ZERO)
+	if bottom > 0.0:
+		# Nadpražie: len časť obrázka nad otvorom dverí. Rez je vodorovný v najnižšom bode
+		# hornej hrany otvoru; šikmý kúsok pod ním prekryje rám dverí (kreslí sa po stene).
+		var edge_drop: float = GridManager.get_tile_size().y * 0.25 # koniec hrany pod jej stredom
+		var cut: int = int(anchor.y - bottom + edge_drop)
+		sprite.region_enabled = true
+		sprite.region_rect = Rect2(0, 0, texture.get_width(), cut)
+	segment.add_child(sprite)
+	return true
+
+
+## Stĺpik z obrázka sady (podľa najvyššej steny v rohu). `vertex_offset` = roh políčok
+## v súradniciach uzla stĺpika. Vráti false, ak obrázok nie je.
+func _add_post_sprite(post: Node2D, vertex_offset: Vector2, wall_height: float) -> bool:
+	if not POST_PIECES.has(wall_height):
+		return false
+	var piece: Dictionary = POST_PIECES[wall_height]
+	var texture: Texture2D = _get_art(piece["name"])
+	if texture == null or Vector2i(texture.get_size()) != piece["size"]:
+		return false
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.centered = false
+	sprite.offset = -Vector2(piece["anchor"])
+	sprite.position = vertex_offset
+	post.add_child(sprite)
+	return true
+
+
+## Obrázok kusu steny zo sady `art_set` (null = sada je prázdna alebo obrázok chýba).
+func _get_art(piece_name: String) -> Texture2D:
+	if art_set.is_empty():
+		return null
+	if not _art_cache.has(piece_name):
+		var path: String = ART_PATH % [art_set, piece_name, art_set]
+		_art_cache[piece_name] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _art_cache[piece_name]
+
+
+## Ozdobné zadné steny (kresby): varianty sady sa nájdu podľa mena (<kus>_<sada>_extraN.png).
+## V miestnosti je ich najviac MAX_DECORATIONS_PER_ROOM, každý variant najviac raz, len na
+## vysokej zadnej stene, nie vedľa seba, nie pri dverách / mreži ani na nadpraží.
+## Výber je pevný (rovnaká miestnosť = rovnaké úseky): variant dostane úsek v strede
+## voľných úsekov svojej orientácie.
+func _choose_decorations() -> void:
+	_decorations.clear()
+	var variants: Array[Dictionary] = _find_decoration_variants()
+	if variants.is_empty():
+		return
+	var blocked: Dictionary[Vector2i, bool] = {} # rohy, pri ktorých ozdoba nesmie byť
+	for edge_object: EdgeObject in GridManager.get_edge_objects():
+		for vertex: Vector2i in _edge_ends(edge_object.cell * 2 + edge_object.get_direction()):
+			blocked[vertex] = true
+	var candidates: Array[Vector2i] = _back_wall_edges()
+	for variant: Dictionary in variants:
+		if _decorations.size() >= MAX_DECORATIONS_PER_ROOM:
+			return
+		var free: Array[Vector2i] = []
+		for edge: Vector2i in candidates:
+			var ends: Array[Vector2i] = _edge_ends(edge)
+			if _edge_axis(edge) == variant["axis"] and not blocked.has(ends[0]) and not blocked.has(ends[1]):
+				free.append(edge)
+		if free.is_empty():
+			continue
+		var chosen: Vector2i = free[free.size() / 2]
+		_decorations[chosen] = variant["texture"]
+		for vertex: Vector2i in _edge_ends(chosen):
+			blocked[vertex] = true # susedný úsek už ozdobu nedostane
+
+
+## Ozdobné varianty zadnej steny v sade, striedavo „\“ a „/“ (extra1 oboch, potom extra2...),
+## aby pri limite dostali ozdobu obe zadné steny.
+func _find_decoration_variants() -> Array[Dictionary]:
+	var variants: Array[Dictionary] = []
+	if art_set.is_empty():
+		return variants
+	var pieces: Dictionary = WALL_PIECES[BACK_WALL_HEIGHT]
+	for number: int in range(1, MAX_DECORATION_VARIANTS + 1):
+		for axis: int in [AXIS_BACKSLASH, AXIS_SLASH]:
+			var piece_name: String = pieces["slash"] if axis == AXIS_SLASH else pieces["backslash"]
+			var path: String = DECORATION_PATH % [art_set, piece_name, art_set, number]
+			if ResourceLoader.exists(path):
+				variants.append({"axis": axis, "texture": load(path)})
+	return variants
+
+
+## Hrany vysokej zadnej steny bez dverí (stred v dvojnásobných súradniciach), zoradené.
+func _back_wall_edges() -> Array[Vector2i]:
+	var open_cells: Array[Vector2i] = GridManager.get_open_cells()
+	var bounds: Rect2i = _open_bounds(open_cells)
+	var edges: Array[Vector2i] = []
+	for cell: Vector2i in open_cells:
+		for direction: Vector2i in BACK_DIRECTIONS:
+			if GridManager.is_open(cell + direction) or GridManager.get_edge_object(cell, cell + direction) != null:
+				continue
+			if _perimeter_height(cell, direction, bounds) == BACK_WALL_HEIGHT:
+				edges.append(cell * 2 + direction)
+	edges.sort_custom(_is_edge_before)
+	return edges
+
+
+## Poradie hrán pre výber ozdôb: zhora nadol, v rade zľava doprava (pevné, nezávisí od slovníkov).
+static func _is_edge_before(a: Vector2i, b: Vector2i) -> bool:
+	if a.x + a.y != b.x + b.y:
+		return a.x + a.y < b.x + b.y
+	return a.x < b.x
+
+
+## Oba konce hrany (rohy políčok) v dvojnásobných súradniciach.
+func _edge_ends(doubled_center: Vector2i) -> Array[Vector2i]:
+	# Stred hrany má jednu súradnicu nepárnu – v tom smere hrana stojí, pozdĺž druhého leží.
+	var along: Vector2i = Vector2i(0, 1) if absi(doubled_center.x) % 2 == 1 else Vector2i(1, 0)
+	return [doubled_center + along, doubled_center - along]
+
+
+## Orientácia hrany: hrana na ľavej / pravej strane políčka (nepárne x) je „/“.
+func _edge_axis(doubled_center: Vector2i) -> int:
+	return AXIS_SLASH if absi(doubled_center.x) % 2 == 1 else AXIS_BACKSLASH
 
 
 func _add_polygon(parent: Node2D, points: Array[Vector2], color: Color) -> void:

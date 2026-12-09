@@ -26,12 +26,30 @@ const MATERIAL_COLORS: Dictionary[Magnetism.MaterialType, Color] = {
 	Magnetism.MaterialType.PLASTIC: Color(0.55, 0.8, 0.9),
 	Magnetism.MaterialType.GOLD: Color("#e8c547"), # jasne žltá, aby sa nepomýlila s meďou
 }
-## Obrázky od grafikov. Materiál, ktorý tu nie je (hliník, meď...), sa kreslí polygónmi.
-## Stred políčka je v obrázku 64x64 na (32, 48), preto má Sprite2D v box.tscn offset (0, -16).
+## Obrázky od grafikov. Materiál, ktorý tu nie je (zlato, plast), sa kreslí polygónmi.
+## Stred políčka je v obrázku 64x64 na (32, 48) – offset Sprite2D nastaví _update_look.
 const MATERIAL_TEXTURES: Dictionary[Magnetism.MaterialType, Texture2D] = {
 	Magnetism.MaterialType.WOOD: preload("res://art/objects/box_wood.png"),
 	Magnetism.MaterialType.IRON: preload("res://art/objects/box_iron.png"),
+	Magnetism.MaterialType.ALUMINIUM: preload("res://art/objects/box_aluminium.png"),
+	Magnetism.MaterialType.COPPER: preload("res://art/objects/box_copper.png"),
 }
+## Bedňa-magnet podľa strany s pólom S (na obrázku červená stena kocky; J je modrá).
+const MAGNET_TEXTURES: Dictionary[PoleSide, Texture2D] = {
+	PoleSide.UP: preload("res://art/objects/box_magnet_s_up.png"),
+	PoleSide.RIGHT: preload("res://art/objects/box_magnet_s_right.png"),
+	PoleSide.DOWN: preload("res://art/objects/box_magnet_s_down.png"),
+	PoleSide.LEFT: preload("res://art/objects/box_magnet_s_left.png"),
+}
+## Malé kocky. Zlatá zatiaľ nie je (kreslí sa polygónmi).
+const SMALL_TEXTURES: Dictionary[Magnetism.MaterialType, Texture2D] = {
+	Magnetism.MaterialType.IRON: preload("res://art/objects/cube_iron.png"),
+	Magnetism.MaterialType.COPPER: preload("res://art/objects/cube_copper.png"),
+	Magnetism.MaterialType.ALUMINIUM: preload("res://art/objects/cube_aluminium.png"),
+}
+## Šírka obrázka objektu v hre (px). Väčší obrázok sa zmenší (kocky sú zatiaľ 128 x 128,
+## kreslia sa na polovicu), kotva ostane v rovnakom mieste: (32, 48) z 64, (64, 96) zo 128.
+const OBJECT_TEXTURE_WIDTH: float = 64.0
 ## O koľko svetlejšie/tmavšie sú steny kocky oproti základnej farbe.
 const SHADE_AMOUNT: float = 0.2
 ## Vrch kocky (polygón Top v box.tscn): stred a polovičné rozmery v smere osí mriežky.
@@ -47,6 +65,9 @@ const POLE_LETTER_SIZE: Vector2 = Vector2(16, 14)
 ## (polygón Top v box.tscn má stred na y = -24).
 const SPRITE_TOP_HEIGHT: float = 32.0
 const POLYGON_TOP_HEIGHT: float = 24.0
+## Obrázok malej kocky: stred vrchu je asi 21 px nad stredom políčka (kocka 128 x 128
+## zmenšená na polovicu: vrchný roh 30 px nad stredom, vrch široký asi 37 px).
+const SMALL_SPRITE_TOP_HEIGHT: float = 21.0
 ## Malá kocka = bedňa zmenšená na polovicu. Polygóny sa zmenšia okolo stredu políčka (0, 0),
 ## takže kocka stojí na strede políčka.
 const SMALL_SCALE: float = 0.5
@@ -100,7 +121,7 @@ func can_fall_into_abyss() -> bool:
 ## (malá kocka je nižšia, preto klesne menej).
 func get_fall_depth() -> float:
 	if $Sprite2D.visible:
-		return SPRITE_TOP_HEIGHT
+		return SMALL_SPRITE_TOP_HEIGHT if is_small else SPRITE_TOP_HEIGHT
 	return POLYGON_TOP_HEIGHT * _get_look_scale()
 
 
@@ -128,14 +149,19 @@ func get_magnetic_force(magnet_pole: Magnetism.Pole, toward_magnet: Vector2i = V
 	return Magnetism.force(magnet_pole, material_type, facing)
 
 
-## Nastaví vzhľad bedne: obrázok, ak ho materiál má a bedňa nie je magnet ani malá,
-## inak prefarbené polygóny (malá kocka zmenšené). Magnetu vyfarbí vrch na polovice S a J.
+## Nastaví vzhľad bedne: obrázok, ak ho materiál (malá kocka, magnet podľa pólu S) má,
+## inak prefarbené polygóny (malá kocka zmenšené). Polygónovému magnetu vyfarbí vrch na
+## polovice S a J.
 func _update_look() -> void:
-	var texture: Texture2D = MATERIAL_TEXTURES.get(material_type)
-	# Obrázok malej kocky ani magnetu zatiaľ nie je – kreslí sa polygónmi.
-	var use_sprite: bool = texture != null and not is_bar_magnet() and not is_small
+	var texture: Texture2D = _get_texture()
+	var use_sprite: bool = texture != null
 	$Sprite2D.texture = texture
 	$Sprite2D.visible = use_sprite
+	if use_sprite:
+		$Sprite2D.scale = Vector2.ONE * (OBJECT_TEXTURE_WIDTH / texture.get_width())
+		# Kotva (stred podstavy) je štvrtinu výšky pod stredom obrázka: (32, 48) v 64 x 64,
+		# (64, 96) v 128 x 128. Offset je v pixeloch obrázka (pred zmenšením).
+		$Sprite2D.offset = Vector2(0.0, -texture.get_height() * 0.25)
 	var look_scale: Vector2 = Vector2.ONE * _get_look_scale()
 	for face: Node2D in [$Left, $Right, $Top, $MagnetTop]:
 		face.scale = look_scale
@@ -146,11 +172,20 @@ func _update_look() -> void:
 	$Top.color = base.lightened(SHADE_AMOUNT)
 	$Left.color = base
 	$Right.color = base.darkened(SHADE_AMOUNT)
-	$MagnetTop.visible = is_bar_magnet()
-	if is_bar_magnet():
+	$MagnetTop.visible = is_bar_magnet() and not use_sprite
+	if $MagnetTop.visible:
 		var s_direction: Vector2i = POLE_SIDE_DIRECTIONS[s_side]
 		_paint_pole_half($MagnetTop/SHalf, $MagnetTop/SLetter, s_direction, Magnetism.Pole.S)
 		_paint_pole_half($MagnetTop/JHalf, $MagnetTop/JLetter, -s_direction, Magnetism.Pole.J)
+
+
+## Obrázok bedne podľa druhu (null = obrázok ešte nie je, kreslí sa polygónmi).
+func _get_texture() -> Texture2D:
+	if is_small:
+		return SMALL_TEXTURES.get(material_type)
+	if is_bar_magnet():
+		return MAGNET_TEXTURES.get(s_side)
+	return MATERIAL_TEXTURES.get(material_type)
 
 
 ## Vyfarbí polovicu vrchu bedne-magnetu, ktorá je na strane `direction` (smer na mriežke),
