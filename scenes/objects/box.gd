@@ -41,11 +41,12 @@ const MAGNET_TEXTURES: Dictionary[PoleSide, Texture2D] = {
 	PoleSide.DOWN: preload("res://art/objects/box_magnet_s_down.png"),
 	PoleSide.LEFT: preload("res://art/objects/box_magnet_s_left.png"),
 }
-## Malé kocky. Zlatá zatiaľ nie je (kreslí sa polygónmi).
+## Malé kocky (zatiaľ 128 x 128, kreslia sa na polovicu – pozri OBJECT_TEXTURE_WIDTH).
 const SMALL_TEXTURES: Dictionary[Magnetism.MaterialType, Texture2D] = {
 	Magnetism.MaterialType.IRON: preload("res://art/objects/cube_iron.png"),
 	Magnetism.MaterialType.COPPER: preload("res://art/objects/cube_copper.png"),
 	Magnetism.MaterialType.ALUMINIUM: preload("res://art/objects/cube_aluminium.png"),
+	Magnetism.MaterialType.GOLD: preload("res://art/objects/cube_gold.png"),
 }
 ## Šírka obrázka objektu v hre (px). Väčší obrázok sa zmenší (kocky sú zatiaľ 128 x 128,
 ## kreslia sa na polovicu), kotva ostane v rovnakom mieste: (32, 48) z 64, (64, 96) zo 128.

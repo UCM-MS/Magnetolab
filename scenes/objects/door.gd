@@ -13,8 +13,8 @@ signal locked_attempt
 ## Kubo prišiel na políčko pred dverami bez kľúča (level ukáže hlášku len prvýkrát).
 signal locked_arrival
 
-## Výška otvoru dverí (px). Polygóny v door.tscn sú nakreslené na túto výšku,
-## stenu nad ňou (nadpražie) dokreslí RoomWalls.
+## Výška otvoru dverí (px). Obrázky dverí (art/objects/door_*.png, kotva (16, 56)) sú
+## nakreslené na túto výšku, stenu nad ňou (nadpražie) dokreslí RoomWalls.
 const OPENING_HEIGHT: float = 48.0
 ## Ako dlho letí kľúč od Kuba do zámky (sekundy).
 const KEY_FLY_DURATION: float = 0.3
@@ -105,7 +105,8 @@ func _open_with_key(player: Player) -> void:
 	player.hold_during(tween)
 
 
-## Otvorenie len prepne is_open – GridManager sa na priechod pýta cez blocks_passage().
+## Otvorenie len prepne is_open a obrázok (Look/Closed → Look/Open) – GridManager sa na
+## priechod pýta cez blocks_passage().
 func _open() -> void:
 	_opening = false
 	is_open = true

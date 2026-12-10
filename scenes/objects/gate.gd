@@ -45,6 +45,7 @@ func _finish_close() -> void:
 	closed.emit()
 
 
+## Vzhľad = dva obrázky v uzle Look (zatvorená / otvorená mreža), zrkadlí ich EdgeObject.
 func _update_look() -> void:
-	$Look/Bars.visible = not is_open
-	$Look/OpenSlot.visible = is_open
+	$Look/Closed.visible = not is_open
+	$Look/Open.visible = is_open

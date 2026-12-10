@@ -1,36 +1,24 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/objects/door.gd" id="1_door"]
+[ext_resource type="Texture2D" path="res://art/objects/door_closed.png" id="2_closed"]
+[ext_resource type="Texture2D" path="res://art/objects/door_open.png" id="3_open"]
 
 [node name="Door" type="Node2D"]
 script = ExtResource("1_door")
 
 [node name="Look" type="Node2D" parent="."]
 
-[node name="Closed" type="Node2D" parent="Look"]
+[node name="Closed" type="Sprite2D" parent="Look"]
+texture = ExtResource("2_closed")
+centered = false
+offset = Vector2(-16, -56)
 
-[node name="Frame" type="Polygon2D" parent="Look/Closed"]
-color = Color(0.3, 0.18, 0.08, 1)
-polygon = PackedVector2Array(-16, -8, 16, 8, 16, -40, -16, -56)
-
-[node name="Panel" type="Polygon2D" parent="Look/Closed"]
-color = Color(0.55, 0.34, 0.16, 1)
-polygon = PackedVector2Array(-12, -6, 12, 6, 12, -38, -12, -50)
-
-[node name="Lock" type="Polygon2D" parent="Look/Closed"]
-color = Color(0.95, 0.78, 0.2, 1)
-polygon = PackedVector2Array(5, -18, 8, -16, 8, -22, 5, -24)
+[node name="Open" type="Sprite2D" parent="Look"]
+visible = false
+texture = ExtResource("3_open")
+centered = false
+offset = Vector2(-16, -56)
 
 [node name="KeyHole" type="Marker2D" parent="Look"]
-position = Vector2(6, -20)
-
-[node name="Open" type="Node2D" parent="Look"]
-visible = false
-
-[node name="Frame" type="Polygon2D" parent="Look/Open"]
-color = Color(0.3, 0.18, 0.08, 1)
-polygon = PackedVector2Array(-16, -8, 16, 8, 16, -40, -16, -56)
-
-[node name="Opening" type="Polygon2D" parent="Look/Open"]
-color = Color(0.08, 0.09, 0.07, 1)
-polygon = PackedVector2Array(-12, -6, 12, 6, 12, -38, -12, -50)
+position = Vector2(7, -19)
