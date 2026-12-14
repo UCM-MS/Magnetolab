@@ -21,6 +21,15 @@ func interact(player: Player) -> void:
 	player.collect(self)
 
 
+## Zdvihnúť sa dá, kým má Kubo v inventári miesto.
+func can_interact(player: Player) -> bool:
+	return not player.inventory.is_full()
+
+
+func get_prompt_height() -> float:
+	return 36.0
+
+
 ## Železný predmet lúč zastaví (pôsobí naň), cez drevený či plastový prejde.
 func is_magnetic() -> bool:
 	return Magnetism.is_magnetic(data.material_type)

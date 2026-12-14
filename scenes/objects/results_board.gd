@@ -41,6 +41,14 @@ func interact(_player: Player) -> void:
 	read_requested.emit(self)
 
 
+func can_interact(_player: Player) -> bool:
+	return true
+
+
+func get_prompt_height() -> float:
+	return 58.0
+
+
 ## Zapíše jedno meranie. Vráti true, ak sa ním práve našla hranica (výsledok sa zapísal).
 func record(magnet: MagnetData, number: int, pulled: bool) -> bool:
 	if _results.has(magnet) or not magnets.has(magnet):

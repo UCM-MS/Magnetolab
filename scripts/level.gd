@@ -57,6 +57,7 @@ var _darkness: Darkness
 func _ready() -> void:
 	MusicPlayer.play_level()
 	_add_glove_highlight()
+	_add_interact_prompts()
 	_connect_signals()
 	player.glove.locked = level_data.glove_disabled
 	GridManager.setup(room_layer, wall_layer)
@@ -93,6 +94,14 @@ func _add_glove_highlight() -> void:
 	var highlight: GloveRangeHighlight = GLOVE_HIGHLIGHT_SCENE.instantiate()
 	room_layer.add_sibling(highlight)
 	player.glove.beam_changed.connect(highlight.show_beam)
+
+
+## Ikonky E nad vecami, ktoré Kubo môže použiť (InteractPrompts) – rovnako ako zvýraznenie.
+func _add_interact_prompts() -> void:
+	var prompts := InteractPrompts.new()
+	prompts.name = "InteractPrompts"
+	prompts.player = player
+	add_child(prompts)
 
 
 ## Objekty o sebe nevedia – level ich signály napojí na HUD.
