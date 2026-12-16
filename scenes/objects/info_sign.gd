@@ -27,3 +27,7 @@ func interact(_player: Player) -> void:
 	var shown := DialogData.new()
 	shown.pages = dialog.pages.slice(0, _revealed)
 	dialog_requested.emit(shown)
+
+
+func can_interact(_player: Player) -> bool:
+	return true

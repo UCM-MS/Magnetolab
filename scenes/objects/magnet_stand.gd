@@ -67,6 +67,17 @@ func interact(player: Player) -> void:
 		_place_magnet(carried)
 
 
+## Plný stojan: magnet sa dá zobrať, ak je v inventári miesto. Prázdny: ak Kubo nesie magnet.
+func can_interact(player: Player) -> bool:
+	if magnet != null:
+		return not player.inventory.is_full()
+	return player.inventory.find_magnet() != null
+
+
+func get_prompt_height() -> float:
+	return 44.0
+
+
 ## Kubo zobral magnet: pole zmizne a železo, ktoré magnet držal, môže hneď pritiahnuť
 ## iný magnet v dosahu.
 func _take_magnet() -> MagnetData:

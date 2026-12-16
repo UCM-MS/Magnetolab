@@ -76,3 +76,13 @@ func get_opening_height() -> float:
 ## Hráč stojí pred objektom, pozerá sa naň a stlačil E. Predvolene sa nestane nič.
 func interact(_player: Player) -> void:
 	pass
+
+
+## Dá sa objekt práve teraz použiť klávesom E? (ikonka E, pozri GridObject.can_interact)
+func can_interact(_player: Player) -> bool:
+	return false
+
+
+## Ako vysoko nad stredom hrany (px) sa ukáže ikonka E.
+func get_prompt_height() -> float:
+	return 62.0

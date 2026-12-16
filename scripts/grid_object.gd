@@ -53,6 +53,17 @@ func interact(_player: Player) -> void:
 	pass
 
 
+## Dá sa objekt práve teraz použiť klávesom E? Ak áno, nad ním sa ukáže ikonka E
+## (InteractPrompts). Predvolene nie – objekty s interact() to prepíšu.
+func can_interact(_player: Player) -> bool:
+	return false
+
+
+## Ako vysoko nad stredom políčka (px) sa ukáže ikonka E – nad vrchom objektu.
+func get_prompt_height() -> float:
+	return 56.0
+
+
 ## Pôsobí na objekt magnet? Predvolene nie – lúč rukavice cez taký objekt prejde.
 ## Bedňa, predmet a magnet to prepíšu podľa svojho materiálu.
 func is_magnetic() -> bool:

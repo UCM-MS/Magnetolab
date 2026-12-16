@@ -18,7 +18,10 @@ extends Node
 @export var shadow: Node2D
 
 ## Poskok pri kroku (px). Celý krok trvá Player.STEP_DURATION.
+## Bez kreslených snímok chôdze poskok naznačuje krok sám (3 px); so snímkami krok kreslí
+## Roberta, poskok je len jemný (1 px), aby sa nebil s pohybom nôh na snímkach.
 const STEP_HOP_HEIGHT: float = 3.0
+const STEP_HOP_HEIGHT_WITH_FRAMES: float = 1.0
 ## Poskok pri otočení na mieste (px, s).
 const TURN_HOP_HEIGHT: float = 1.0
 const TURN_HOP_DURATION: float = 0.1
@@ -99,7 +102,8 @@ func play_step(duration: float, pushing: bool, push_screen_dir: Vector2) -> void
 	if pushing:
 		_set_lean(push_screen_dir * PUSH_LEAN, duration * 0.5, duration * 0.5)
 	else:
-		_play_hop(STEP_HOP_HEIGHT, duration)
+		var height: float = STEP_HOP_HEIGHT_WITH_FRAMES if _has_frames("walk") else STEP_HOP_HEIGHT
+		_play_hop(height, duration)
 
 
 ## Krok dobehol. Ak hneď nasleduje ďalší (kláves je stále stlačený), chôdza plynulo pokračuje.

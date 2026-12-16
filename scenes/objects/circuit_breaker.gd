@@ -29,6 +29,14 @@ func interact(_player: Player) -> void:
 	switched.emit(is_on)
 
 
+func can_interact(_player: Player) -> bool:
+	return true
+
+
+func get_prompt_height() -> float:
+	return 46.0
+
+
 func _draw() -> void:
 	var post_top: float = -POST_SIZE.y
 	draw_rect(Rect2(Vector2(-POST_SIZE.x * 0.5, post_top), POST_SIZE), POST_COLOR)
