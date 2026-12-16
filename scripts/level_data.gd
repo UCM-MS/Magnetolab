@@ -88,3 +88,7 @@ enum GuessCheck {
 ## Sada obrázkov stien: priečinok art/tiles/steny/<sada>/ (A1 = "lvl1"...). Prázdne = steny
 ## sa kreslia dočasnými polygónmi (aj keď v sade niektorý obrázok chýba, kreslí sa polygón).
 @export var wall_art_set: String = ""
+## Najviac ozdobných zadných stien (obrázky _extraN) v miestnosti. -1 = predvolený počet
+## (RoomWalls.MAX_DECORATIONS_PER_ROOM), 0 = žiadne. Pri nastavenom počte sa ozdoby rozložia
+## rovnomerne, varianty sa môžu opakovať a zakryté úseky sa vynechajú.
+@export var wall_decorations_max: int = -1

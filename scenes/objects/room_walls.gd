@@ -53,10 +53,14 @@ const TOP_COLOR: Color = Color(0.45, 0.47, 0.53)
 const ART_PATH: String = "res://art/tiles/steny/%s/%s_%s.png"
 ## Ozdobný variant zadnej steny: wall_back_slash_lvl3_extra1.png (kus, sada, číslo od 1).
 const DECORATION_PATH: String = "res://art/tiles/steny/%s/%s_%s_extra%d.png"
-## Najviac toľko ozdobných stien (s kresbami) v jednej miestnosti.
+## Najviac toľko ozdobných stien (s kresbami) v jednej miestnosti, ak level neurčí inak
+## (LevelData.wall_decorations_max).
 const MAX_DECORATIONS_PER_ROOM: int = 2
 ## Ozdobné varianty sa hľadajú podľa mena od extra1 po toto číslo.
 const MAX_DECORATION_VARIANTS: int = 9
+## Najmenší rozostup ozdôb pri rovnomernom rozložení, v dvojnásobných súradniciach: susedné
+## úseky sú od seba 2, takže 4 = medzi dvoma ozdobami je vždy aspoň jeden obyčajný úsek.
+const MIN_DECORATION_GAP: int = 4
 
 ## Kus steny podľa výšky. Obrázok kreslí stenu so zvislou stranou a vrchom presne ako polygón:
 ## `size` = rozmer obrázka, `anchor` = bod na stred hrany na podlahe (pre orientáciu „\“),
@@ -88,6 +92,8 @@ const POST_PIECES: Dictionary[float, Dictionary] = {
 
 ## Sada obrázkov stien (LevelData.wall_art_set, napr. "lvl1"). Prázdne = len polygóny.
 var art_set: String = ""
+## Najviac ozdôb v miestnosti (LevelData.wall_decorations_max). Záporné = predvolený počet.
+var decorations_max: int = -1
 ## Načítané obrázky sady (meno kusu -> textúra, null = obrázok nie je).
 var _art_cache: Dictionary[String, Texture2D] = {}
 ## Ozdobné zadné steny: hrana (stred v dvojnásobných súradniciach) -> obrázok s kresbou.
@@ -106,7 +112,11 @@ var _jamb_sort_y: Dictionary[Vector2i, float] = {}
 ## Postaví všetky steny a stĺpiky. Volá level po načítaní mriežky (GridManager.setup)
 ## a po umiestnení objektov na hranách.
 func build() -> void:
-	_choose_decorations()
+	_decorations.clear()
+	if decorations_max < 0:
+		_choose_decorations()
+	else:
+		_spread_decorations(decorations_max)
 	_build_perimeter()
 	_build_partitions()
 	_collect_edge_object_ends()
@@ -363,20 +373,17 @@ func _get_art(piece_name: String) -> Texture2D:
 	return _art_cache[piece_name]
 
 
-## Ozdobné zadné steny (kresby): varianty sady sa nájdu podľa mena (<kus>_<sada>_extraN.png).
+## Predvolené ozdobné zadné steny (level počet nenastavil): varianty sady sa nájdu podľa
+## mena (<kus>_<sada>_extraN.png).
 ## V miestnosti je ich najviac MAX_DECORATIONS_PER_ROOM, každý variant najviac raz, len na
 ## vysokej zadnej stene, nie vedľa seba, nie pri dverách / mreži ani na nadpraží.
 ## Výber je pevný (rovnaká miestnosť = rovnaké úseky): variant dostane úsek v strede
 ## voľných úsekov svojej orientácie.
 func _choose_decorations() -> void:
-	_decorations.clear()
 	var variants: Array[Dictionary] = _find_decoration_variants()
 	if variants.is_empty():
 		return
-	var blocked: Dictionary[Vector2i, bool] = {} # rohy, pri ktorých ozdoba nesmie byť
-	for edge_object: EdgeObject in GridManager.get_edge_objects():
-		for vertex: Vector2i in _edge_ends(edge_object.cell * 2 + edge_object.get_direction()):
-			blocked[vertex] = true
+	var blocked: Dictionary[Vector2i, bool] = _edge_object_corners() # tu ozdoba nesmie byť
 	var candidates: Array[Vector2i] = _back_wall_edges()
 	for variant: Dictionary in variants:
 		if _decorations.size() >= MAX_DECORATIONS_PER_ROOM:
@@ -392,6 +399,94 @@ func _choose_decorations() -> void:
 		_decorations[chosen] = variant["texture"]
 		for vertex: Vector2i in _edge_ends(chosen):
 			blocked[vertex] = true # susedný úsek už ozdobu nedostane
+
+
+## Ozdoby v počte, ktorý si určil level: rozložia sa rovnomerne po oboch zadných stenách
+## a varianty sa striedajú (môžu sa opakovať). Vynechá úseky zakryté
+## objektom alebo priečkou a krajné úseky pri rohových stĺpikoch.
+## Výber je pevný – závisí len od mapy, počtu a obrázkov v sade.
+func _spread_decorations(limit: int) -> void:
+	var textures: Dictionary[int, Array] = {AXIS_SLASH: [], AXIS_BACKSLASH: []}
+	for variant: Dictionary in _find_decoration_variants():
+		textures[variant["axis"]].append(variant["texture"])
+
+	var corners: Dictionary[Vector2i, bool] = _edge_object_corners()
+	var object_cells: Dictionary[Vector2i, bool] = _static_object_cells()
+	var back_edges: Array[Vector2i] = _back_wall_edges()
+	var free: Array[Vector2i] = []
+	for edge: Vector2i in back_edges:
+		var ends: Array[Vector2i] = _edge_ends(edge)
+		# Krajný úsek steny (chýba mu sused) čiastočne zakrýva vysoký rohový stĺpik.
+		var step: Vector2i = ends[0] - ends[1]
+		if not back_edges.has(edge + step) or not back_edges.has(edge - step):
+			continue
+		if textures[_edge_axis(edge)].is_empty() or corners.has(ends[0]) or corners.has(ends[1]):
+			continue
+		if not _is_edge_covered(edge, object_cells):
+			free.append(edge)
+	free.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _screen_x(a) < _screen_x(b))
+
+	# Varianty idú na každej stene dokola, takže dve ozdoby po sebe sú rôzne, ak ich sada má.
+	var used: Dictionary[int, int] = {AXIS_SLASH: 0, AXIS_BACKSLASH: 0}
+	for edge: Vector2i in _pick_spaced_edges(free, limit):
+		var axis: int = _edge_axis(edge)
+		_decorations[edge] = textures[axis][used[axis] % textures[axis].size()]
+		used[axis] += 1
+
+
+## Vyberie z úsekov (zoradených zľava doprava) najviac `limit` tak, aby bol najmenší rozostup
+## čo najväčší: skúša rozostupy od najväčšieho a berie prvý, pri ktorom sa zmestia všetky.
+## Ak sa nezmestia ani pri najmenšom povolenom, vráti ich toľko, koľko sa zmestilo.
+func _pick_spaced_edges(free: Array[Vector2i], limit: int) -> Array[Vector2i]:
+	var picked: Array[Vector2i] = []
+	if free.is_empty() or limit <= 0:
+		return picked
+	var widest: int = maxi(_screen_x(free.back()) - _screen_x(free.front()), MIN_DECORATION_GAP)
+	for gap: int in range(widest, MIN_DECORATION_GAP - 1, -1):
+		picked.clear()
+		for edge: Vector2i in free:
+			if picked.is_empty() or _screen_x(edge) - _screen_x(picked.back()) >= gap:
+				picked.append(edge)
+			if picked.size() == limit:
+				return picked
+	return picked
+
+
+## Vodorovná poloha hrany na obrazovke (v poloviciach políčka). Zadné steny sú rovné, takže
+## zľava doprava ide najprv celá stena „/“ a potom celá „\“.
+func _screen_x(doubled_center: Vector2i) -> int:
+	return doubled_center.x - doubled_center.y
+
+
+## Rohy, v ktorých končia dvere a mreže – úsek steny pri nich ozdobu nedostane.
+func _edge_object_corners() -> Dictionary[Vector2i, bool]:
+	var corners: Dictionary[Vector2i, bool] = {}
+	for edge_object: EdgeObject in GridManager.get_edge_objects():
+		for vertex: Vector2i in _edge_ends(edge_object.cell * 2 + edge_object.get_direction()):
+			corners[vertex] = true
+	return corners
+
+
+## Políčka, na ktorých na začiatku stojí nejaký objekt (okrem Kuba, ten hneď odíde).
+## Berieme ich z pozícií, lebo steny sa stavajú skôr, než sa objekty zapíšu do mriežky.
+func _static_object_cells() -> Dictionary[Vector2i, bool]:
+	var cells: Dictionary[Vector2i, bool] = {}
+	for node: Node in get_tree().get_nodes_in_group(GridObject.GROUP):
+		if not node is Player:
+			cells[GridManager.world_to_cell((node as GridObject).global_position)] = true
+	return cells
+
+
+## Zakrýva úsek zadnej steny niečo hneď pred ním? Buď objekt na políčku pri stene, alebo
+## priečka na tej strane políčka, ktorá je bližšie ku kamere (nízka priečka nezakrýva).
+func _is_edge_covered(edge: Vector2i, object_cells: Dictionary[Vector2i, bool]) -> bool:
+	var is_slash: bool = _edge_axis(edge) == AXIS_SLASH
+	var to_wall: Vector2i = Vector2i(-1, 0) if is_slash else Vector2i(0, -1)
+	var cell: Vector2i = (edge - to_wall) / 2
+	if object_cells.has(cell):
+		return true
+	var side_cell: Vector2i = cell + (Vector2i(0, 1) if is_slash else Vector2i(1, 0))
+	return GridManager.has_wall_between(cell, side_cell) and not GridManager.is_low_wall(cell, side_cell)
 
 
 ## Ozdobné varianty zadnej steny v sade, striedavo „\“ a „/“ (extra1 oboch, potom extra2...),

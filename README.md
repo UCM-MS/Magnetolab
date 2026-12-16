@@ -587,6 +587,11 @@ Každá miestnosť môže mať vlastný vzhľad stien. Sada je priečinok `art/t
   (napr. `wall_back_slash_lvl3_extra1.png`, `wall_back_backslash_lvl3_extra1.png`, najviac extra9). Len zadná
   stena, rovnaký rozmer a kotva ako obyčajná. Hra ich nájde sama podľa mena a v miestnosti
   použije **najviac 2** (každý variant najviac raz, nie vedľa seba, nie pri dverách ani nad nimi).
+  **Počet ozdôb sa dá nastaviť pre každú miestnosť** (`wall_decorations_max` v jej `level_xx.tres`,
+  −1 = predvolené 2, 0 = žiadne; A5 má 5). Pri nastavenom počte ich hra rozloží rovnomerne po oboch
+  zadných stenách, varianty strieda a podľa potreby opakuje, a vynechá úseky, pred ktorými hneď
+  stojí objekt alebo priečka, aj krajné úseky pri rohových stĺpikoch.
+  Nové varianty (napr. `wall_back_slash_lvl5_extra2.png`) použije sama.
   Ktorý úsek ozdobu dostane, je pevné – pri každom spustení rovnaký.
 - Sadu miestnosti nastavuje programátor (`wall_art_set` v `resources/level_xx/level_xx.tres`).
 

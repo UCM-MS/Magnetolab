@@ -78,6 +78,7 @@ func _add_room_walls() -> void:
 		wall_layer.visible = false
 	var walls: RoomWalls = ROOM_WALLS_SCENE.instantiate()
 	walls.art_set = level_data.wall_art_set
+	walls.decorations_max = level_data.wall_decorations_max
 	player.add_sibling(walls)
 	walls.build()
 
