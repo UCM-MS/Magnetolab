@@ -1,9 +1,9 @@
 class_name InteractPrompts
 extends Node2D
-## Ikonka „E v krúžku“ nad každou vecou, ktorú Kubo môže použiť klávesom E (dvere, tabuľa,
-## predmet na zemi, stojan na magnet, istič...), keď je blízko nej: stojí na mieste, odkiaľ
-## ju môže použiť, alebo je od takého miesta najviac STEPS_AWAY krokov. Cez stenu ani
-## zatvorenú mrežu sa ikonka neukáže (rovnako ako E – Player.interact_ahead).
+## Ikonka „E v krúžku“ nad každou vecou, ktorú Kubo môže použiť klávesom E (tabuľa, predmet
+## na zemi, stojan na magnet, istič...; dvere nie, s kľúčom sa otvoria samy), keď je blízko
+## nej: stojí na mieste, odkiaľ ju môže použiť, alebo je od takého miesta najviac
+## STEPS_AWAY krokov. Cez stenu ani zatvorenú mrežu sa ikonka neukáže (rovnako ako E – Player.interact_ahead).
 ## Či sa vec dá práve použiť, rozhoduje sama vec (can_interact), výšku ikonky tiež
 ## (get_prompt_height). Level ho vloží sám. Kreslí sa nad všetkým v miestnosti, svieti aj
 ## v tme (A6) a počas dialógu a pauzy sa skryje.
@@ -57,7 +57,7 @@ func _find_usable_objects() -> void:
 			_positions.append(obj.global_position + Vector2(0.0, -obj.get_prompt_height()))
 	for node: Node in get_tree().get_nodes_in_group(EdgeObject.GROUP):
 		var edge_obj: EdgeObject = node as EdgeObject
-		# Dvere a mrežu Kubo použije z políčka pred nimi.
+		# Objekt na hrane by Kubo použil z políčka pred ním (dvere ani mreža ikonku nemajú).
 		if near_cells.has(edge_obj.cell) and edge_obj.can_interact(player):
 			_positions.append(edge_obj.global_position + Vector2(0.0, -edge_obj.get_prompt_height()))
 

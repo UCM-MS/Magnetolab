@@ -54,9 +54,10 @@ func interact(player: Player) -> void:
 	_open_with_key(player)
 
 
-## Zatvorené dvere sa dajú skúsiť otvoriť (bez kľúča Magnetón povie, že treba kľúč).
+## Dvere ikonku E nemajú: s kľúčom sa otvoria samy a bez kľúča by lákala len na hlášku,
+## ktorú Magnetón povie sám pri prvom príchode. E pred dverami (interact) funguje ďalej.
 func can_interact(_player: Player) -> bool:
-	return not is_open and not _opening
+	return false
 
 
 ## Kubovi pribudol predmet (level napojí Inventory.item_added). Reaguje sa len na kľúč –
