@@ -44,3 +44,4 @@ pickup_question_dialog = ExtResource("5_compass_dialog")
 north_direction = Vector2i(1, 0)
 compass_oriented_dialog = ExtResource("7_oriented")
 lights_on_dialog = ExtResource("8_lights")
+wall_art_set = "lvl6"

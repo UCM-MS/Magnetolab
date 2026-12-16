@@ -68,3 +68,4 @@ conclusion_wrong_dialog = ExtResource("21_conclusion_wrong")
 guess_feedback_after = ExtResource("22_how_to_measure")
 magnet_nothing_in_line_dialog = ExtResource("23_nothing_in_line")
 clip_pulled_go_further_dialog = ExtResource("24_clip_pulled_go_further")
+wall_art_set = "lvl5"

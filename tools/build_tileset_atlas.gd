@@ -11,6 +11,7 @@ extends EditorScript
 ##   (0,0) podlaha (floor_2.png)   (1,0) vysoká stena   (2,0) priepasť
 ##   (3,0) podlaha s magnetom      (4,0) lem – nízka stena 64 x 40 (wall_low.png)
 ##   (5,0) podlaha A2 (floor_a2.png, šachovnica)   (6,0) podlaha A3 (floor_a3.png, drevo)
+##   (7,0) podlaha A4 (floor_a4.png)   (8,0) podlaha A5 (floor_a5.png)   (9,0) podlaha A6 (floor_a6.png)
 ##   Nová dlaždica ide vždy na koniec (ďalšie x), aby sa existujúce súradnice neposunuli.
 ##   Steny (1,0) a (4,0) ostávajú v atlase (súradnice sa nesmú meniť), ale levely ich
 ##   už nepoužívajú – steny stoja na hranách a kreslí ich scenes/objects/room_walls.gd.
@@ -41,6 +42,9 @@ const FIXED_TILES: Dictionary[String, Vector2i] = {
 	"res://art/tiles/floor.png": Vector2i(3, 0),
 	"res://art/tiles/floor_a2.png": Vector2i(5, 0),
 	"res://art/tiles/floor_a3.png": Vector2i(6, 0),
+	"res://art/tiles/floor_a4.png": Vector2i(7, 0),
+	"res://art/tiles/floor_a5.png": Vector2i(8, 0),
+	"res://art/tiles/floor_a6.png": Vector2i(9, 0),
 }
 ## Lem (nízka stena) 64 x 40 od grafičky.
 const LOW_WALL_PATH: String = "res://art/tiles/wall_low.png"

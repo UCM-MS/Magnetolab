@@ -31,3 +31,4 @@ guess_check = 3
 guess_feedback = Array[ExtResource("2_page")]([SubResource("Resource_feedback0"), SubResource("Resource_feedback1"), SubResource("Resource_feedback2")])
 out_of_range_dialog = ExtResource("4_range")
 info_card = SubResource("Resource_card")
+wall_art_set = "lvl4"
